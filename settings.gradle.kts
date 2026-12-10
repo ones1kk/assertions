@@ -19,4 +19,5 @@ dependencyResolutionManagement {
 include("assertions-core")
 include("assertions-korea")
 include("assertions-kotlin")
+include("assertions-korea-kotlin")
 include("assertions-benchmarks")
