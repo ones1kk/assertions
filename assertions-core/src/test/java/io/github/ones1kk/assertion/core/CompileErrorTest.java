@@ -82,11 +82,13 @@ class CompileErrorTest {
                 .map(CompileErrorTest::location).collect(Collectors.joining(File.pathSeparator));
         List<String> options = List.of("-proc:none", "-d", out.toString(), "-classpath", classpath);
         boolean ok = compiler.getTask(null, null, diagnostics, options, null, List.of(file)).call();
-        String report = diagnostics.getDiagnostics().stream().map(d -> d.getLineNumber() + ": " + d.getMessage(Locale.ROOT))
+        // getDiagnostics() is a live view; on JDK 25 rendering a message can append to it, so take a snapshot first.
+        List<Diagnostic<? extends JavaFileObject>> reported = List.copyOf(diagnostics.getDiagnostics());
+        String report = reported.stream().map(d -> d.getLineNumber() + ": " + d.getMessage(Locale.ROOT))
                 .collect(Collectors.joining("\n"));
         assertEquals(compiles, ok, report);
         if (!compiles) {
-            assertTrue(diagnostics.getDiagnostics().stream()
+            assertTrue(reported.stream()
                     .anyMatch(d -> d.getKind() == Diagnostic.Kind.ERROR && d.getLineNumber() == CALL_LINE), report);
         }
     }
