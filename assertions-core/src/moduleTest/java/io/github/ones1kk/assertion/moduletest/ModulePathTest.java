@@ -36,6 +36,7 @@ class ModulePathTest {
     private static final List<String> EXPORTED = List.of(
             "io.github.ones1kk.assertion",
             "io.github.ones1kk.assertion.collection",
+            "io.github.ones1kk.assertion.config",
             "io.github.ones1kk.assertion.core",
             "io.github.ones1kk.assertion.failure",
             "io.github.ones1kk.assertion.io",
@@ -110,6 +111,14 @@ class ModulePathTest {
         IllegalStateException custom = assertThrows(IllegalStateException.class,
                 () -> that(5).withException(IllegalStateException::new).isNegative());
         assertEquals("expected to be negative\nbut was: 5", custom.getMessage());
+    }
+
+    @Test
+    void configurationDeclaredWithProvidesIsDiscovered() {
+        Asserts.loadConfiguration();
+        AssertException e = assertThrows(AssertException.class,
+                () -> that(new MaskingConfiguration.Secret("900101-1234567")).isNull());
+        assertEquals("expected: null\nbut was : <secret>", e.getMessage());
     }
 
     @Test

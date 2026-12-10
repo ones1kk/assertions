@@ -19,7 +19,7 @@ import static io.github.ones1kk.assertion.Asserts.that;
 import static io.github.ones1kk.assertion.testing.TestSupport.assertFails;
 import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 
-import io.github.ones1kk.assertion.internal.Defaults;
+import io.github.ones1kk.assertion.internal.GlobalConfiguration;
 import io.github.ones1kk.assertion.message.Representation;
 import io.github.ones1kk.assertion.number.IntegerAssert;
 import org.junit.jupiter.api.AfterEach;
@@ -60,7 +60,7 @@ class DefaultsTest {
         Asserts.setDefaultMessageFormatter((d, facts, r) -> "default");
         Asserts.resetDefaults();
         assertFails("expected: 2L\nbut was : 1L", h -> h.on(that(1L)).isEqualTo((Object) 2L));
-        that(Representation.standard()).isSameAs(Defaults.representation());
+        that(Representation.standard()).isSameAs(GlobalConfiguration.representation());
     }
 
     @Test

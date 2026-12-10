@@ -15,11 +15,14 @@ collection -> core
 collection -> internal
 collection -> message
 collection -> object
+config -> failure
+config -> message
 core -> failure
 core -> internal
 core -> message
 core -> object
 core -> text
+internal -> config
 internal -> failure
 internal -> message
 io -> core

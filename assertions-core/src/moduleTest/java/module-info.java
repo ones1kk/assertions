@@ -18,4 +18,7 @@ module io.github.ones1kk.assertion.moduletest {
     requires org.junit.jupiter.api;
 
     opens io.github.ones1kk.assertion.moduletest to org.junit.platform.commons;
+
+    provides io.github.ones1kk.assertion.config.AssertionsConfiguration
+            with io.github.ones1kk.assertion.moduletest.MaskingConfiguration;
 }

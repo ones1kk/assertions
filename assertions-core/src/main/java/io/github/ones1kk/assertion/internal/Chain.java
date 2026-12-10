@@ -112,7 +112,7 @@ public final class Chain {
      * @return the exception, for the caller to throw
      */
     public static RuntimeException raise(Failure failure, @Nullable Throwable cause) {
-        RuntimeException e = Defaults.exceptionFactory().create(failure, cause);
+        RuntimeException e = GlobalConfiguration.exceptionFactory().create(failure, cause);
         if (e == null) {
             throw new IllegalStateException("the exception factory returned null");
         }
@@ -171,7 +171,7 @@ public final class Chain {
 
     public Representation effectiveRepresentation() {
         Representation r = representation;
-        return r != null ? r : Defaults.representation();
+        return r != null ? r : GlobalConfiguration.representation();
     }
 
     /**
@@ -245,7 +245,7 @@ public final class Chain {
 
     private ExceptionFactory effectiveExceptionFactory() {
         ExceptionFactory f = exceptionFactory;
-        return f != null ? f : Defaults.exceptionFactory();
+        return f != null ? f : GlobalConfiguration.exceptionFactory();
     }
 
     private @Nullable String description() {
@@ -255,6 +255,6 @@ public final class Chain {
 
     private MessageFormatter formatter() {
         MessageFormatter f = formatter;
-        return f != null ? f : Defaults.formatter();
+        return f != null ? f : GlobalConfiguration.formatter();
     }
 }

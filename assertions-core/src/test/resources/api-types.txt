@@ -17,6 +17,7 @@ io.github.ones1kk.assertion.collection.MapAssert
 io.github.ones1kk.assertion.collection.ObjectArrayAssert
 io.github.ones1kk.assertion.collection.ShortArrayAssert
 io.github.ones1kk.assertion.collection.Tuple
+io.github.ones1kk.assertion.config.AssertionsConfiguration
 io.github.ones1kk.assertion.core.AbstractAssert
 io.github.ones1kk.assertion.core.AssertFactory
 io.github.ones1kk.assertion.core.ThrowingConsumer

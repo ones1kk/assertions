@@ -29,6 +29,7 @@ import io.github.ones1kk.assertion.collection.MapAssert;
 import io.github.ones1kk.assertion.collection.ObjectArrayAssert;
 import io.github.ones1kk.assertion.collection.ShortArrayAssert;
 import io.github.ones1kk.assertion.collection.Tuple;
+import io.github.ones1kk.assertion.config.AssertionsConfiguration;
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.core.AssertFactory;
 import io.github.ones1kk.assertion.core.ThrowingRunnable;
@@ -37,7 +38,7 @@ import io.github.ones1kk.assertion.failure.ExceptionFactory;
 import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
-import io.github.ones1kk.assertion.internal.Defaults;
+import io.github.ones1kk.assertion.internal.GlobalConfiguration;
 import io.github.ones1kk.assertion.internal.Templates;
 import io.github.ones1kk.assertion.internal.Throwables;
 import io.github.ones1kk.assertion.io.FileAssert;
@@ -979,7 +980,7 @@ public final class Asserts {
      * @throws IllegalArgumentException if {@code representation} is null
      */
     public static void setDefaultRepresentation(Representation representation) {
-        Defaults.setRepresentation(Args.notNull(representation, "representation"));
+        GlobalConfiguration.setRepresentation(Args.notNull(representation, "representation"));
     }
 
     /**
@@ -989,7 +990,7 @@ public final class Asserts {
      * @throws IllegalArgumentException if {@code formatter} is null
      */
     public static void setDefaultMessageFormatter(MessageFormatter formatter) {
-        Defaults.setFormatter(Args.notNull(formatter, "formatter"));
+        GlobalConfiguration.setFormatter(Args.notNull(formatter, "formatter"));
     }
 
     /**
@@ -1000,11 +1001,25 @@ public final class Asserts {
      * @throws IllegalArgumentException if {@code factory} is null
      */
     public static void setDefaultExceptionFactory(ExceptionFactory factory) {
-        Defaults.setExceptionFactory(Args.notNull(factory, "factory"));
+        GlobalConfiguration.setExceptionFactory(Args.notNull(factory, "factory"));
     }
 
-    /** Restores the standard representation, message formatter and exception factory as process-wide defaults. */
+    /**
+     * Clears the defaults set with the {@code setDefault...} methods. The discovered configuration applies again
+     * (see {@link #loadConfiguration()}), or the built-in values when there is none.
+     */
     public static void resetDefaults() {
-        Defaults.reset();
+        GlobalConfiguration.reset();
+    }
+
+    /**
+     * Discovers the {@link AssertionsConfiguration} implementations now, if that has not happened yet. Call it at
+     * start-up: discovery otherwise happens on the first failure, where an error in a configuration cannot be
+     * reported and the built-in values are used instead.
+     *
+     * @throws IllegalStateException if a configuration could not be loaded; its error is the cause
+     */
+    public static void loadConfiguration() {
+        GlobalConfiguration.load();
     }
 }

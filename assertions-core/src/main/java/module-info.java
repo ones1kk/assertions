@@ -19,6 +19,7 @@ module io.github.ones1kk.assertion {
 
     exports io.github.ones1kk.assertion;
     exports io.github.ones1kk.assertion.collection;
+    exports io.github.ones1kk.assertion.config;
     exports io.github.ones1kk.assertion.core;
     exports io.github.ones1kk.assertion.failure;
     exports io.github.ones1kk.assertion.io;
@@ -30,4 +31,6 @@ module io.github.ones1kk.assertion {
     exports io.github.ones1kk.assertion.text;
     exports io.github.ones1kk.assertion.throwable;
     exports io.github.ones1kk.assertion.time;
+
+    uses io.github.ones1kk.assertion.config.AssertionsConfiguration;
 }

@@ -44,7 +44,7 @@ class ApiSurfaceTest {
             expected = Arrays.stream(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n"))
                     .map(String::trim).filter(s -> !s.isEmpty()).sorted().collect(Collectors.toList());
         }
-        assertEquals(76, expected.size());
+        assertEquals(77, expected.size());
         assertEquals(expected, publicTypes().stream().map(Class::getName).sorted().collect(Collectors.toList()));
     }
 
