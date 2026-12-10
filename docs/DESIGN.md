@@ -5,7 +5,8 @@ Status: the 2.0 core of sections 1-13 is implemented on `develop`. Of the revisi
 descriptor and module test, `AssertException`, `ExceptionFactory` and `FailureCarrier`, the lazily created chain
 state, the discovered configuration, the collecting mode, error codes and masking, the inline form of the checks,
 the collection rules of 14.2, the benchmarks and the allocation test (`docs/benchmarks.md`). Work packages 4-7 are
-not.
+implemented as well: `build-logic`, `assertions-korea`, `assertions-kotlin`, `assertions-korea-kotlin`,
+`assertions-spring-boot` and `assertions-bom` (section 17). 2.0.0 is not released.
 Scope: a ground-up rewrite of the code behind the existing name. The library stays `io.github.ones1kk:assertions`, the
 entry point stays `Asserts.that(...)`. Source and binary compatibility with 1.0.0 are broken; every break is listed in
 `MIGRATION.md` (section 9).
@@ -49,7 +50,7 @@ dependencies cannot be withdrawn.
 | P1 | Maven Central Portal access: the namespace `io.github.ones1kk` is visible at central.sonatype.com, a Portal user token exists, and a GPG key is available as GitHub secrets. | Release only | Not verified |
 | P2 | The owner accepts the consequences of keeping the coordinates (section 2.2): 1.0.0 and 2.0.0 cannot be used side by side in one module, and there is no compatibility layer. | Release only | Open |
 | P3 | Package cycles cannot be zero (section 4.6): `asString()` and `asInstanceOf(Class)` on every assert make `core`, `object` and `text` depend on each other. The plan keeps the three packages and forbids every other cycle. If the owner wants zero cycles, the three packages become one (`core`); nothing else in the plan changes. | Work package 1 | Decided here; owner may overrule |
-| P4 | Every rule of `assertions-korea` (formats, check digits) is confirmed from an authoritative source before it is implemented; a rule that cannot be confirmed is left out (section 17.2). Only the Unicode block ranges are confirmed so far. | Work package 4 | Not verified |
+| P4 | Every rule of `assertions-korea` (formats, check digits) is confirmed from an authoritative source before it is implemented; a rule that cannot be confirmed is left out (section 17.2). | Work package 4 | Settled by the owner: rules with only de-facto sources are implemented and marked DE-FACTO in `assertions-korea/RULES.md`; de-facto check digits are separate opt-in checks; rules with no source are left out |
 | P5 | Default for values in messages: shown (as today) or masked (section 14.4). The plan keeps "shown" and makes masking one setting. | Work package 2 | Decided here; owner may overrule |
 
 ## 1. Why a rewrite
@@ -903,7 +904,8 @@ Rev. 2026-12-10. The criterion: a feature stays if code that validates input or 
 
 ## 7. Kotlin
 
-A Kotlin release follows the Java rewrite. It is not implemented now; the Java API is shaped for it now.
+`assertions-kotlin` is part of 2.0.0 (section 17.3, which replaces 7.2). This section records how the Java API was
+shaped for it.
 
 ### 7.1 Choices made in the Java API
 
@@ -1074,10 +1076,11 @@ English, the language of the existing README.
 
 Rev. 2026-12-10:
 
-- The rules of `assertions-korea`: the check digits of the resident, business and corporate registration numbers,
-  the validity of the resident-number check digit for numbers issued since October 2020, the telephone number
-  plan, and the postal code. The law texts on law.go.kr could not be read by the tools available (the pages load
-  their text with scripts). Only the Hangul block ranges were confirmed (Unicode `Blocks.txt`, 18.0.0).
+- The rules of `assertions-korea` marked DE-FACTO or UNKNOWN in `assertions-korea/RULES.md`: the layout and the
+  seventh digit of the resident registration number, its check digit (and whether numbers issued since
+  2020-10-05 satisfy it), the business-number check digit, the corporate-number check digit (not implemented), the
+  telephone number plan. The law texts on law.go.kr could not be read by the tools available (the pages load their
+  text with scripts). The URL of the news report on the postal code was not kept.
 - Jakarta Validation: only the way constraints are declared was read from the 3.1 specification; the violation
   API in section 14.5 is from memory.
 - Guava `checkNotNull`: its exception type was beyond the part of the page that was read.
@@ -1086,11 +1089,11 @@ Rev. 2026-12-10:
 - `requires static transitive org.jspecify` was checked with the JSpecify jar present. A module-path consumer that
   excludes the jar was not tried.
 - Kotlin Gradle plugin 2.5.0 documents Gradle 8.14 to 9.8.1 as fully supported
-  (https://kotlinlang.org/docs/gradle-configure-project.html); this build uses 9.9.3. A probe module compiled and
-  ran its test on 9.9.3 without a warning. Dokka was not checked.
-- Spring Boot: the version and its requirements were read from the documentation; no code was compiled against
-  it. The registration file for auto-configurations and the `ProblemDetail` handler in section 17.4 are from the
-  documentation and from memory respectively.
+  (https://kotlinlang.org/docs/gradle-configure-project.html); this build uses 9.9.3. The two Kotlin modules and
+  Dokka 2.3.1 build on 9.9.3 with the configuration cache and without a deprecation warning; nothing beyond the
+  build was checked.
+- Spring Boot: `assertions-spring-boot` compiles and its tests run against Spring Boot 4.2.0 (application context
+  runner and MockMvc). It was not run inside a packaged application.
 - Allocation numbers in 14.2 are one run with `ThreadMXBean`, not JMH. The allocation test with escape analysis
   switched off is a design, not a result.
 - `publishAndReleaseToMavenCentral` and publishing several modules as one deployment were not run.
@@ -1503,18 +1506,21 @@ named module. The pattern, written down in `docs/DOMAIN-MODULES.md` for the next
 
 `assertions-korea`, package `io.github.ones1kk.assertion.korea`, entry class `KoreaAsserts`:
 
-| Assert | Checks | Source of the rule | State |
-|---|---|---|---|
-| `ResidentRegistrationNumberAssert` (주민등록번호) | `isWellFormed` (13 digits, optional hyphen after the sixth); `hasValidBirthDate`; `isValid` (both, plus the century/sex digit); `hasValidChecksum` as a separate check; masked as `900101-1******` | 주민등록법 시행규칙 제2조; for the numbering since October 2020, the 행정안전부 announcement | **Not verified.** The check-digit formula and whether numbers issued since October 2020 still satisfy it must be confirmed. If the second cannot be confirmed, `hasValidChecksum` is left out; `isValid` never includes it. |
-| `BusinessRegistrationNumberAssert` (사업자등록번호) | `isWellFormed` (10 digits, optional hyphens 3-2-5); `hasValidChecksum`; `isValid` | 국세청 | **Not verified.** No official publication of the algorithm was found yet. |
-| `CorporateRegistrationNumberAssert` (법인등록번호) | `isWellFormed` (13 digits, optional hyphen 6-7); `hasValidChecksum`; `isValid` | 법인 및 재외국민의 부동산등기용등록번호 부여에 관한 규칙 (대법원규칙) | **Not verified.** |
-| `PhoneNumberAssert` | `isMobile`, `isLandline`, `isValid`; with or without hyphens | 전기통신번호관리세칙 (과학기술정보통신부 고시) | **Not verified.** |
-| `PostalCodeAssert` (우편번호) | `isValid`: five digits | 우정사업본부; the five-digit code in use since 2015-08-01 | **Not verified** (the date and the digit count are from memory). |
-| `HangulAssert` | `containsOnlySyllables` (완성형 음절), `containsOnlyJamo` (자모), `containsOnlyChoseong` (초성), `containsHangul` | Unicode blocks: Hangul Syllables AC00..D7AF, Hangul Jamo 1100..11FF, Hangul Compatibility Jamo 3130..318F, Jamo Extended-A A960..A97F, Extended-B D7B0..D7FF | **Verified** for the block ranges (https://www.unicode.org/Public/UCD/latest/ucd/Blocks.txt, 18.0.0). The assigned syllable range inside the block and the choseong subset are to be taken from the code charts. |
-| Bank account numbers | — | — | **Excluded.** Formats differ per bank and no public rule is known. |
+| Assert | Checks | Status of the rules |
+|---|---|---|
+| `ResidentRegistrationNumberAssert` (주민등록번호) | `isWellFormed` (13 digits, optional hyphen after the sixth, seventh digit 1-8); `hasValidBirthDate`; `isValid` (both); `hasValidChecksum` as a separate check, never part of `isValid`; masked as `900101-1******` | Layout and seventh digit DE-FACTO; the end of area codes in October 2020 VERIFIED (news); the check digit DE-FACTO, and whether numbers issued since 2020-10-05 satisfy it UNKNOWN |
+| `ForeignerRegistrationNumberAssert` (외국인등록번호) | The same checks, seventh digit 5-8 | DE-FACTO |
+| `BusinessRegistrationNumberAssert` (사업자등록번호) | `isValid` (10 digits, optional hyphens 3-2-5); `hasValidChecksum` | DE-FACTO; the National Tax Service publishes no algorithm |
+| `CorporateRegistrationNumberAssert` (법인등록번호) | `isValid` (13 digits, optional hyphen 6-7); no check digit | Structure VERIFIED from a quoted extract of the 대법원규칙; check digit UNKNOWN, not implemented |
+| `PhoneNumberAssert` | `isMobile`, `isLandline`, `isValid`; with or without hyphens; the middle group masked | DE-FACTO; the 전기통신번호관리세칙 was not read |
+| `PostalCodeAssert` (우편번호) | `isValid`: five digits | VERIFIED from a news report |
+| `HangulAssert` | `containsOnlySyllables` (AC00..D7A3), `containsOnlyJamo` (compatibility jamo 3131..318E), `containsOnlyChoseong`, `containsHangul`, `matchesChoseong` | VERIFIED against Unicode `Blocks.txt` and the JDK's Unicode data |
+| Bank account numbers | — | **Excluded.** Formats differ per bank and no public rule is known. |
 
-Work package 4 starts by reading each source and recording the URL, the article and the date in
-`assertions-korea/RULES.md`. A rule without such an entry is not implemented.
+Sources, dates and the status of every rule: `assertions-korea/RULES.md`. VERIFIED means read in an official or
+near-official source; DE-FACTO means only blog posts, open-source validators and common practice; UNKNOWN rules are
+not implemented. The package documentation points to `RULES.md`, and the Javadoc of every `hasValidChecksum` says
+that its formula is unofficial.
 
 ### 17.3 Kotlin
 
@@ -1552,6 +1558,14 @@ infix fun <S : AbstractAssert<S, *>> S.describedAs(description: String): S      
   `assertions-kotlin` has no optional dependency. The same split applies to later domain modules.
 - Documentation: `assertions-kotlin/README.md` is written Kotlin-first and every snippet in it is a compiled test.
 
+As built, three names differ from the sketch above. `requireThat` with a block cannot be overloaded on `List`,
+`Collection` and `Map` next to the generic `T : Any` form (the call is ambiguous), so those are `requireThatList`,
+`requireThatCollection` and `requireThatMap`. `isIn(range)` would be hidden by the member `isIn(vararg)`, so the
+range form is `isInRange`. `collect` and `checkAll` are inline and create the `Validation` themselves, through its
+public constructor, so that the block may call suspend functions. KDoc is checked by Dokka with
+`reportUndocumented` and `failOnWarning`; the Kotlin modules have no coverage gate, because JaCoCo does not
+attribute inline functions.
+
 ### 17.4 Spring Boot
 
 `assertions-spring-boot`, built against Spring Boot 4.2.0 (Java 17 or later, Spring Framework 7.1.0:
@@ -1567,6 +1581,12 @@ they need a container:
 Limits that the module documents: the defaults are static, so two application contexts in one JVM share them and
 the last one started wins; checks that run before the context starts use the discovered configuration. Web support
 is Spring MVC only and is conditional on its classes.
+
+As built: `FailureMessages` resolves a code with the description as `{0}` and the shown value as `{1}`;
+`FailureProblemDetails` maps any `FailureCarrier` to a `ProblemDetail`, for applications whose own exceptions carry
+the failure; the advice, `AssertExceptionHandler`, handles `AssertException` only and is ordered at `0`. Closing the
+context calls `Asserts.resetDefaults()`. Every bean except the one that applies the defaults backs off when the
+application defines its own.
 
 ### 17.5 Benchmarks
 
@@ -1588,7 +1608,8 @@ is Spring MVC only and is conditional on its classes.
 ### 17.6 BOM
 
 `assertions-bom` (`java-platform`) lists every published module at the project version. It is published because
-five artifacts share one version.
+five artifacts share one version. The release workflow publishes all six artifacts from one tag with
+`publishAndReleaseToMavenCentral`.
 
 ## 18. Order of work
 

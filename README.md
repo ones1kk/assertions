@@ -1,5 +1,7 @@
 # assertions
 
+[한국어](README.ko.md)
+
 Fluent, typed runtime checks for Java production code: preconditions, state checks and input validation.
 `Asserts.that(actual)` returns a typed assert for the value; a failed check throws an `AssertException` (a
 `RuntimeException`, or an exception of your choice) whose message shows what was expected and what was found.
@@ -24,6 +26,19 @@ Fluent, typed runtime checks for Java production code: preconditions, state chec
 
 Java 17 or later. One runtime dependency: [JSpecify](https://jspecify.dev) (annotations only).
 
+## Modules
+
+All modules share one version and are released together.
+
+| Artifact | Contents | Documentation |
+|---|---|---|
+| `assertions` | The core: every check on this page | this page |
+| `assertions-korea` | Korean values: resident, foreigner, business and corporate registration numbers, phone numbers, postal codes, Hangul | [README](assertions-korea/README.md), [rules and sources](assertions-korea/RULES.md) |
+| `assertions-kotlin` | Kotlin: `requireThat` with smart casts, reified type checks, a collecting DSL that may suspend | [README](assertions-kotlin/README.md) |
+| `assertions-korea-kotlin` | Kotlin functions for `assertions-korea` | [README](assertions-korea-kotlin/README.md) |
+| `assertions-spring-boot` | Spring Boot: defaults from properties, messages by code, `ProblemDetail` responses | [README](assertions-spring-boot/README.md) |
+| `assertions-bom` | The versions of all of the above | [Install](#install) |
+
 ## Install
 
 Maven:
@@ -40,6 +55,28 @@ Gradle:
 
 ```kotlin
 implementation("io.github.ones1kk:assertions:2.0.0")
+```
+
+With more than one module, import the BOM and leave the versions out:
+
+```kotlin
+implementation(platform("io.github.ones1kk:assertions-bom:2.0.0"))
+implementation("io.github.ones1kk:assertions")
+implementation("io.github.ones1kk:assertions-korea")
+```
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.github.ones1kk</groupId>
+            <artifactId>assertions-bom</artifactId>
+            <version>2.0.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
 ```
 
 ## Quick start
@@ -256,6 +293,20 @@ per operation:
 A failing check costs about 1 µs, mostly the exception and its stack trace. All numbers, the setup and the
 allocation test that keeps them: [docs/benchmarks.md](docs/benchmarks.md).
 
+## Compared with other libraries
+
+| | Spring `Assert` | Guava `Preconditions` | Commons Lang `Validate` | assertions |
+|---|---|---|---|---|
+| Form | static `void` methods | static methods | static methods | a typed chain per value |
+| Message | written by the caller | caller's `%s` template | caller's template | built from the check, with your description |
+| Exception | `IllegalArgumentException`, `IllegalStateException` | `IllegalArgumentException`, `IllegalStateException`, `NullPointerException`, ... | `NullPointerException`, `IllegalArgumentException`, ... | `AssertException` or yours, per check or per process |
+| Structured failure, error code | no | no | no | `Failure` with code and facts |
+| Every violation at once | no | no | no | `Asserts.collect`, `Asserts.checkAll` |
+| Cost of a passing check | a static call | a static call | a static call | the same once inlined by the JIT; otherwise one small object |
+
+Jakarta Validation validates annotated object models declaratively; this library is for checks written in code and
+does not replace it. The sources of this comparison are listed in [docs/DESIGN.md](docs/DESIGN.md), section 14.5.
+
 ## Configuration
 
 Process-wide defaults for the representation, the message formatter and the exception factory can be set in code
@@ -403,25 +454,16 @@ thatCharSequence(CharBuffer.wrap("abc")).hasLength(3);
 
 ## Kotlin
 
-The library can be used from Kotlin today. `as` is a keyword there, so use `describedAs`. A Kotlin module with
-idiomatic extensions is planned.
+The library can be used from Kotlin as it is; `as` is a keyword there, so use `describedAs`.
+[`assertions-kotlin`](assertions-kotlin/README.md) adds `requireThat(value) { ... }`, which returns the value with a
+smart cast to non-null, `requireIs<T>(value)`, and `collect { }` / `checkAll { }` blocks that may call suspend
+functions.
 
 ## Roadmap
 
-2.0.0 is built in work packages; this README describes what is done.
-
-| Work package | Contents | State |
-|---|---|---|
-| 1 | Family packages, module descriptor, `AssertException` and `ExceptionFactory`, configuration | done |
-| 2 | Collecting every violation (`Asserts.collect`, `Asserts.checkAll`), error codes, masking of values | done |
-| 3 | Benchmarks; fewer allocations on a passing check | done |
-| 4 | `assertions-korea`: checks for Korean identifiers and text | planned |
-| 5 | `assertions-kotlin`, `assertions-korea-kotlin` | planned |
-| 6 | `assertions-spring-boot`: configuration from properties, messages by code, HTTP mapping | planned |
-| 7 | BOM, documentation, release | planned |
-
 After 2.0.0: comparators and reusable conditions, more `java.time` and text checks, more group and map checks, a
-money and currency module.
+money and currency module ([docs/DOMAIN-MODULES.md](docs/DOMAIN-MODULES.md) is the procedure for domain modules).
+The design and its reasons: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Migrating from 1.0.0
 

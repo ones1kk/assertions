@@ -31,6 +31,22 @@ existing code.
 
 ### Added
 
+- New artifacts, released together at one version:
+  - `assertions-korea`: resident, foreigner, business and corporate registration numbers, phone numbers, postal
+    codes and Hangul, with masking of the numbers in messages. Check digits are separate checks
+    (`hasValidChecksum()`), never part of `isValid()`. Sources and the status of every rule:
+    `assertions-korea/RULES.md`.
+  - `assertions-kotlin`: `requireThat` with smart casts, `requireIs<T>`, `isInstanceOf<T>()`, `and { }`,
+    `isInRange(range)`, `matches(Regex)`, infix `describedAs`, and `collect { }` / `checkAll { }` blocks that may
+    call suspend functions.
+  - `assertions-korea-kotlin`: `requireResidentRegistrationNumber(...)` and the like, `String?.isValidXxx()`
+    predicates and `Validation` extensions.
+  - `assertions-spring-boot`: Spring Boot 4.2 auto-configuration. `assertions.values`, and `Representation`,
+    `MessageFormatter` and `ExceptionFactory` beans, as the process defaults; `FailureMessages` resolves error codes
+    through the `MessageSource`; with `assertions.web.enabled=true`, `ProblemDetail` responses for `AssertException`.
+  - `assertions-bom`: the versions of all of the above.
+- `Validation` has a public constructor, for code that cannot run its checks inside a `Consumer` (a Kotlin inline
+  function whose block suspends).
 - A passing check allocates the assert object only (and a box for a primitive actual value outside the JDK caches):
   checks are inline conditions that build their facts on failure, and the state of a chain is created by `as`,
   `with...` or a failure. A random-access `List` and an array are read in place and the size of a `Collection` comes
@@ -93,7 +109,7 @@ existing code.
 - Inverted and wrong failure messages (null or empty, `isNotCloseTo`, `hasLength`, `hasPort`, `canRead`, `hasSize`).
 - Arrays print their content in messages and are compared by content.
 - The published POM no longer pulls a Maven plugin onto the test classpath.
-- The build runs on current JDKs.
+- The build runs on current JDKs. It is a multi-module build with shared convention plugins in `build-logic`.
 
 ### Removed
 
