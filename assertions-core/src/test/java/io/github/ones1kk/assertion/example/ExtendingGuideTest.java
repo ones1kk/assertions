@@ -15,18 +15,18 @@
  */
 package io.github.ones1kk.assertion.example;
 
-import static io.github.ones1kk.assertion.core.Asserts.that;
+import static io.github.ones1kk.assertion.Asserts.that;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import io.github.ones1kk.assertion.core.AbstractComparableAssert;
-import io.github.ones1kk.assertion.core.AbstractElementsAssert;
-import io.github.ones1kk.assertion.core.AbstractMapAssert;
-import io.github.ones1kk.assertion.core.Asserts;
-import io.github.ones1kk.assertion.core.LongAssert;
-import io.github.ones1kk.assertion.core.message.Fact;
-import io.github.ones1kk.assertion.core.message.MessageFormatter;
-import io.github.ones1kk.assertion.core.message.Representation;
+import io.github.ones1kk.assertion.Asserts;
+import io.github.ones1kk.assertion.collection.AbstractElementsAssert;
+import io.github.ones1kk.assertion.collection.AbstractMapAssert;
+import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
+import io.github.ones1kk.assertion.message.Fact;
+import io.github.ones1kk.assertion.message.MessageFormatter;
+import io.github.ones1kk.assertion.message.Representation;
+import io.github.ones1kk.assertion.number.LongAssert;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;

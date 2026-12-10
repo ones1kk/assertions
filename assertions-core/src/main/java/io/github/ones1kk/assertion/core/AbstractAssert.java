@@ -15,9 +15,15 @@
  */
 package io.github.ones1kk.assertion.core;
 
-import io.github.ones1kk.assertion.core.message.Fact;
-import io.github.ones1kk.assertion.core.message.MessageFormatter;
-import io.github.ones1kk.assertion.core.message.Representation;
+import io.github.ones1kk.assertion.internal.Args;
+import io.github.ones1kk.assertion.internal.Chain;
+import io.github.ones1kk.assertion.internal.Elements;
+import io.github.ones1kk.assertion.internal.Nested;
+import io.github.ones1kk.assertion.message.Fact;
+import io.github.ones1kk.assertion.message.MessageFormatter;
+import io.github.ones1kk.assertion.message.Representation;
+import io.github.ones1kk.assertion.object.ObjectAssert;
+import io.github.ones1kk.assertion.text.StringAssert;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -25,8 +31,6 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
-import org.opentest4j.AssertionFailedError;
-import org.opentest4j.ValueWrapper;
 
 /**
  * The root of every assert class. Holds the value under test, the chain's description, message override,
@@ -42,49 +46,14 @@ import org.opentest4j.ValueWrapper;
  */
 public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
 
-    /** The per-chain failure context. Copied into derived asserts. */
-    static final class Context {
-
-        @Nullable String description;
-
-        @Nullable Object[] descriptionArgs = {};
-
-        @Nullable String failMessage;
-
-        @Nullable Object[] failMessageArgs = {};
-
-        @Nullable Representation representation;
-
-        @Nullable MessageFormatter formatter;
-
-        FailureHandler handler = FailureHandler.THROWING;
-
-        boolean skipped;
-
-        Context copy() {
-            Context c = new Context();
-            c.description = description;
-            c.descriptionArgs = descriptionArgs;
-            c.failMessage = failMessage;
-            c.failMessageArgs = failMessageArgs;
-            c.representation = representation;
-            c.formatter = formatter;
-            c.handler = handler;
-            c.skipped = skipped;
-            return c;
-        }
-    }
-
-    /** A failed nested requirement: what was checked and how it failed. */
-    record NestedFailure(String label, @Nullable Object subject, AssertionError error) {
-    }
-
-    private static final int MAX_NESTED = 10;
-
     /** The value under test; may be null. */
     protected final @Nullable A actual;
 
-    private Context context = new Context();
+    static {
+        Chain.install(a -> ((AbstractAssert<?, ?>) a).chain);
+    }
+
+    private Chain chain = new Chain();
 
     /**
      * Creates an assert object for {@code actual}.
@@ -119,8 +88,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code description} is null
      */
     public SELF describedAs(String description, Object... args) {
-        context.description = Args.notNull(description, "description");
-        context.descriptionArgs = args == null ? new Object[0] : args;
+        chain.describe(Args.notNull(description, "description"), args);
         return self();
     }
 
@@ -134,8 +102,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code message} is null
      */
     public SELF withFailMessage(String message, Object... args) {
-        context.failMessage = Args.notNull(message, "message");
-        context.failMessageArgs = args == null ? new Object[0] : args;
+        chain.failMessage(Args.notNull(message, "message"), args);
         return self();
     }
 
@@ -147,7 +114,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code representation} is null
      */
     public SELF withRepresentation(Representation representation) {
-        context.representation = Args.notNull(representation, "representation");
+        chain.representation(Args.notNull(representation, "representation"));
         return self();
     }
 
@@ -159,7 +126,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code formatter} is null
      */
     public SELF withMessageFormatter(MessageFormatter formatter) {
-        context.formatter = Args.notNull(formatter, "formatter");
+        chain.formatter(Args.notNull(formatter, "formatter"));
         return self();
     }
 
@@ -172,7 +139,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertionError if the actual value is not null
      */
     public SELF isNull() {
-        if (skipped() || actual == null) {
+        if (chain.skipped() || actual == null) {
             return self();
         }
         return fail(Fact.of("expected", null));
@@ -197,15 +164,15 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertionError if the values are not equal
      */
     public SELF isEqualTo(@Nullable Object expected) {
-        if (skipped() || areEqual(actual, expected)) {
+        if (chain.skipped() || areEqual(actual, expected)) {
             return self();
         }
         A a = actual;
-        Representation r = representation();
+        Representation r = chain.effectiveRepresentation();
         if (r.toStringOf(expected).equals(r.toStringOf(a))) {
-            return failComparingWithoutActual(expected, a,
-                    Fact.rendered("expected", rep -> identity(rep, expected)),
-                    Fact.rendered("but was", rep -> identity(rep, a)));
+            chain.report(new Fact[] {Fact.rendered("expected", rep -> identity(rep, expected)),
+                    Fact.rendered("but was", rep -> identity(rep, a))}, null, true, expected, a, failureCause());
+            return self();
         }
         return failComparing(expected, a, Fact.of("expected", expected));
     }
@@ -218,7 +185,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertionError if the values are equal
      */
     public SELF isNotEqualTo(@Nullable Object other) {
-        if (skipped() || !areEqual(actual, other)) {
+        if (chain.skipped() || !areEqual(actual, other)) {
             return self();
         }
         return fail(Fact.of("expected not to be equal to", other));
@@ -232,12 +199,13 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertionError if the actual value is another instance
      */
     public SELF isSameAs(@Nullable Object expected) {
-        if (skipped() || actual == expected) {
+        if (chain.skipped() || actual == expected) {
             return self();
         }
         A a = actual;
-        return failWithoutActual(Fact.rendered("expected to be the same instance as", r -> identity(r, expected)),
-                Fact.rendered("but was", r -> identity(r, a)));
+        chain.report(new Fact[] {Fact.rendered("expected to be the same instance as", r -> identity(r, expected)),
+                Fact.rendered("but was", r -> identity(r, a))}, null, false, null, null, failureCause());
+        return self();
     }
 
     /**
@@ -248,7 +216,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertionError if the actual value is that instance
      */
     public SELF isNotSameAs(@Nullable Object other) {
-        if (skipped() || actual != other) {
+        if (chain.skipped() || actual != other) {
             return self();
         }
         return fail(Fact.of("expected not to be the same instance as", other));
@@ -277,7 +245,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF isIn(Iterable<?> values) {
         Args.notNull(values, "values");
-        return checkIn(listOf(values), true);
+        return checkIn(Elements.listOf(values), true);
     }
 
     /**
@@ -303,11 +271,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF isNotIn(Iterable<?> values) {
         Args.notNull(values, "values");
-        return checkIn(listOf(values), false);
+        return checkIn(Elements.listOf(values), false);
     }
 
     private SELF checkIn(List<?> values, boolean in) {
-        if (skipped()) {
+        if (chain.skipped()) {
             return self();
         }
         boolean found = false;
@@ -548,7 +516,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     public final SELF satisfies(ThrowingConsumer<? super A>... requirements) {
         Args.notEmpty(requirements, "requirements");
         Args.noNullElements(requirements, "requirements");
-        if (skipped()) {
+        if (chain.skipped()) {
             return self();
         }
         A a = actual;
@@ -556,9 +524,9 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
             return fail(Fact.statement("expected not to be null"));
         }
         for (ThrowingConsumer<? super A> requirement : requirements) {
-            AssertionError error = check(requirement, a);
+            AssertionError error = Nested.check(() -> requirement.accept(a));
             if (error != null) {
-                reportNested(error);
+                chain.reportNested(error);
                 return self();
             }
         }
@@ -577,7 +545,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     public final SELF satisfiesAnyOf(ThrowingConsumer<? super A>... requirements) {
         Args.notEmpty(requirements, "requirements");
         Args.noNullElements(requirements, "requirements");
-        if (skipped()) {
+        if (chain.skipped()) {
             return self();
         }
         Fact expectation = Fact.statement("expected to satisfy at least one of the given requirements");
@@ -588,11 +556,12 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         List<Fact> facts = new ArrayList<>();
         facts.add(expectation);
         for (int i = 0; i < requirements.length; i++) {
-            AssertionError error = check(requirements[i], a);
+            ThrowingConsumer<? super A> requirement = requirements[i];
+            AssertionError error = Nested.check(() -> requirement.accept(a));
             if (error == null) {
                 return self();
             }
-            facts.add(Fact.text("requirement [" + i + "]", "\n" + indent(String.valueOf(error.getMessage()))));
+            facts.add(Fact.text("requirement [" + i + "]", "\n" + Nested.indent(String.valueOf(error.getMessage()))));
         }
         return fail(facts.toArray(new Fact[0]));
     }
@@ -716,7 +685,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     protected final SELF expect(Predicate<? super A> condition, List<Fact> expectation,
                                 Function<? super A, List<Fact>> diagnostics) {
-        if (context.skipped) {
+        if (chain.skipped()) {
             return self();
         }
         A a = actual;
@@ -742,7 +711,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertionError if the actual value is null or the property differs
      */
     protected final <V> SELF expectValue(String what, @Nullable V expected, Function<? super A, ? extends V> extractor) {
-        if (context.skipped) {
+        if (chain.skipped()) {
             return self();
         }
         A a = actual;
@@ -765,7 +734,8 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertionError the failure, with the default failure handler
      */
     protected final SELF fail(Fact... facts) {
-        return report(facts, true, false, null, null, failureCause());
+        chain.report(facts, Fact.of("but was", shownActual()), false, null, null, failureCause());
+        return self();
     }
 
     /**
@@ -779,7 +749,8 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertionError the failure, with the default failure handler
      */
     protected final SELF failComparing(@Nullable Object expected, @Nullable Object actualValue, Fact... facts) {
-        return report(facts, true, true, expected, actualValue, failureCause());
+        chain.report(facts, Fact.of("but was", shownActual()), true, expected, actualValue, failureCause());
+        return self();
     }
 
     /**
@@ -811,7 +782,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         if (derived == null) {
             throw new IllegalStateException("the factory returned null");
         }
-        ((AbstractAssert<?, ?>) derived).context = context.copy();
+        ((AbstractAssert<?, ?>) derived).chain = chain.copy();
         return derived;
     }
 
@@ -833,128 +804,36 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
                                                                   Function<? super A, ? extends T> step,
                                                                   AssertFactory<T, S> factory, Fact... facts) {
         A a = actual;
-        if (!context.skipped && a != null && precondition.test(a)) {
+        if (!chain.skipped() && a != null && precondition.test(a)) {
             return derive(step.apply(a), factory);
         }
-        if (!context.skipped) {
+        if (!chain.skipped()) {
             fail(facts);
         }
         // reached only when the failure handler did not throw: later assertions on it do nothing
         S dead = derive(null, factory);
-        ((AbstractAssert<?, ?>) dead).context.skipped = true;
+        ((AbstractAssert<?, ?>) dead).chain.skip();
         return dead;
     }
 
-    // ---- package-private ----
-
-    final SELF failWithoutActual(Fact... facts) {
-        return report(facts, false, false, null, null, failureCause());
-    }
-
-    final SELF failWithCause(@Nullable Throwable cause, Fact... facts) {
-        return report(facts, false, false, null, null, cause);
-    }
-
-    final SELF failComparingWithoutActual(@Nullable Object expected, @Nullable Object actualValue, Fact... facts) {
-        return report(facts, false, true, expected, actualValue, failureCause());
-    }
-
-    final SELF bind(FailureHandler handler) {
-        context.handler = handler;
-        return self();
-    }
-
-    final Context context() {
-        return context;
-    }
-
-    final boolean skipped() {
-        return context.skipped;
-    }
-
-    final Representation representation() {
-        Representation r = context.representation;
-        return r != null ? r : Defaults.representation();
-    }
-
-    @Nullable Object actualForMessage() {
+    /**
+     * The value shown in the {@code but was} fact of a failure. Returns the actual value; override to show a masked
+     * or converted form, for example a value that identifies a person.
+     *
+     * @return the value to show; may be null
+     */
+    protected @Nullable Object shownActual() {
         return actual;
     }
 
-    @Nullable Throwable failureCause() {
+    /**
+     * The cause attached to the failures of this chain. Returns null; the throwable asserts return the throwable
+     * under test.
+     *
+     * @return the cause, or null
+     */
+    protected @Nullable Throwable failureCause() {
         return null;
-    }
-
-    /** Reports the failure of a nested assertion through this chain. */
-    final void reportNested(AssertionError nested) {
-        if (context.skipped) {
-            return;
-        }
-        if (context.description == null && context.failMessage == null) {
-            context.handler.handle(nested);
-            return;
-        }
-        String text = context.failMessage != null
-                ? Templates.format(context.failMessage, context.failMessageArgs)
-                : String.valueOf(nested.getMessage());
-        String message = formatter().format(description(), List.of(Fact.statement(text)), representation());
-        AssertionFailedError error;
-        if (nested instanceof AssertionFailedError afe && afe.isExpectedDefined() && afe.isActualDefined()) {
-            error = new AssertionFailedError(message, afe.getExpected(), afe.getActual(), nested);
-        } else {
-            error = new AssertionFailedError(message, nested);
-        }
-        context.handler.handle(error);
-    }
-
-    /** Runs a requirement; returns its assertion failure or null. Other throwables propagate, checked ones wrapped. */
-    static <T> @Nullable AssertionError check(ThrowingConsumer<? super T> requirement, T value) {
-        try {
-            requirement.accept(value);
-            return null;
-        } catch (AssertionError e) {
-            return e;
-        } catch (RuntimeException | Error e) {
-            throw e;
-        } catch (Throwable t) {
-            throw new RuntimeException(t);
-        }
-    }
-
-    /** The facts listing nested failures: at most ten, then a count of the rest. */
-    static List<Fact> nestedFacts(List<NestedFailure> failures) {
-        List<Fact> facts = new ArrayList<>();
-        for (int i = 0; i < Math.min(failures.size(), MAX_NESTED); i++) {
-            NestedFailure failure = failures.get(i);
-            facts.add(Fact.rendered(failure.label(), r -> r.toStringOf(failure.subject()) + "\n"
-                    + indent(String.valueOf(failure.error().getMessage()))));
-        }
-        if (failures.size() > MAX_NESTED) {
-            facts.add(Fact.statement("... (" + (failures.size() - MAX_NESTED) + " more)"));
-        }
-        return facts;
-    }
-
-    static String indent(String text) {
-        return "  " + text.replace("\n", "\n  ");
-    }
-
-    static List<@Nullable Object> listOf(Iterable<?> values) {
-        List<@Nullable Object> list = new ArrayList<>();
-        for (Object value : values) {
-            list.add(value);
-        }
-        return list;
-    }
-
-    private @Nullable String description() {
-        String d = context.description;
-        return d == null ? null : Templates.format(d, context.descriptionArgs);
-    }
-
-    private MessageFormatter formatter() {
-        MessageFormatter f = context.formatter;
-        return f != null ? f : Defaults.formatter();
     }
 
     private static boolean instanceOfAny(Object value, Class<?>[] types) {
@@ -976,33 +855,5 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         }
         return r.toStringOf(value) + " (" + value.getClass().getName() + "@"
                 + Integer.toHexString(System.identityHashCode(value)) + ")";
-    }
-
-    private AssertionFailedError build(Fact[] facts, boolean withActual, boolean comparing, @Nullable Object expected,
-                                       @Nullable Object actualValue, @Nullable Throwable cause) {
-        Representation r = representation();
-        List<Fact> all = new ArrayList<>();
-        if (context.failMessage != null) {
-            all.add(Fact.statement(Templates.format(context.failMessage, context.failMessageArgs)));
-        } else {
-            all.addAll(Arrays.asList(facts));
-            if (withActual) {
-                all.add(Fact.of("but was", actualForMessage()));
-            }
-        }
-        String message = formatter().format(description(), List.copyOf(all), r);
-        return comparing
-                ? new AssertionFailedError(message, ValueWrapper.create(expected, r.toStringOf(expected)),
-                ValueWrapper.create(actualValue, r.toStringOf(actualValue)), cause)
-                : new AssertionFailedError(message, cause);
-    }
-
-    private SELF report(Fact[] facts, boolean withActual, boolean comparing, @Nullable Object expected,
-                        @Nullable Object actualValue, @Nullable Throwable cause) {
-        // nothing is built or rendered on a skipped chain
-        if (!context.skipped) {
-            context.handler.handle(build(facts, withActual, comparing, expected, actualValue, cause));
-        }
-        return self();
     }
 }

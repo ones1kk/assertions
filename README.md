@@ -43,7 +43,7 @@ testImplementation("io.github.ones1kk:assertions:2.0.0")
 ## Quick start
 
 ```java
-import static io.github.ones1kk.assertion.core.Asserts.*;
+import static io.github.ones1kk.assertion.Asserts.*;
 ```
 
 Strings:

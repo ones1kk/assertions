@@ -15,14 +15,14 @@
  */
 package io.github.ones1kk.assertion.example;
 
-import static io.github.ones1kk.assertion.core.Asserts.*;
+import static io.github.ones1kk.assertion.Asserts.*;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import io.github.ones1kk.assertion.core.AbstractComparableAssert;
-import io.github.ones1kk.assertion.core.Asserts;
-import io.github.ones1kk.assertion.core.message.Representation;
+import io.github.ones1kk.assertion.Asserts;
+import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
+import io.github.ones1kk.assertion.message.Representation;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.CharBuffer;

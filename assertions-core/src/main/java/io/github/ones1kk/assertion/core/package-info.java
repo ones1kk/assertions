@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 /**
- * Fluent assertions. Start with {@link io.github.ones1kk.assertion.core.Asserts#that(Object)}; write your own assert
- * classes by extending one of the {@code Abstract...Assert} base classes.
+ * The base of every assert class, {@link io.github.ones1kk.assertion.core.AbstractAssert}, and the functional
+ * interfaces that assertions accept. Start with {@link io.github.ones1kk.assertion.Asserts#that(Object)}; write your
+ * own assert classes by extending one of the {@code Abstract...Assert} base classes.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.core;

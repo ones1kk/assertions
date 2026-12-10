@@ -15,15 +15,15 @@
  */
 package io.github.ones1kk.assertion.core;
 
-import static io.github.ones1kk.assertion.core.Asserts.that;
-import static io.github.ones1kk.assertion.core.Asserts.thatObject;
-import static io.github.ones1kk.assertion.core.TestSupport.assertFails;
-import static io.github.ones1kk.assertion.core.TestSupport.assertUsageError;
+import static io.github.ones1kk.assertion.Asserts.that;
+import static io.github.ones1kk.assertion.Asserts.thatObject;
+import static io.github.ones1kk.assertion.testing.TestSupport.assertFails;
+import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.github.ones1kk.assertion.core.message.Fact;
-import io.github.ones1kk.assertion.core.message.MessageFormatter;
-import io.github.ones1kk.assertion.core.message.Representation;
+import io.github.ones1kk.assertion.message.Fact;
+import io.github.ones1kk.assertion.message.MessageFormatter;
+import io.github.ones1kk.assertion.message.Representation;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,7 +51,7 @@ class DescriptionTest {
         assertFails("""
                 [order total]
                 expected to be greater than: 10
-                but was                    : 5""", h -> that(5).bind(h).as("order total").isGreaterThan(10));
+                but was                    : 5""", h -> h.on(that(5)).as("order total").isGreaterThan(10));
     }
 
     @Test
@@ -59,11 +59,11 @@ class DescriptionTest {
         assertFails("""
                 [must be positive]
                 expected to be greater than: 10
-                but was                    : 5""", h -> that(5).bind(h).as("must be positive").isPositive().isGreaterThan(10));
+                but was                    : 5""", h -> h.on(that(5)).as("must be positive").isPositive().isGreaterThan(10));
         assertFails("""
                 [second]
                 expected to be greater than: 10
-                but was                    : 5""", h -> that(5).bind(h).as("first").isPositive().as("second").isGreaterThan(10));
+                but was                    : 5""", h -> h.on(that(5)).as("first").isPositive().as("second").isGreaterThan(10));
     }
 
     @Test
@@ -71,31 +71,31 @@ class DescriptionTest {
         AssertionFailedError a = assertFails("""
                 [x 1]
                 expected: 2
-                but was : 1""", h -> that(1).bind(h).as("x {}", 1).isEqualTo(2));
+                but was : 1""", h -> h.on(that(1)).as("x {}", 1).isEqualTo(2));
         AssertionFailedError b = assertFails("""
                 [x 1]
                 expected: 2
-                but was : 1""", h -> that(1).bind(h).describedAs("x {}", 1).isEqualTo(2));
+                but was : 1""", h -> h.on(that(1)).describedAs("x {}", 1).isEqualTo(2));
         assertEquals(a.getMessage(), b.getMessage());
         assertFails("""
                 [x]
                 expected: 2
-                but was : 1""", h -> that(1).bind(h).as("x", (Object[]) null).isEqualTo(2));
+                but was : 1""", h -> h.on(that(1)).as("x", (Object[]) null).isEqualTo(2));
     }
 
     @Test
     void failMessageReplacesFactsAndKeepsDescription() {
         assertFails("""
                 [ctx]
-                money 5 is wrong""", h -> that(5).bind(h).withFailMessage("money {} is wrong", 5).as("ctx").isZero());
+                money 5 is wrong""", h -> h.on(that(5)).withFailMessage("money {} is wrong", 5).as("ctx").isZero());
         assertFails("""
-                plain""", h -> that(5).bind(h).withFailMessage("plain", (Object[]) null).isZero());
+                plain""", h -> h.on(that(5)).withFailMessage("plain", (Object[]) null).isZero());
     }
 
     @Test
     void failMessageKeepsPayload() {
         AssertionFailedError e = assertFails("""
-                custom""", h -> thatObject("a").bind(h).withFailMessage("custom").isEqualTo("b"));
+                custom""", h -> h.on(thatObject("a")).withFailMessage("custom").isEqualTo("b"));
         assertEquals("\"b\"", e.getExpected().getStringRepresentation());
         assertEquals("\"a\"", e.getActual().getStringRepresentation());
     }
@@ -107,16 +107,16 @@ class DescriptionTest {
         assertFails("""
                 [u]
                 expected: <y>
-                but was : <x>""", h -> that(new User("x")).bind(h).as("u").withRepresentation(BRACKETS).extracting(User::name).isEqualTo("y"));
+                but was : <x>""", h -> h.on(that(new User("x"))).as("u").withRepresentation(BRACKETS).extracting(User::name).isEqualTo("y"));
         assertFails("[l]\nexpected: <b>\nbut was : <a>",
-                h -> that(List.of("a")).bind(h).as("l").withRepresentation(BRACKETS).first().isEqualTo("b"));
+                h -> h.on(that(List.of("a"))).as("l").withRepresentation(BRACKETS).first().isEqualTo("b"));
         assertFails("c: expected message=\"y\"; actual message=\"x\"; but was=java.lang.RuntimeException: x;",
-                h -> that(new IllegalStateException("w", new RuntimeException("x"))).bind(h).as("c")
+                h -> h.on(that(new IllegalStateException("w", new RuntimeException("x")))).as("c")
                         .withMessageFormatter(ONE_LINE).cause().hasMessage("y").isNull());
-        assertFails("[o]\nexpected: \"b\"\nbut was : \"a\"", h -> that(Optional.of("a")).bind(h).as("o").value().isEqualTo("b"));
-        assertFails("[m]\nexpected: 2\nbut was : 1", h -> that(Map.of("k", 1)).bind(h).as("m").extractingByKey("k").isEqualTo(2));
+        assertFails("[o]\nexpected: \"b\"\nbut was : \"a\"", h -> h.on(that(Optional.of("a"))).as("o").value().isEqualTo("b"));
+        assertFails("[m]\nexpected: 2\nbut was : 1", h -> h.on(that(Map.of("k", 1))).as("m").extractingByKey("k").isEqualTo(2));
         Path file = Files.writeString(dir.resolve("a.txt"), "abc", StandardCharsets.UTF_8);
-        assertFails("[f]\nexpected: \"x\"\nbut was : \"abc\"", h -> that(file).bind(h).as("f").content().isEqualTo("x"));
+        assertFails("[f]\nexpected: \"x\"\nbut was : \"abc\"", h -> h.on(that(file)).as("f").content().isEqualTo("x"));
     }
 
     @Test
@@ -131,15 +131,15 @@ class DescriptionTest {
 
     @Test
     void placeholders() {
-        assertFails("[coverage 100% for svc]\nexpected: 2\nbut was : 1", h -> that(1).bind(h).as("coverage 100% for {}", "svc").isEqualTo(2));
-        assertFails("[one and {}]\nexpected: 2\nbut was : 1", h -> that(1).bind(h).as("{} and {}", "one").isEqualTo(2));
-        assertFails("[plain]\nexpected: 2\nbut was : 1", h -> that(1).bind(h).as("plain", "extra").isEqualTo(2));
-        assertFails("[user null]\nexpected: 2\nbut was : 1", h -> that(1).bind(h).as("user {}", (Object) null).isEqualTo(2));
+        assertFails("[coverage 100% for svc]\nexpected: 2\nbut was : 1", h -> h.on(that(1)).as("coverage 100% for {}", "svc").isEqualTo(2));
+        assertFails("[one and {}]\nexpected: 2\nbut was : 1", h -> h.on(that(1)).as("{} and {}", "one").isEqualTo(2));
+        assertFails("[plain]\nexpected: 2\nbut was : 1", h -> h.on(that(1)).as("plain", "extra").isEqualTo(2));
+        assertFails("[user null]\nexpected: 2\nbut was : 1", h -> h.on(that(1)).as("user {}", (Object) null).isEqualTo(2));
     }
 
     @Test
     void customFormatterAndRepresentation() {
         assertFails("expected=<b>; but was=<a>;",
-                h -> thatObject("a").bind(h).withMessageFormatter(ONE_LINE).withRepresentation(BRACKETS).isEqualTo("b"));
+                h -> h.on(thatObject("a")).withMessageFormatter(ONE_LINE).withRepresentation(BRACKETS).isEqualTo("b"));
     }
 }
