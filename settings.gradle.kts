@@ -13,3 +13,4 @@ dependencyResolutionManagement {
 }
 
 include("assertions-core")
+include("assertions-benchmarks")
