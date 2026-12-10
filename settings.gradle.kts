@@ -17,4 +17,5 @@ dependencyResolutionManagement {
 }
 
 include("assertions-core")
+include("assertions-korea")
 include("assertions-benchmarks")
