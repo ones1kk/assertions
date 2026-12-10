@@ -346,21 +346,6 @@ It exports the root package and the family packages (`core`, `object`, `lang`, `
 `io.github.ones1kk.assertion.internal` is not exported. On the class path it can be imported, but it is not API:
 nothing in it is kept compatible between releases.
 
-## Testing code that throws
-
-These helpers are for the tests of code that uses this library:
-
-```java
-thatThrownBy(() -> Integer.parseInt("x"))
-        .isInstanceOf(NumberFormatException.class)
-        .hasMessageContaining("\"x\"");
-thatCode(() -> Integer.parseInt("1")).doesNotThrowAnyException();
-thatExceptionOfType(IOException.class)
-        .isThrownBy(() -> Files.readString(Path.of("missing.txt")))
-        .hasMessageContaining("missing.txt");
-Throwable thrown = catchThrowable(() -> Integer.parseInt("x"));
-```
-
 ## Collecting every violation
 
 Input validation should report every problem at once. `Asserts.checkAll` runs every check of the block and throws
@@ -462,6 +447,21 @@ The library can be used from Kotlin as it is; `as` is a keyword there, so use `d
 [`assertions-kotlin`](assertions-kotlin/README.md) adds `requireThat(value) { ... }`, which returns the value with a
 smart cast to non-null, `requireIs<T>(value)`, and `collect { }` / `checkAll { }` blocks that may call suspend
 functions.
+
+## Testing code that throws
+
+These helpers are for the tests of code that uses this library:
+
+```java
+thatThrownBy(() -> Integer.parseInt("x"))
+        .isInstanceOf(NumberFormatException.class)
+        .hasMessageContaining("\"x\"");
+thatCode(() -> Integer.parseInt("1")).doesNotThrowAnyException();
+thatExceptionOfType(IOException.class)
+        .isThrownBy(() -> Files.readString(Path.of("missing.txt")))
+        .hasMessageContaining("missing.txt");
+Throwable thrown = catchThrowable(() -> Integer.parseInt("x"));
+```
 
 ## Roadmap
 

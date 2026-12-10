@@ -343,21 +343,6 @@ module com.example.app {
 `throwable`, `message`, `failure`, `config`)를 export합니다. `io.github.ones1kk.assertion.internal` 패키지는
 export하지 않습니다. 클래스패스에서는 import할 수 있지만 API가 아니므로 릴리스 사이에 호환을 보장하지 않습니다.
 
-## 예외를 던지는 코드 테스트하기
-
-아래 도우미는 이 라이브러리를 쓰는 코드의 테스트용입니다.
-
-```java
-thatThrownBy(() -> Integer.parseInt("x"))
-        .isInstanceOf(NumberFormatException.class)
-        .hasMessageContaining("\"x\"");
-thatCode(() -> Integer.parseInt("1")).doesNotThrowAnyException();
-thatExceptionOfType(IOException.class)
-        .isThrownBy(() -> Files.readString(Path.of("missing.txt")))
-        .hasMessageContaining("missing.txt");
-Throwable thrown = catchThrowable(() -> Integer.parseInt("x"));
-```
-
 ## 위반을 모두 모으기
 
 입력값 검증은 문제를 한 번에 모두 알려 줘야 합니다. `Asserts.checkAll`은 블록의 검사를 모두 실행하고, 실패를 모두
@@ -460,6 +445,21 @@ Kotlin에서도 그대로 쓸 수 있습니다. `as`는 Kotlin 키워드이므�
 [`assertions-kotlin`](assertions-kotlin/README.ko.md)은 값을 non-null로 스마트 캐스트해서 돌려주는
 `requireThat(value) { ... }`, `requireIs<T>(value)`, suspend 함수를 부를 수 있는 `collect { }` / `checkAll { }`
 블록을 더합니다.
+
+## 예외를 던지는 코드 테스트하기
+
+아래 도우미는 이 라이브러리를 쓰는 코드의 테스트용입니다.
+
+```java
+thatThrownBy(() -> Integer.parseInt("x"))
+        .isInstanceOf(NumberFormatException.class)
+        .hasMessageContaining("\"x\"");
+thatCode(() -> Integer.parseInt("1")).doesNotThrowAnyException();
+thatExceptionOfType(IOException.class)
+        .isThrownBy(() -> Files.readString(Path.of("missing.txt")))
+        .hasMessageContaining("missing.txt");
+Throwable thrown = catchThrowable(() -> Integer.parseInt("x"));
+```
 
 ## 로드맵
 
