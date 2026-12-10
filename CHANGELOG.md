@@ -112,7 +112,8 @@ existing code.
 ### Removed
 
 - `AssertsForType`, `Offset`, `Percentage`, `Description`, `Formattable`, `DefaultTextFormatter`,
-  `SimpleTextFormatter`, `Colors`, `AssertException`.
+  `SimpleTextFormatter`, `Colors`, and the 1.x `core.exception.AssertException` (2.0.0 has a new
+  `failure.AssertException`, a `RuntimeException` that carries a `Failure`).
 - `SetAssert`, `QueueAssert`, `StackAssert`, `NumberArrayAssert` (`isMax`, `isMin`, `isSum`), and the size
   comparisons against another group or file.
 
