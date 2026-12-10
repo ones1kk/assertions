@@ -64,8 +64,8 @@ root README.
   public static function for applications' own logs.
 - The rules are static functions in a package-private class, free of allocation where possible, and documented with
   their status.
-- Javadoc for every public type and member; the build fails on a missing comment. Each unofficial check says so in
-  bold in its Javadoc.
+- Javadoc for every public type and member; the build fails on a missing comment. Each check's Javadoc names the
+  source of its rule.
 
 ## 4. Tests
 
