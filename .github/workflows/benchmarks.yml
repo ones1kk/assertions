@@ -1,0 +1,31 @@
+name: Benchmarks
+
+on:
+  workflow_dispatch:
+    inputs:
+      jmhArgs:
+        description: JMH options, for example "-f 1 -wi 3 -i 3 NullCheck"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  jmh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      # the input reaches the shell through an environment variable, not through the script text
+      - run: ./gradlew :assertions-benchmarks:jmh "-PjmhArgs=$JMH_ARGS"
+        env:
+          JMH_ARGS: ${{ inputs.jmhArgs }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jmh-result
+          path: assertions-benchmarks/build/jmh/result.json

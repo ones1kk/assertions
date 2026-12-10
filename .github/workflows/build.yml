@@ -28,11 +28,13 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+      # every module: compile, javadoc and Dokka, unit and module-path tests, the allocation test, coverage gates
       - run: ./gradlew build -PtestJdk=${{ matrix.java }}
       - name: Upload coverage
         if: matrix.java == 21
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: assertions-core/build/reports/jacoco/test/jacocoTestReport.xml
+          # the Java modules; the Kotlin modules have no coverage report (inline functions run in the caller)
+          files: assertions-core/build/reports/jacoco/test/jacocoTestReport.xml,assertions-korea/build/reports/jacoco/test/jacocoTestReport.xml,assertions-spring-boot/build/reports/jacoco/test/jacocoTestReport.xml
           fail_ci_if_error: false
