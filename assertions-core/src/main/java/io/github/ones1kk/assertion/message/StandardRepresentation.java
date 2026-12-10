@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <pre>{@code
  * Representation.masked().withType(OrderId.class, OrderId::toString)
- * Representation.standard().withMasked(CardNumber.class, ResidentRegistrationNumber.class)
+ * Representation.standard().withMasked(CardNumber.class, AccessToken.class)
  * }</pre>
  */
 public final class StandardRepresentation implements Representation {

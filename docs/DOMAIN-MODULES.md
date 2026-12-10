@@ -12,14 +12,16 @@ Create `assertions-<domain>/RULES.md` before any code. For each rule record:
 - the status: **VERIFIED** (official or near-official source read, or checked against data the JDK ships),
   **DE-FACTO** (only blog posts, other libraries, common practice), or **UNKNOWN**.
 
-A rule without an entry is not implemented. How each status is used:
+A rule without an entry is not implemented. Only **VERIFIED** rules ship:
 
 | Status | Use |
 |---|---|
-| VERIFIED | in the default check, `isValid()` |
-| DE-FACTO format | in `isValid()` when nothing stricter is known; say so in the Javadoc and the README |
-| DE-FACTO checksum or other derived rule | a separate check (`hasValidChecksum()`), documented as unofficial, never part of `isValid()` |
-| UNKNOWN | not implemented, or rejected when accepting it would be guessing; RULES.md says which |
+| VERIFIED | implemented; part of the default check, `isValid()` |
+| DE-FACTO | not implemented; listed in RULES.md under "Not included and why" until an official source is read |
+| UNKNOWN | not implemented; listed in RULES.md under "Not included and why" |
+
+A production check that rejects a legitimate value is worse than no check, so a rule taken from blog posts or other
+libraries does not ship, however common it is.
 
 ## 2. Layout
 
