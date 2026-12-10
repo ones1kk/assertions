@@ -21,7 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.ones1kk.assertion.Asserts;
+import io.github.ones1kk.assertion.config.AssertionsConfiguration;
 import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.ExceptionFactory;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
 import io.github.ones1kk.assertion.message.Representation;
 import java.io.IOException;
@@ -32,6 +35,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /** Every Java snippet of README.md, verbatim. */
@@ -58,7 +62,69 @@ class ReadmeExamplesTest {
         }
     }
 
+    record Account(String id) {
+    }
+
+    enum OrderStatus { NEW, PAID }
+
+    record Order(OrderStatus status) {
+    }
+
+    static final class InvalidRequestException extends RuntimeException {
+
+        private static final long serialVersionUID = 1L;
+
+        InvalidRequestException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+    public static final class AppAssertionsConfiguration implements AssertionsConfiguration {
+        @Override
+        public ExceptionFactory exceptionFactory() {
+            return (failure, cause) -> new InvalidRequestException(failure.message(), cause);
+        }
+    }
+
+    public void transfer(Account from, Account to, long amount) {
+        that(amount).as("amount").isPositive();
+        that(from).as("source account").isNotEqualTo(to);
+        // ...
+    }
+
     private final User user = new User("kim", 30);
+
+    @AfterEach
+    void resetDefaults() {
+        Asserts.resetDefaults();
+    }
+
+    @Test
+    void serviceMethod() {
+        transfer(new Account("a"), new Account("b"), 10);
+        AssertException e = assertThrows(AssertException.class, () -> transfer(new Account("a"), new Account("a"), 10));
+        assertEquals("""
+                [source account]
+                expected not to be equal to: Account[id=a]
+                but was                    : Account[id=a]""", e.getMessage());
+    }
+
+    @Test
+    void choosingTheException() {
+        Order order = new Order(OrderStatus.NEW);
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> that(order.status()).withException(IllegalStateException::new).isEqualTo(OrderStatus.PAID));
+        assertEquals("expected: PAID\nbut was : NEW", e.getMessage());
+        Asserts.setDefaultExceptionFactory((failure, cause) -> new InvalidRequestException(failure.message(), cause));
+        assertThrows(InvalidRequestException.class, () -> that(-1).isPositive());
+    }
+
+    @Test
+    void configuration() {
+        RuntimeException e = new AppAssertionsConfiguration().exceptionFactory()
+                .create(new Failure(null, null, "m", List.of()), null);
+        assertEquals(InvalidRequestException.class, e.getClass());
+    }
 
     @Test
     void strings() {
@@ -116,6 +182,7 @@ class ReadmeExamplesTest {
         AssertException e = assertThrows(AssertException.class, () -> {
             that(5).as("order total").isGreaterThan(10);
         });
+        assertEquals(AssertException.class.getName() + ": " + e.getMessage(), e.toString());
         assertEquals("""
                 [order total]
                 expected to be greater than: 10

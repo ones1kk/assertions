@@ -78,6 +78,14 @@ class ExtendingGuideTest {
             return expect(m -> m.amount() == 0, Fact.statement("expected to be zero"));
         }
 
+        public MoneyAssert hasAmountAtLeast(long min) {
+            Money m = actual;
+            if (m != null && m.amount() >= min) {
+                return self();
+            }
+            return fail(Fact.of("expected amount at least", min));
+        }
+
         public MoneyAssert hasAmountBelow(long limit) {
             return expect(m -> m.amount() < limit,
                     List.of(Fact.of("expected amount below", limit)),
@@ -175,6 +183,7 @@ class ExtendingGuideTest {
         MoneyAssert.assertThat(FIVE).hasCurrency("KRW").isLessThan(new Money(9, "KRW")).as("x").isNotNull().amount().isEqualTo(5);
         that(FIVE, MoneyAssert::new).hasCurrency("KRW").hasAmountBelow(6).isSettledIn("KRW", "USD").hasSameAmountAs(new Money(5, "USD"));
         that(new Money(0, "KRW"), MoneyAssert::new).isZero();
+        that(FIVE, MoneyAssert::new).hasAmountAtLeast(5).hasAmountAtLeast(1);
         that(List.of(FIVE)).first(MoneyAssert::new).hasCurrency("KRW");
     }
 
@@ -203,6 +212,12 @@ class ExtendingGuideTest {
         assertFailure("""
                 expected: 6L
                 but was : 5L""", () -> MoneyAssert.assertThat(FIVE).amount().isEqualTo(6));
+        assertFailure("""
+                expected amount at least: 10L
+                but was                 : Money[amount=5, currency=KRW]""", () -> that(FIVE, MoneyAssert::new).hasAmountAtLeast(10));
+        assertFailure("""
+                expected amount at least: 10L
+                but was                 : null""", () -> MoneyAssert.assertThat(null).hasAmountAtLeast(10));
     }
 
     @Test

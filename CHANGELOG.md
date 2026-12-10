@@ -5,7 +5,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [2.0.0] - Unreleased
 
-A rewrite. See [MIGRATION.md](MIGRATION.md) for every change that affects existing tests.
+A rewrite, for runtime checks in production code. See [MIGRATION.md](MIGRATION.md) for every change that affects
+existing code.
 
 ### Breaking
 
@@ -16,15 +17,30 @@ A rewrite. See [MIGRATION.md](MIGRATION.md) for every change that affects existi
 - Percentage closeness is relative to `expected`; closeness is exact and accepts zero and negative values.
 - NaN fails every ordering, sign and closeness assertion.
 - Arrays are equal by content in `isEqualTo`.
-- Failures are `org.opentest4j.AssertionFailedError` instead of `AssertException`.
+- `AssertException` moved to `io.github.ones1kk.assertion.failure`; it stays a `RuntimeException` and carries a
+  `Failure`.
 - URL ports are compared with `URL.getPort()`; `hasNoPort()` replaces `doesNotHavePort()`.
 - Messages are plain text without ANSI colors.
-- All assert classes moved to `io.github.ones1kk.assertion.core`; `AssertsForType`, `Offset`, `Description`,
+- `Asserts` moved to `io.github.ones1kk.assertion`; the assert classes moved to one package per family under
+  `io.github.ones1kk.assertion` (`core`, `object`, `lang`, `text`, `number`, `collection`, `optional`, `time`, `io`,
+  `throwable`); `AssertsForType`, `Offset`, `Description`,
   `Formattable` and the text formatters were removed; several methods were renamed (MIGRATION.md, section 2).
-- commons-lang3 and commons-io are no longer dependencies.
+- commons-lang3 and commons-io are no longer dependencies; the only dependency is JSpecify.
+- The jar is the named module `io.github.ones1kk.assertion`; the package `io.github.ones1kk.assertion.internal` is
+  not exported.
 
 ### Added
 
+- A module descriptor (`module io.github.ones1kk.assertion`).
+- `ExceptionFactory`, `withExceptionFactory`, `withException(IllegalStateException::new)` and
+  `Asserts.setDefaultExceptionFactory`: the exception a failed check throws is chosen per chain or for the process.
+  `Failure` holds the code, description, message and facts of a failure as text.
+- `AssertionsConfiguration`, discovered with `ServiceLoader`, and `Asserts.loadConfiguration()`; `resetDefaults()`
+  returns to the discovered configuration.
+- Public constructors on the leaf assert classes (`LongAssert::new` is an `AssertFactory`); `Tolerance.within`,
+  `Tolerance.byLessThan`, `Tolerance.withinPercentage`, `Tolerance.accepts` and `Tuple.of`.
+- Protected hooks for assert classes: `shownActual()`, `failureCause()`, and `compare`, `unordered`,
+  `checkArgument` on `AbstractComparableAssert`.
 - Custom assertions: the extension API of `AbstractAssert` (`expect`, `expectValue`, `fail`, `failComparing`,
   `areEqual`, `derive`, `navigate`), `AssertFactory` and `Asserts.that(value, factory)`. Guide: `docs/EXTENDING.md`.
 - `Representation` (with `StandardRepresentation.withType`) and `MessageFormatter`, per chain and process-wide;
@@ -62,7 +78,6 @@ A rewrite. See [MIGRATION.md](MIGRATION.md) for every change that affects existi
 - NaN is no longer positive or greater than every number; a NaN tolerance is rejected.
 - Descriptions no longer replace the message, and `%` in a description no longer crashes.
 - Null checks on immutable and sorted collections no longer throw.
-- Failures are `AssertionError`s.
 - Inverted and wrong failure messages (null or empty, `isNotCloseTo`, `hasLength`, `hasPort`, `canRead`, `hasSize`).
 - Arrays print their content in messages and are compared by content.
 - The published POM no longer pulls a Maven plugin onto the test classpath.

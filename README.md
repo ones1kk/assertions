@@ -1,7 +1,8 @@
 # assertions
 
-Fluent assertions for Java tests: `Asserts.that(actual)` returns a typed assert for the value, and every failure
-message shows what was expected and what was found.
+Fluent, typed runtime checks for Java production code: preconditions, state checks and input validation.
+`Asserts.that(actual)` returns a typed assert for the value; a failed check throws an `AssertException` (a
+`RuntimeException`, or an exception of your choice) whose message shows what was expected and what was found.
 
 ![build](https://github.com/ones1kk/assertions/actions/workflows/build.yml/badge.svg)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/f78d2672bc9e4c9cb77eadfa4bd4f59f)](https://www.codacy.com/gh/ones1kk/assertions/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=ones1kk/assertions&amp;utm_campaign=Badge_Grade)
@@ -10,16 +11,18 @@ message shows what was expected and what was found.
 
 ## Why
 
-- One entry point, `Asserts.that(...)`, with an assert class per type: lists get list assertions, numbers get number
-  assertions, and a wrong element type is a compile error.
-- Failure messages always list the expectation and the actual value, aligned, and keep your description.
+- It takes the place of Spring's `Assert`, Guava's `Preconditions` or Commons Lang's `Validate`, with checks that
+  know the type: lists get list checks, numbers get number checks, and a wrong element type is a compile error.
+- The message is built from the check: the expectation and the actual value, aligned, with your description. You do
+  not write it, so it cannot be wrong.
+- The failure is data: `AssertException` carries a `Failure` with the description, the message and every fact. The
+  exception type is yours to choose, per check or for the process.
 - Defined behavior for null, NaN, signed zero and large numbers. Closeness and parity are computed exactly.
 - Your own types get the same machinery: one small class per type (see [Custom assertions](#custom-assertions)).
 
 ## Requirements
 
-Java 17 or later. Runtime dependencies: [opentest4j](https://github.com/ota4j-team/opentest4j) (failures are
-`AssertionFailedError`s, so IDEs show a diff) and [JSpecify](https://jspecify.dev) (annotations only).
+Java 17 or later. One runtime dependency: [JSpecify](https://jspecify.dev) (annotations only).
 
 ## Install
 
@@ -30,20 +33,29 @@ Maven:
     <groupId>io.github.ones1kk</groupId>
     <artifactId>assertions</artifactId>
     <version>2.0.0</version>
-    <scope>test</scope>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-testImplementation("io.github.ones1kk:assertions:2.0.0")
+implementation("io.github.ones1kk:assertions:2.0.0")
 ```
 
 ## Quick start
 
 ```java
 import static io.github.ones1kk.assertion.Asserts.*;
+```
+
+A check in a service method:
+
+```java
+public void transfer(Account from, Account to, long amount) {
+    that(amount).as("amount").isPositive();
+    that(from).as("source account").isNotEqualTo(to);
+    // ...
+}
 ```
 
 Strings:
@@ -95,7 +107,7 @@ that(5).as("order total").isGreaterThan(10);
 ```
 
 ```
-[order total]
+io.github.ones1kk.assertion.failure.AssertException: [order total]
 expected to be greater than: 10
 but was                    : 5
 ```
@@ -167,7 +179,66 @@ that(user.age()).as("age of {}", user.name()).isPositive();
 that(user.age()).withFailMessage("user {} has no age", user.name()).isPositive();
 ```
 
-## Exceptions
+## Choosing the exception
+
+A failed check throws `io.github.ones1kk.assertion.failure.AssertException`, a `RuntimeException`. A wrongly
+written check (a null bound, an empty list of candidates) throws `IllegalArgumentException` instead: that is a bug
+in the calling code, not a failed check.
+
+Throw your own exception for one chain, before the checks:
+
+```java
+that(order.status()).withException(IllegalStateException::new).isEqualTo(OrderStatus.PAID);
+```
+
+or for the whole process. `withExceptionFactory` and `setDefaultExceptionFactory` receive the `Failure`, so the
+exception can carry it:
+
+```java
+Asserts.setDefaultExceptionFactory((failure, cause) -> new InvalidRequestException(failure.message(), cause));
+```
+
+Asserts derived from a chain (`first()`, `extracting(...)`, `asString()`) keep its exception, description and
+representation.
+
+## Configuration
+
+Process-wide defaults for the representation, the message formatter and the exception factory can be set in code
+(`Asserts.setDefaultRepresentation`, `setDefaultMessageFormatter`, `setDefaultExceptionFactory`) or discovered with
+`ServiceLoader` from an implementation of `io.github.ones1kk.assertion.config.AssertionsConfiguration`:
+
+```java
+public final class AppAssertionsConfiguration implements AssertionsConfiguration {
+    @Override
+    public ExceptionFactory exceptionFactory() {
+        return (failure, cause) -> new InvalidRequestException(failure.message(), cause);
+    }
+}
+```
+
+Register it in `META-INF/services/io.github.ones1kk.assertion.config.AssertionsConfiguration`, or with
+`provides ... with ...` in your module descriptor, and call `Asserts.loadConfiguration()` at start-up so that a
+broken configuration fails there. The chain's own setting wins over the code default, which wins over the
+discovered one. Details: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+## Java modules
+
+The jar is the named module `io.github.ones1kk.assertion`:
+
+```java
+module com.example.app {
+    requires io.github.ones1kk.assertion;
+}
+```
+
+It exports the root package and the family packages (`core`, `object`, `lang`, `text`, `number`, `collection`,
+`optional`, `time`, `io`, `throwable`, `message`, `failure`, `config`). The package
+`io.github.ones1kk.assertion.internal` is not exported. On the class path it can be imported, but it is not API:
+nothing in it is kept compatible between releases.
+
+## Testing code that throws
+
+These helpers are for the tests of code that uses this library:
 
 ```java
 thatThrownBy(() -> Integer.parseInt("x"))
@@ -182,7 +253,7 @@ Throwable thrown = catchThrowable(() -> Integer.parseInt("x"));
 
 ## Several failures at once
 
-Soft assertions arrive in 2.1. Until then, JUnit's `assertAll` reports every failing assertion:
+In a test, JUnit's `assertAll` reports every failing check:
 
 ```java
 assertAll(
@@ -244,15 +315,20 @@ idiomatic extensions is planned.
 
 ## Roadmap
 
-| Release | Contents |
-|---|---|
-| 2.0.0 | This release: the core assertions, the extension API, messages and representation |
-| 2.1.0 | Soft assertions, assumptions, a JUnit Jupiter extension, conditions, custom comparators |
-| 2.2.0 | Recursive comparison of object graphs; field and property access by name |
-| Kotlin | `assertions-kotlin` module |
-| 2.3.0 | More `java.time` and text assertions; `java.util.Date` |
-| 2.4.0 | The long tail of group, map, optional, number and throwable assertions |
-| 2.5.0 | I/O, concurrency, streams and functional types, reflection, global configuration |
+2.0.0 is built in work packages; this README describes what is done.
+
+| Work package | Contents | State |
+|---|---|---|
+| 1 | Family packages, module descriptor, `AssertException` and `ExceptionFactory`, configuration | done |
+| 2 | Collecting every violation (`Asserts.collect`, `Asserts.checkAll`), error codes, masking of values | planned |
+| 3 | Benchmarks; fewer allocations on a passing check | planned |
+| 4 | `assertions-korea`: checks for Korean identifiers and text | planned |
+| 5 | `assertions-kotlin`, `assertions-korea-kotlin` | planned |
+| 6 | `assertions-spring-boot`: configuration from properties, messages by code, HTTP mapping | planned |
+| 7 | BOM, documentation, release | planned |
+
+After 2.0.0: comparators and reusable conditions, more `java.time` and text checks, more group and map checks, a
+money and currency module.
 
 ## Migrating from 1.0.0
 

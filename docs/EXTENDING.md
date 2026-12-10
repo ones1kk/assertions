@@ -13,7 +13,7 @@ that(order).satisfies(o -> that(o.total()).isPositive(), o -> that(o.lines()).is
 that(order).returns(OrderStatus.PAID, Order::status);
 ```
 
-Write an assert class when the same checks repeat across tests, or when you want messages in the words of your
+Write an assert class when the same checks repeat across your code, or when you want messages in the words of your
 domain (`expected currency: "USD"` rather than `expected extracted value: "USD"`).
 
 ## 2. Choosing a base class
@@ -29,6 +29,11 @@ domain (`expected currency: "USD"` rather than `expected extracted value: "USD"`
 | a `Map` | `AbstractMapAssert` | every map assertion |
 | an exception | `AbstractThrowableAssert` | every throwable assertion |
 | something with a file-system path | `AbstractPathAssert` | every path assertion, from one method `path(actual)` |
+
+Each base class is in the package of its family: `io.github.ones1kk.assertion.object.AbstractObjectAssert`,
+`...lang.AbstractComparableAssert`, `...number.AbstractNumberAssert`, `...text.AbstractCharSequenceAssert`,
+`...collection.AbstractIterableAssert`, `...throwable.AbstractThrowableAssert`, `...io.AbstractPathAssert`;
+`AbstractAssert` is in `io.github.ones1kk.assertion.core`, `Fact` in `io.github.ones1kk.assertion.message`.
 
 Advanced: `AbstractIntegralAssert`, `AbstractFloatingPointAssert`, `AbstractTemporalAssert` and
 `AbstractTimeBasedAssert` also have protected constructors. `AbstractPrimitiveArrayAssert` and `AbstractUriAssert`
@@ -69,6 +74,14 @@ public static final class MoneyAssert extends AbstractComparableAssert<MoneyAsse
 
     public MoneyAssert isZero() {
         return expect(m -> m.amount() == 0, Fact.statement("expected to be zero"));
+    }
+
+    public MoneyAssert hasAmountAtLeast(long min) {
+        Money m = actual;
+        if (m != null && m.amount() >= min) {
+            return self();
+        }
+        return fail(Fact.of("expected amount at least", min));
     }
 
     public MoneyAssert hasAmountBelow(long limit) {
@@ -155,8 +168,28 @@ actual amount        : 5L
 but was              : Money[amount=5, currency=KRW]
 ```
 
-`fail(facts...)` fails unconditionally. When failures are collected (soft assertions, from 2.1) `fail` returns
-normally, so always write `return fail(...)`. `actual` is the value under test and may be null:
+`expect` is the safe form, and it allocates: a lambda, the facts and their array, on every call, even when the check
+passes, unless the JIT removes them. For a check on a hot path write the condition inline and build the facts only
+on failure. `fail` does nothing on a chain that is skipped after a failed navigation, and such a chain has a null
+`actual`, so the inline form needs no other guard:
+
+```java
+public MoneyAssert hasAmountAtLeast(long min) {
+    Money m = actual;
+    if (m != null && m.amount() >= min) {
+        return self();
+    }
+    return fail(Fact.of("expected amount at least", min));
+}
+```
+
+```
+expected amount at least: 10L
+but was                 : Money[amount=5, currency=KRW]
+```
+
+`fail(facts...)` fails unconditionally. When failures are collected instead of thrown, `fail` returns normally, so
+always write `return fail(...)`. `actual` is the value under test and may be null:
 
 ```java
 public MoneyAssert isSettledIn(String... currencies) {
@@ -168,8 +201,9 @@ public MoneyAssert isSettledIn(String... currencies) {
 }
 ```
 
-`failComparing(expected, actualValue, facts...)` also attaches the two values to the error, so that IDEs can show a
-diff. `areEqual(a, b)` is the equality of the chain; use it instead of `equals`:
+`failComparing(expected, actualValue, facts...)` is the same as `fail(facts...)`; it names the compared values for
+the reader of the code. The exception carries only the facts as text (`AssertException.failure().details()`).
+`areEqual(a, b)` is the equality of the chain; use it instead of `equals`:
 
 ```java
 public MoneyAssert hasSameAmountAs(Money other) {
@@ -201,7 +235,17 @@ MoneyAssert.assertThat(FIVE).hasCurrency("KRW").isLessThan(new Money(9, "KRW")).
 
 `derive(value, factory)` does the same without a precondition.
 
-## 6. Facts
+## 6. Protected hooks
+
+| Hook | Default | Override to |
+|---|---|---|
+| `shownActual()` | the actual value | show another form in `but was`, for example a masked identifier |
+| `failureCause()` | null | attach a cause to every failure (the throwable asserts attach the throwable) |
+| `compare(a, b)` on `AbstractComparableAssert` | `a.compareTo(b)` | order a type by something other than its `compareTo` |
+| `unordered(value)` on `AbstractComparableAssert` | false | exclude values without a place in the order, like NaN |
+| `checkArgument(value, name)` on `AbstractComparableAssert` | rejects null and unordered arguments | (final) call it to validate the bound of your own ordering check |
+
+## 7. Facts
 
 A failure message is a list of facts:
 
@@ -216,15 +260,16 @@ Labels are lower case and have no trailing colon: `expected ...` for what the as
 was found. Pass values as they are; do not call `toString()` yourself, so that a custom representation applies and
 nothing is rendered when the assertion passes. The standard formatter aligns the colons and ends with `but was`.
 
-## 7. Rules
+## 8. Rules
 
 - Validate arguments first and throw `IllegalArgumentException` (`"code must not be null"`). A usage error is not an
   assertion failure.
-- Do not throw `AssertionError` yourself; use `expect`, `expectValue`, `fail` or `failComparing`.
+- Do not throw `AssertException` yourself; use `expect`, `expectValue`, `fail` or `failComparing`. They apply the
+  chain's description, message override, representation and exception, and they let a collecting chain continue.
 - Do not call `toString()` or `equals` on the values directly; use facts and `areEqual`.
 - Keep no state of your own. The base class carries the description, representation, formatter and failure mode.
 
-## 8. Entry points
+## 9. Entry points
 
 A static factory on the class:
 
@@ -232,7 +277,7 @@ A static factory on the class:
 MoneyAssert.assertThat(FIVE).hasCurrency("KRW").isLessThan(new Money(9, "KRW")).as("x").isNotNull().amount().isEqualTo(5);
 ```
 
-`Asserts.that(value, factory)` works with any assert class. Soft assertions (2.1) will offer the same form:
+`Asserts.that(value, factory)` works with any assert class:
 
 ```java
 that(FIVE, MoneyAssert::new).hasCurrency("KRW").hasAmountBelow(6).isSettledIn("KRW", "USD").hasSameAmountAs(new Money(5, "USD"));
@@ -246,7 +291,7 @@ that(List.of(FIVE)).first(MoneyAssert::new).hasCurrency("KRW");
 
 A project can also define its own entry class with `that(Money)` overloads and import it next to `Asserts.that`.
 
-## 9. A container that is not `Iterable`
+## 10. A container that is not `Iterable`
 
 Implement `elements(actual)` and every group assertion works:
 
@@ -292,7 +337,7 @@ public static final class HeadersAssert extends AbstractMapAssert<HeadersAssert,
 }
 ```
 
-## 10. Custom representation
+## 11. Custom representation
 
 `Representation.standard().withType(...)` adds a rule for one type. The rule also applies to values inside
 collections, maps, arrays and optionals:
@@ -311,15 +356,15 @@ expected: []
 but was : [5 KRW]
 ```
 
-`withRepresentation` applies to one chain. `Asserts.setDefaultRepresentation` applies to the whole process; restore
-the standard with `Asserts.resetDefaults()`. In JUnit, set the default in a `@BeforeAll` method or a
-`LauncherSessionListener`.
+`withRepresentation` applies to one chain. `Asserts.setDefaultRepresentation` applies to the whole process, and
+`Asserts.resetDefaults()` removes it again. An application usually sets it once, from an `AssertionsConfiguration`
+([CONFIGURATION.md](CONFIGURATION.md)).
 
 ```java
 Asserts.setDefaultRepresentation(MONEY_AS_TEXT);
 ```
 
-## 11. Custom message format
+## 12. Custom message format
 
 A `MessageFormatter` receives the description, the facts and the representation:
 
@@ -347,8 +392,7 @@ expected="b"; but was="a";
 
 A formatter is also the place to add ANSI colors if you want them; the standard formatter prints plain text.
 
-## 12. What 2.1 adds
+## 13. Classes in other modules
 
-Soft assertions, assumptions and custom comparators arrive in 2.1 and need no change to classes written as above:
-soft assertions will accept any assert class (`softly.check(new MoneyAssert(m))`), because every assertion goes
-through `expect` and `fail`.
+Assert classes in another Java module use only the exported packages; `io.github.ones1kk.assertion.internal` is not
+visible there. Everything in this guide works from another module, and the library's own module test checks it.

@@ -14,9 +14,8 @@ These keep compiling but behave differently. Check them first.
 | 3 | percentage closeness was relative to `actual`; zero and negative values were rejected | relative to `expected`; any sign and zero work; the comparison is exact, so `that(1.1).isCloseTo(1.0, within(0.1))` fails |
 | 4 | NaN passed `isPositive()` and `isGreaterThan(...)` | NaN fails every ordering, sign and closeness assertion |
 | 5 | arrays were compared by identity in `isEqualTo` | arrays are equal by content |
-| 6 | failures were `AssertException` (a `RuntimeException`) | failures are `AssertionError`s (`org.opentest4j.AssertionFailedError`). `catch (Exception e)` no longer swallows a failure; `catch (AssertException e)` and `assertThrows(AssertException.class, ...)` must change |
-| 7 | `hasPort` / `doesNotHavePort` on URLs failed for every URL without an explicit port | `hasPort(n)` compares with `URL.getPort()` (`-1` when absent); use `hasNoPort()` |
-| 8 | messages contained ANSI color codes | plain text |
+| 6 | `hasPort` / `doesNotHavePort` on URLs failed for every URL without an explicit port | `hasPort(n)` compares with `URL.getPort()` (`-1` when absent); use `hasNoPort()` |
+| 7 | messages contained ANSI color codes | plain text |
 
 Example for row 1:
 
@@ -34,8 +33,10 @@ that(age).withFailMessage("age must be positive").isPositive();
 |---|---|
 | Java 11 | Java 17 |
 | `AssertsForType.that(x)` | `Asserts.that(x)` |
-| assert classes in sub-packages (`...core.lang.number.longs.LongAssert`, ...) | all in `io.github.ones1kk.assertion.core` |
-| `AssertException` | `org.opentest4j.AssertionFailedError` |
+| `import static io.github.ones1kk.assertion.core.Asserts.*` | `import static io.github.ones1kk.assertion.Asserts.*` |
+| assert classes in sub-packages (`...core.lang.number.longs.LongAssert`, ...) | one package per family under `io.github.ones1kk.assertion`: `core` (`AbstractAssert`), `object`, `lang` (comparables, booleans, characters, classes), `text`, `number`, `collection` (iterables, arrays, maps, `Tuple`), `optional`, `time`, `io` (paths, files, URIs, URLs), `throwable`, `message`, `failure`, `config` |
+| `io.github.ones1kk.assertion.core.exception.AssertException` | `io.github.ones1kk.assertion.failure.AssertException`, still a `RuntimeException`; `getMessage()` is the message, `failure()` the data |
+| no module name (an automatic module named after the jar file) | the named module `io.github.ones1kk.assertion` (`requires io.github.ones1kk.assertion`) |
 | commons-lang3 and commons-io on the test classpath through this library | not provided any more; declare them if you use them |
 | `Offset.offset(x)`; `isCloseTo(e, 5.0)` (percent) | `within(x)`; `isCloseTo(e, withinPercentage(5))` |
 | `as(Description)`, `configure(Formattable)`, `DefaultTextFormatter`, `SimpleTextFormatter`, `Colors` | `as(String, Object...)`; `withMessageFormatter(...)` / `withRepresentation(...)` (or `Asserts.setDefault...`) |
