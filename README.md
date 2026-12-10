@@ -33,9 +33,7 @@ All modules share one version and are released together.
 | Artifact | Contents | Documentation |
 |---|---|---|
 | `assertions` | The core: every check on this page | this page |
-| `assertions-korea` | Korean values: Hangul text | [README](assertions-korea/README.md), [rules and sources](assertions-korea/RULES.md) |
 | `assertions-kotlin` | Kotlin: `requireThat` with smart casts, reified type checks, a collecting DSL that may suspend | [README](assertions-kotlin/README.md) |
-| `assertions-korea-kotlin` | Kotlin functions for `assertions-korea` | [README](assertions-korea-kotlin/README.md) |
 | `assertions-spring-boot` | Spring Boot: defaults from properties, messages by code, `ProblemDetail` responses | [README](assertions-spring-boot/README.md) |
 | `assertions-bom` | The versions of all of the above | [Install](#install) |
 
@@ -62,7 +60,7 @@ With more than one module, import the BOM and leave the versions out:
 ```kotlin
 implementation(platform("io.github.ones1kk:assertions-bom:2.0.0"))
 implementation("io.github.ones1kk:assertions")
-implementation("io.github.ones1kk:assertions-korea")
+implementation("io.github.ones1kk:assertions-spring-boot")
 ```
 
 ```xml

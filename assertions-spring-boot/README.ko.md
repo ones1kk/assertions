@@ -45,11 +45,10 @@ that(order.amount()).as("주문 금액").withCode("order.amount.positive").isPos
 ```properties
 # messages_ko.properties
 order.amount.positive={0}은(는) 0보다 커야 합니다. 입력값: {1}
-korea.hangul.syllables={0}은(는) 한글로만 입력해 주세요.
+order.items.not-empty={0}에 상품을 하나 이상 담아 주세요.
 ```
 
 `{0}`은 체인의 설명, `{1}`은 실패 메시지에 보이는 값입니다(검사가 가리는 값은 가려진 채로 들어갑니다).
-[`assertions-korea`](../assertions-korea/README.ko.md)의 검사에는 처음부터 코드가 있습니다.
 
 조회는 `FailureMessages`가 합니다. `messages.message(failure)`는 요청의 로케일을, `message(failure, locale)`은 넘긴
 로케일을 씁니다. 코드가 없거나 메시지 소스에 그 코드가 없으면 영어 메시지를 그대로 씁니다.

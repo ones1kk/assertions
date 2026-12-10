@@ -32,13 +32,9 @@ existing code.
 ### Added
 
 - New artifacts, released together at one version:
-  - `assertions-korea`: Hangul text (syllables, jamo, choseong and choseong search). Only rules verified against
-    an official or authoritative source are shipped; the rules, their sources and the values left out are in
-    `assertions-korea/RULES.md`.
   - `assertions-kotlin`: `requireThat` with smart casts, `requireIs<T>`, `isInstanceOf<T>()`, `and { }`,
     `isInRange(range)`, `matches(Regex)`, infix `describedAs`, and `collect { }` / `checkAll { }` blocks that may
     call suspend functions.
-  - `assertions-korea-kotlin`: `Validation` extensions for `assertions-korea`.
   - `assertions-spring-boot`: Spring Boot 4.2 auto-configuration. `assertions.values`, and `Representation`,
     `MessageFormatter` and `ExceptionFactory` beans, as the process defaults; `FailureMessages` resolves error codes
     through the `MessageSource`; with `assertions.web.enabled=true`, `ProblemDetail` responses for `AssertException`.

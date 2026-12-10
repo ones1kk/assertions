@@ -1,7 +1,7 @@
 # Writing a domain module
 
-A domain module adds checks for the values of one domain, such as `assertions-korea`. This page is the procedure for
-the next one. Everything here follows `assertions-korea`; read its sources next to this page.
+A domain module adds checks for the values of one domain, such as money and currency. No domain module ships with
+2.0.0; this page is the procedure for the first one. The code examples use Hangul text as an illustration.
 
 ## 1. Rules first
 

@@ -5,8 +5,9 @@ Status: the 2.0 core of sections 1-13 is implemented on `develop`. Of the revisi
 descriptor and module test, `AssertException`, `ExceptionFactory` and `FailureCarrier`, the lazily created chain
 state, the discovered configuration, the collecting mode, error codes and masking, the inline form of the checks,
 the collection rules of 14.2, the benchmarks and the allocation test (`docs/benchmarks.md`). Work packages 4-7 are
-implemented as well: `build-logic`, `assertions-korea`, `assertions-kotlin`, `assertions-korea-kotlin`,
-`assertions-spring-boot` and `assertions-bom` (section 17). 2.0.0 is not released.
+implemented as well: `build-logic`, `assertions-kotlin`, `assertions-spring-boot` and `assertions-bom` (section 17).
+The domain modules `assertions-korea` and `assertions-korea-kotlin` were built in work packages 4 and 5 and then
+dropped from 2.0.0 (section 17.2). 2.0.0 is not released.
 Scope: a ground-up rewrite of the code behind the existing name. The library stays `io.github.ones1kk:assertions`, the
 entry point stays `Asserts.that(...)`. Source and binary compatibility with 1.0.0 are broken; every break is listed in
 `MIGRATION.md` (section 9).
@@ -23,9 +24,9 @@ is right; the older text was edited where the disagreement would mislead.
 2. **Packages and modules.** The public API is split into family packages under the root
    `io.github.ones1kk.assertion` (section 4.6), and the jar becomes a named module that does not export its
    internals (section 16). Global configuration is part of the core (section 15).
-3. **More modules.** `assertions-korea` (domain checks built on the extension API), `assertions-kotlin`,
-   `assertions-korea-kotlin`, `assertions-spring-boot`, `assertions-benchmarks` and a BOM (section 17). The order of
-   work is section 18.
+3. **More modules.** `assertions-kotlin`, `assertions-spring-boot`, `assertions-benchmarks` and a BOM (section 17).
+   Domain modules (checks built on the extension API) follow `docs/DOMAIN-MODULES.md`; none ships with 2.0.0
+   (section 17.2). The order of work is section 18.
 
 Sections superseded in part: 2.1, 2.2, 3.2, 4.6, 5.6, 6, 7.2, 8.
 
@@ -50,7 +51,7 @@ dependencies cannot be withdrawn.
 | P1 | Maven Central Portal access: the namespace `io.github.ones1kk` is visible at central.sonatype.com, a Portal user token exists, and a GPG key is available as GitHub secrets. | Release only | Not verified |
 | P2 | The owner accepts the consequences of keeping the coordinates (section 2.2): 1.0.0 and 2.0.0 cannot be used side by side in one module, and there is no compatibility layer. | Release only | Open |
 | P3 | Package cycles cannot be zero (section 4.6): `asString()` and `asInstanceOf(Class)` on every assert make `core`, `object` and `text` depend on each other. The plan keeps the three packages and forbids every other cycle. If the owner wants zero cycles, the three packages become one (`core`); nothing else in the plan changes. | Work package 1 | Decided here; owner may overrule |
-| P4 | Every rule of `assertions-korea` (formats, check digits) is confirmed from an authoritative source before it is implemented; a rule that cannot be confirmed is left out (section 17.2). | Work package 4 | Settled by the owner: only rules verified against an official or authoritative source are shipped; the values whose rules rest on de-facto sources only are left out and listed in `assertions-korea/RULES.md` |
+| P4 | Every rule of a domain module (formats, check digits) is confirmed from an authoritative source before it is implemented; a rule that cannot be confirmed is left out (section 17.2). | Work package 4 | Settled by the owner: only rules verified against an official or authoritative source are shipped. No Korean rule except Hangul text could be verified, so the domain modules were dropped from 2.0.0 |
 | P5 | Default for values in messages: shown (as today) or masked (section 14.4). The plan keeps "shown" and makes masking one setting. | Work package 2 | Decided here; owner may overrule |
 
 ## 1. Why a rewrite
@@ -70,8 +71,8 @@ Goals, in priority order (rev. 2026-12-10: goals 4-6 are new or changed for prod
    code and the facts as data, and never the checked values as objects (section 14.1).
 5. A passing check costs close to a hand-written `if`: no allocation other than the assert object (section 14.2).
 6. Users can add checks for their own types that behave exactly like the built-in ones: same chaining, same
-   description handling, same message layout, same failure modes. `assertions-korea` is built this way, from
-   another module, and proves it (section 17.2).
+   description handling, same message layout, same failure modes. A domain module is built this way, from
+   another module (section 17.2, `docs/DOMAIN-MODULES.md`).
 7. Breadth follows what validation code needs. Parity with AssertJ is no longer a goal (section 6.5).
 
 ## 2. Identity, coordinates and migration
@@ -85,7 +86,7 @@ Goals, in priority order (rev. 2026-12-10: goals 4-6 are new or changed for prod
 | Root package | `io.github.ones1kk.assertion.core` | `io.github.ones1kk.assertion` (rev. 2026-12-10) | See 2.2 and 4.6. `Asserts` moves one package up; `...core` keeps `AbstractAssert`. |
 | Entry point | `Asserts.that(x)` (+ duplicate `AssertsForType`) | `Asserts.that(x)` | Owner requirement. `AssertsForType` is removed. |
 | Related entry methods | none | `thatThrownBy`, `thatCode`, `thatExceptionOfType`, `catchThrowable`, `thatObject`, `thatComparable`, `thatIterable`, `thatCharSequence` | All start with `that`, so `Asserts.` completion lists them together and none collides with JUnit or AssertJ static imports. |
-| Module names | one project | `assertions-core` (publishes `assertions`), `assertions-korea`, `assertions-kotlin`, `assertions-korea-kotlin`, `assertions-spring-boot`, `assertions-bom`; `assertions-benchmarks` is not published | Sections 3.2 and 17. |
+| Module names | one project | `assertions-core` (publishes `assertions`), `assertions-kotlin`, `assertions-spring-boot`, `assertions-bom`; `assertions-benchmarks` is not published | Sections 3.2 and 17. |
 | Kotlin package (later) | — | `io.github.ones1kk.assertion.kotlin` | One package root per module, so the modules never split a package (required by JPMS). |
 | Sub-packages | 40, one per JDK type | 14: one per family, plus `message`, `failure`, `config`, `internal` (rev. 2026-12-10) | Section 4.6. |
 | Failure type | `AssertException` (RuntimeException) | `io.github.ones1kk.assertion.failure.AssertException` (RuntimeException), or the exception the caller configures (rev. 2026-12-10) | Sections 5.6 and 14.1. |
@@ -196,9 +197,7 @@ assertions/                         rootProject.name = "assertions-root" (not pu
 ├─ settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/libs.versions.toml
 ├─ build-logic/                     convention plugins (from work package 4)
 ├─ assertions-core/                 publishes io.github.ones1kk:assertions
-├─ assertions-korea/                publishes ...:assertions-korea                (section 17.2)
 ├─ assertions-kotlin/               publishes ...:assertions-kotlin               (sections 7, 17.3)
-├─ assertions-korea-kotlin/         publishes ...:assertions-korea-kotlin         (section 17.3)
 ├─ assertions-spring-boot/          publishes ...:assertions-spring-boot          (section 17.4)
 ├─ assertions-bom/                  publishes ...:assertions-bom                  (section 17.6)
 └─ assertions-benchmarks/           not published                                 (section 17.5)
@@ -215,7 +214,7 @@ Rev. 2026-12-10: `assertions-junit-jupiter` is dropped (section 6.5).
   module are now planned, and the catalog is one file.
 - **Convention plugins: not yet.** With one module, a `build-logic` build would be a layer with one user. The shared
   configuration (toolchain, `--release 17`, lint flags, JaCoCo, publishing POM) moves into convention plugins in the
-  work package that adds the second published module (`assertions-korea`, work package 4).
+  work package that adds the second published module (work package 4).
 - Compiler flags for main sources: `-Xlint:all -Werror`.
 - Rev. 2026-12-10: `module-info.java` replaces the `Automatic-Module-Name` entry (section 16).
 
@@ -580,8 +579,8 @@ surface:
 A type of `.internal` in the signature of a public or protected member of an exported package is a compile error in
 this build (`-Xlint:exports` with `-Werror`; confirmed on the probe), so the table above cannot erode unnoticed.
 
-Rule for the other modules: no module declares a package that the core uses or could use. The names `korea`,
-`kotlin` and `spring` under the root are reserved for them.
+Rule for the other modules: no module declares a package that the core uses or could use. The names `kotlin` and
+`spring` under the root, and the name of each domain module, are reserved for them.
 
 ### 4.7 Shared numeric and element logic
 
@@ -837,8 +836,8 @@ which leaves the build green (section 18; the executable plan is
 | 1 | Core: family packages, module descriptor, `AssertException` and `ExceptionFactory`, discovered and programmatic configuration | — |
 | 2 | Core: collecting mode (`Asserts.collect`, `Asserts.checkAll`, `Violations`), error codes, masking | 1 |
 | 3 | `assertions-benchmarks`; the allocation rules of section 14.2 applied to the hot families | 1 |
-| 4 | `build-logic`; `assertions-korea` | 2 |
-| 5 | `assertions-kotlin`, `assertions-korea-kotlin` | 2, 4 |
+| 4 | `build-logic`; `assertions-korea` (dropped from 2.0.0, section 17.2) | 2 |
+| 5 | `assertions-kotlin`, `assertions-korea-kotlin` (dropped from 2.0.0) | 2, 4 |
 | 6 | `assertions-spring-boot` | 2 |
 | 7 | `assertions-bom`, documentation, CI, release of 2.0.0 | all |
 
@@ -849,7 +848,7 @@ After 2.0.0 (order open; each is a minor release that only adds, section 4.8):
 | Comparison strategies | `usingComparator`, `usingElementComparator`; reusable named rules (`Condition` with `allOf` / `anyOf` / `not`) |
 | Time and text | `Duration`, `Period`, `YearMonth`, `OffsetTime` asserts; `hasYear`...; the string checks validation uses (`isBase64`, digits, ASCII, case, `hasLineCount`) |
 | Groups and maps | `containsOnlyNulls`, `doesNotContainSequence`, map `containsExactly`, `hasKeySatisfying`, `hasValueSatisfying` |
-| A second domain module | Money and currency, following section 17.2 |
+| Domain modules | Money and currency, following section 17.2; Korean values once their rules can be verified from an official source |
 
 ### 6.4 What happens to each 1.0.0 feature
 
@@ -1076,9 +1075,10 @@ English, the language of the existing README.
 
 Rev. 2026-12-10:
 
-- The values left out of `assertions-korea` (`assertions-korea/RULES.md`, "Not included and why"): their format and
-  check-digit rules could not be read in an official publication. The law texts on law.go.kr could not be read by
-  the tools available (the pages load their text with scripts).
+- The Korean values other than Hangul text (registration numbers, phone numbers, postal codes, bank account
+  numbers): their format and check-digit rules could not be read in an official publication, which is why the
+  domain modules were dropped from 2.0.0 (17.2). The law texts on law.go.kr could not be read by the tools
+  available (the pages load their text with scripts).
 - Jakarta Validation: only the way constraints are declared was read from the 3.1 specification; the violation
   API in section 14.5 is from memory.
 - Guava `checkNotNull`: its exception type was beyond the part of the page that was read.
@@ -1242,7 +1242,7 @@ soft assertions does this; what changes is the API around it.
 Violations violations = Asserts.collect(v -> {                 // never throws for a violation
     v.that(order.amount()).as("amount").withCode("order.amount.positive").isPositive();
     v.that(order.items()).as("items").isNotEmpty();
-    v.that(order.recipientName(), HangulAssert::new).containsOnlySyllables();
+    v.that(order.total(), MoneyAssert::new).hasCurrency("EUR");
 });
 if (!violations.isEmpty()) { ... violations.list() ... }
 
@@ -1263,7 +1263,7 @@ Asserts.checkAll(v -> { ... });                                // throws one Vio
 ### 14.4 Messages: codes, localization, masking
 
 **Error codes.** `withCode("order.amount.positive")` sets `Failure.code` for the rest of the chain. The built-in
-checks have no default code: several hundred names would be frozen. Domain modules do give their checks a default
+checks have no default code: several hundred names would be frozen. A domain module gives its checks a default
 code through `failWithCode` (17.2), and `withCode` overrides it.
 
 **Localization.** Two different texts are involved, and only one belongs to this library:
@@ -1458,11 +1458,11 @@ dependencies of a source set on the module path when the source set contains a m
 **Javadoc.** The `javadoc` task documents every source file it is given, including `internal`. It is excluded from
 the task's sources and the source directory is passed as `-sourcepath` so that references still resolve.
 
-**Other modules.** `assertions-korea` has a descriptor (`io.github.ones1kk.assertion.korea`, `requires transitive
-io.github.ones1kk.assertion`). The Kotlin and Spring modules use `Automatic-Module-Name`: a Kotlin module needs
-`module-info.java` compiled by `javac` against Kotlin output, and Spring's own jars are automatic modules. No
-module gets a qualified export of `internal`; the sibling modules use the public API only, which is the test of
-that API.
+**Other modules.** A domain module has a descriptor (`io.github.ones1kk.assertion.<domain>`, `requires transitive
+io.github.ones1kk.assertion`; `docs/DOMAIN-MODULES.md`). The Kotlin and Spring modules use `Automatic-Module-Name`:
+a Kotlin module needs `module-info.java` compiled by `javac` against Kotlin output, and Spring's own jars are
+automatic modules. No module gets a qualified export of `internal`; the sibling modules use the public API only,
+which is the test of that API.
 
 ## 17. Modules beyond the core
 
@@ -1473,20 +1473,18 @@ Rev. 2026-12-10.
 | Gradle project | Artifact | Module name | Root package | Depends on (api) |
 |---|---|---|---|---|
 | `assertions-core` | `assertions` | `io.github.ones1kk.assertion` (descriptor) | `io.github.ones1kk.assertion` | `org.jspecify:jspecify` |
-| `assertions-korea` | `assertions-korea` | `io.github.ones1kk.assertion.korea` (descriptor) | `...assertion.korea` | core |
 | `assertions-kotlin` | `assertions-kotlin` | `io.github.ones1kk.assertion.kotlin` (automatic) | `...assertion.kotlin` | core, `kotlin-stdlib` |
-| `assertions-korea-kotlin` | `assertions-korea-kotlin` | `io.github.ones1kk.assertion.korea.kotlin` (automatic) | `...assertion.korea.kotlin` | korea, kotlin |
 | `assertions-spring-boot` | `assertions-spring-boot` | `io.github.ones1kk.assertion.spring.boot` (automatic) | `...assertion.spring.boot` | core; Spring Boot as `compileOnly` plus what auto-configuration needs |
 | `assertions-bom` | `assertions-bom` | — | — | constraints on all of the above |
-| `assertions-benchmarks` | not published | — | `...assertion.benchmarks` | core, korea; Guava, Spring, Commons Lang for comparison |
+| `assertions-benchmarks` | not published | — | `...assertion.benchmarks` | core; Guava, Spring, Commons Lang for comparison |
 
-Direction: core <- korea <- korea-kotlin; core <- kotlin <- korea-kotlin; core <- spring-boot. No module depends on
+Direction: core <- kotlin; core <- spring-boot. No module depends on
 `assertions-spring-boot` or on the benchmarks. All modules share one version and are released together.
 
-### 17.2 Domain modules, and `assertions-korea`
+### 17.2 Domain modules
 
 A domain module adds checks for values of one domain using only the public extension API of the core, from another
-named module. The pattern, written down in `docs/DOMAIN-MODULES.md` for the next module (money and currency):
+named module. The pattern, written down in `docs/DOMAIN-MODULES.md` for the first module to ship:
 
 - Artifact `assertions-<domain>`, module and package `io.github.ones1kk.assertion.<domain>`.
 - One entry class `<Domain>Asserts` with static `thatXxx(value)` methods. The values are usually strings, so the
@@ -1501,17 +1499,12 @@ named module. The pattern, written down in `docs/DOMAIN-MODULES.md` for the next
   values taken from the source of the rule.
 - No dependency other than the core.
 
-`assertions-korea`, package `io.github.ones1kk.assertion.korea`, entry class `KoreaAsserts`:
-
-| Assert | Checks | Status of the rules |
-|---|---|---|
-| `HangulAssert` | `containsOnlySyllables` (AC00..D7A3), `containsOnlyJamo` (compatibility jamo 3131..318E), `containsOnlyChoseong`, `containsHangul`, `matchesChoseong` | VERIFIED against Unicode `Blocks.txt` and the JDK's Unicode data |
-
-Only rules verified against an official or authoritative source are shipped. Registration numbers, phone numbers and
-postal codes were left out: their layouts and check digits were found only in blog posts, open-source validators and
-common practice. Bank account numbers are left out too: formats differ per bank and no public rule is known. Sources,
-dates and the values left out with the reason for each: `assertions-korea/RULES.md`, which the package documentation
-points to.
+No domain module ships with 2.0.0. `assertions-korea` (Hangul text) and `assertions-korea-kotlin` were built
+following this pattern and dropped before the release, because no Korean rule except Hangul text could be verified
+from an official source: the layouts and check digits of registration numbers, phone numbers and postal codes were
+found only in blog posts, open-source validators and common practice, and bank account formats differ per bank with
+no public rule. Their sources, with `RULES.md`, remain in the git history (last at commit `72a8a50`). A Korean
+module may return once its rules can be verified.
 
 ### 17.3 Kotlin
 
@@ -1544,8 +1537,8 @@ infix fun <S : AbstractAssert<S, *>> S.describedAs(description: String): S      
   the probe.
 - Infix is used where it reads as a sentence and takes one argument; checks themselves stay ordinary calls, so
   that a chain is still a chain.
-- `assertions-korea-kotlin`: `Validation` extensions (`hangul(value)`), in their own artifact so that
-  `assertions-kotlin` has no optional dependency. The same split applies to later domain modules.
+- Kotlin extensions for a domain module go in their own artifact, `assertions-<domain>-kotlin`, so that
+  `assertions-kotlin` has no optional dependency.
 - Documentation: `assertions-kotlin/README.md` is written Kotlin-first and every snippet in it is a compiled test.
 
 As built, three names differ from the sketch above. `requireThat` with a block cannot be overloaded on `List`,
@@ -1598,7 +1591,7 @@ application defines its own.
 ### 17.6 BOM
 
 `assertions-bom` (`java-platform`) lists every published module at the project version. It is published because
-five artifacts share one version. The release workflow publishes all six artifacts from one tag with
+three artifacts share one version. The release workflow publishes all four artifacts from one tag with
 `publishAndReleaseToMavenCentral`.
 
 ## 18. Order of work
@@ -1611,7 +1604,7 @@ Rev. 2026-12-10. Each step ends with `./gradlew build` passing. The steps, files
    lazily; `AssertionsConfiguration` and the loader.
 2. Core: `Validation`, `Violations`, `ViolationsException`; `withCode`, `failWithCode`; `Representation.masked()`.
 3. `assertions-benchmarks`; the inline form and the collection rules of 14.2; the allocation test.
-4. `build-logic`; `assertions-korea` after its rules are confirmed.
-5. `assertions-kotlin`, `assertions-korea-kotlin`.
+4. `build-logic`; `assertions-korea` after its rules are confirmed (dropped from 2.0.0, 17.2).
+5. `assertions-kotlin`, `assertions-korea-kotlin` (the latter dropped from 2.0.0).
 6. `assertions-spring-boot`.
 7. `assertions-bom`; README per module, `docs/`; CI for all modules; release.

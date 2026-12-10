@@ -17,8 +17,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      # publishes every module that applies assertions.publish: assertions, assertions-korea, assertions-kotlin,
-      # assertions-korea-kotlin, assertions-spring-boot and assertions-bom, all at the version of the tag
+      # publishes every module that applies assertions.publish: assertions, assertions-kotlin, assertions-spring-boot
+      # and assertions-bom, all at the version of the tag
       - run: ./gradlew build publishAndReleaseToMavenCentral -Pversion=${{ github.ref_name }}
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}

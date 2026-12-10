@@ -36,5 +36,5 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           # the Java modules; the Kotlin modules have no coverage report (inline functions run in the caller)
-          files: assertions-core/build/reports/jacoco/test/jacocoTestReport.xml,assertions-korea/build/reports/jacoco/test/jacocoTestReport.xml,assertions-spring-boot/build/reports/jacoco/test/jacocoTestReport.xml
+          files: assertions-core/build/reports/jacoco/test/jacocoTestReport.xml,assertions-spring-boot/build/reports/jacoco/test/jacocoTestReport.xml
           fail_ci_if_error: false

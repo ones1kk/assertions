@@ -11,9 +11,7 @@ description = "Bill of materials for assertions: the versions of every published
 dependencies {
     constraints {
         api(project(":assertions-core"))
-        api(project(":assertions-korea"))
         api(project(":assertions-kotlin"))
-        api(project(":assertions-korea-kotlin"))
         api(project(":assertions-spring-boot"))
     }
 }

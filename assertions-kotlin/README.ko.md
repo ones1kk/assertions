@@ -107,11 +107,6 @@ that(amount) describedAs "amount"
   씁니다.
 - `as`는 키워드입니다. `describedAs`를 쓰세요.
 
-## 한국 값
-
-`assertions-korea-kotlin`은 [`assertions-korea`](../assertions-korea/README.ko.md) 위에 `hangul(value)` 같은
-`Validation` 확장을 더합니다. [README](../assertions-korea-kotlin/README.ko.md)를 보세요.
-
 ## 라이선스
 
 Apache License 2.0.

@@ -33,9 +33,7 @@ Java 17 이상. 런타임 의존성은 [JSpecify](https://jspecify.dev)(애너�
 | 아티팩트 | 내용 | 문서 |
 |---|---|---|
 | `assertions` | core. 이 문서의 모든 검사 | 이 문서 |
-| `assertions-korea` | 한국 값: 한글 텍스트 | [README](assertions-korea/README.ko.md), [규칙과 출처](assertions-korea/RULES.md) |
 | `assertions-kotlin` | Kotlin: 스마트 캐스트되는 `requireThat`, reified 타입 검사, suspend 가능한 수집 DSL | [README](assertions-kotlin/README.ko.md) |
-| `assertions-korea-kotlin` | `assertions-korea`용 Kotlin 함수 | [README](assertions-korea-kotlin/README.ko.md) |
 | `assertions-spring-boot` | Spring Boot: 속성으로 기본값 설정, 코드로 메시지 찾기, `ProblemDetail` 응답 | [README](assertions-spring-boot/README.ko.md) |
 | `assertions-bom` | 위 모듈 전체의 버전 | [설치](#설치) |
 
@@ -62,7 +60,7 @@ implementation("io.github.ones1kk:assertions:2.0.0")
 ```kotlin
 implementation(platform("io.github.ones1kk:assertions-bom:2.0.0"))
 implementation("io.github.ones1kk:assertions")
-implementation("io.github.ones1kk:assertions-korea")
+implementation("io.github.ones1kk:assertions-spring-boot")
 ```
 
 ```xml
@@ -431,7 +429,7 @@ that(List.of(new Money(5, "KRW"))).withRepresentation(money).hasSize(1);
 ```
 
 기반 클래스, 이동, 메시지 형식 바꾸기까지 다룬 전체 안내는 [docs/EXTENDING.md](docs/EXTENDING.md)에 있습니다.
-한국 값처럼 한 분야의 검사를 모듈로 묶는 방법은 [docs/DOMAIN-MODULES.md](docs/DOMAIN-MODULES.md)에 있습니다.
+금액·통화처럼 한 분야의 검사를 모듈로 묶는 방법은 [docs/DOMAIN-MODULES.md](docs/DOMAIN-MODULES.md)에 있습니다.
 
 ## 오버로드에 관해
 

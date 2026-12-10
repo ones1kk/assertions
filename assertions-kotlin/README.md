@@ -105,11 +105,6 @@ that(amount) describedAs "amount"
 - `that(1.5).isGreaterThan(1)` does not compile: Kotlin does not convert an `Int` literal to `Double`. Write `1.0`.
 - `as` is a keyword; use `describedAs`.
 
-## Korean values
-
-`assertions-korea-kotlin` adds `Validation` extensions, such as `hangul(value)`, on top of
-[`assertions-korea`](../assertions-korea/README.md). See [its README](../assertions-korea-kotlin/README.md).
-
 ## License
 
 Apache License 2.0.

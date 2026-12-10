@@ -46,11 +46,10 @@ that(order.amount()).as("주문 금액").withCode("order.amount.positive").isPos
 ```properties
 # messages_ko.properties
 order.amount.positive={0}은(는) 0보다 커야 합니다. 입력값: {1}
-korea.hangul.syllables={0}은(는) 한글로만 입력해 주세요.
+order.items.not-empty={0}에 상품을 하나 이상 담아 주세요.
 ```
 
 `{0}` is the description of the chain, `{1}` the value as the failure shows it (masked where the check masks it).
-The checks of [`assertions-korea`](../assertions-korea/README.md) have codes of their own.
 
 `FailureMessages` does the lookup: `messages.message(failure)` uses the request's locale, `message(failure, locale)`
 a given one. A failure without a code, or with a code the message source lacks, keeps the English message.
