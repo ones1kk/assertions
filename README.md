@@ -205,6 +205,36 @@ section 14).
 Asserts derived from a chain (`first()`, `extracting(...)`, `asString()`) keep its exception, description and
 representation.
 
+## Error codes and values in messages
+
+`withCode` gives the failures of a chain a code, `Failure.code()`, for an application to look up its own message
+or map the failure to a response:
+
+```java
+that(order.amount()).withCode("order.amount.positive").isPositive();
+```
+
+The built-in checks have no code of their own. An assert class can give its checks a default code with
+`failWithCode`, which `withCode` overrides.
+
+Messages show the values they check, and messages end up in logs. `Representation.masked()` prints every value as
+its type, `<String>`, and `null` as `null`; `Representation.standard().withMasked(CardNumber.class)` masks chosen
+types only:
+
+```java
+that(customer.phone()).withRepresentation(Representation.masked()).as("phone").startsWith("010");
+```
+
+```
+[phone]
+expected to start with: <String>
+but was               : <String>
+```
+
+Set it for the process with `Asserts.setDefaultRepresentation(Representation.masked())`, and open types that are
+safe to print with `Representation.masked().withType(OrderId.class, OrderId::toString)`. A `Failure` and the
+exception hold only the rendered text, so a masked value appears nowhere in them.
+
 ## Configuration
 
 Process-wide defaults for the representation, the message formatter and the exception factory can be set in code
@@ -362,7 +392,7 @@ idiomatic extensions is planned.
 | Work package | Contents | State |
 |---|---|---|
 | 1 | Family packages, module descriptor, `AssertException` and `ExceptionFactory`, configuration | done |
-| 2 | Collecting every violation (`Asserts.collect`, `Asserts.checkAll`), error codes, masking of values | planned |
+| 2 | Collecting every violation (`Asserts.collect`, `Asserts.checkAll`), error codes, masking of values | done |
 | 3 | Benchmarks; fewer allocations on a passing check | planned |
 | 4 | `assertions-korea`: checks for Korean identifiers and text | planned |
 | 5 | `assertions-kotlin`, `assertions-korea-kotlin` | planned |

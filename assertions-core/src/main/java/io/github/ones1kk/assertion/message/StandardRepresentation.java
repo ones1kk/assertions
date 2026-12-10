@@ -31,16 +31,27 @@ import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The built-in rendering rules. Immutable; {@code withType} and {@code withMaxElements} return a new instance.
+ * The built-in rendering rules. Immutable; {@code withType}, {@code withMasked} and {@code withMaxElements} return a
+ * new instance.
  *
  * <p>Strings are quoted, characters are in single quotes, {@code Long} and {@code Float} values carry an {@code L} or
  * {@code f} suffix, collections and arrays print their elements, maps print their entries, and everything else prints
  * its {@code toString()}. A container that contains itself prints {@code (cycle)}; a {@code toString()} that throws
  * is reported instead of propagating.
+ *
+ * <p>A masked value is printed as its simple class name in angle brackets, for example {@code <CardNumber>}.
+ * {@link Representation#masked()} masks every value except the types opened with {@code withType}:
+ *
+ * <pre>{@code
+ * Representation.masked().withType(OrderId.class, OrderId::toString)
+ * Representation.standard().withMasked(CardNumber.class, ResidentRegistrationNumber.class)
+ * }</pre>
  */
 public final class StandardRepresentation implements Representation {
 
-    static final StandardRepresentation DEFAULT = new StandardRepresentation(List.of(), 1000);
+    static final StandardRepresentation DEFAULT = new StandardRepresentation(List.of(), 1000, false);
+
+    static final StandardRepresentation MASKED = new StandardRepresentation(List.of(), 1000, true);
 
     private record TypeFormatter<T>(Class<T> type, Function<? super T, String> formatter) {
 
@@ -54,9 +65,12 @@ public final class StandardRepresentation implements Representation {
 
     private final int maxElements;
 
-    private StandardRepresentation(List<TypeFormatter<?>> formatters, int maxElements) {
+    private final boolean maskAll;
+
+    private StandardRepresentation(List<TypeFormatter<?>> formatters, int maxElements, boolean maskAll) {
         this.formatters = formatters;
         this.maxElements = maxElements;
+        this.maskAll = maskAll;
     }
 
     /**
@@ -80,7 +94,30 @@ public final class StandardRepresentation implements Representation {
         List<TypeFormatter<?>> copy = new ArrayList<>();
         copy.add(new TypeFormatter<>(type, formatter));
         copy.addAll(formatters);
-        return new StandardRepresentation(List.copyOf(copy), maxElements);
+        return new StandardRepresentation(List.copyOf(copy), maxElements, maskAll);
+    }
+
+    /**
+     * Returns a copy that masks instances of {@code types}, also as elements of containers: each is printed as its
+     * simple class name in angle brackets, for example {@code <CardNumber>}. A masking registration is a type
+     * formatter like those of {@link #withType}; the latest registration wins.
+     *
+     * @param types the types to mask
+     * @return a new representation
+     * @throws IllegalArgumentException if {@code types} is null or contains null
+     */
+    public StandardRepresentation withMasked(Class<?>... types) {
+        if (types == null) {
+            throw new IllegalArgumentException("types must not be null or contain null");
+        }
+        StandardRepresentation result = this;
+        for (Class<?> type : types) {
+            if (type == null) {
+                throw new IllegalArgumentException("types must not be null or contain null");
+            }
+            result = result.withType(type, StandardRepresentation::masked);
+        }
+        return result;
     }
 
     /**
@@ -94,7 +131,7 @@ public final class StandardRepresentation implements Representation {
         if (maxElements < 1) {
             throw new IllegalArgumentException("maxElements must be at least 1 but was: " + maxElements);
         }
-        return new StandardRepresentation(formatters, maxElements);
+        return new StandardRepresentation(formatters, maxElements, maskAll);
     }
 
     /**
@@ -122,6 +159,9 @@ public final class StandardRepresentation implements Representation {
             if (text != null) {
                 return text;
             }
+        }
+        if (maskAll) {
+            return masked(value);
         }
         if (value instanceof CharSequence) {
             return "\"" + safeToString(value) + "\"";
@@ -211,6 +251,11 @@ public final class StandardRepresentation implements Representation {
             }
         }
         return safeToString(value);
+    }
+
+    private static String masked(Object value) {
+        String name = value.getClass().getSimpleName();
+        return "<" + (name.isEmpty() ? value.getClass().getName() : name) + ">";
     }
 
     private String more(int size) {

@@ -31,6 +31,8 @@ existing code.
 
 ### Added
 
+- `withCode(...)` and, for assert classes, `failWithCode(...)`: an error code in `Failure.code()`.
+- `Representation.masked()` and `StandardRepresentation.withMasked(...)`: messages without the checked values.
 - `Asserts.checkAll(v -> ...)` and `Asserts.collect(v -> ...)`: every check of the block runs, and the failures are
   thrown together as one `ViolationsException` or returned as `Violations`. `Validation` has every `that` overload
   of `Asserts`.

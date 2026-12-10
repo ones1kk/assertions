@@ -142,6 +142,40 @@ class ReadmeExamplesTest {
                 but was                    : Account[id=a]""", e.getMessage());
     }
 
+    record Customer(String phone) {
+    }
+
+    record OrderId(String value) {
+        @Override
+        public String toString() {
+            return value;
+        }
+    }
+
+    record CardNumber(String digits) {
+    }
+
+    record Payment(long amount) {
+    }
+
+    @Test
+    void errorCodesAndMasking() {
+        Payment order = new Payment(-1);
+        AssertException coded = assertThrows(AssertException.class,
+                () -> that(order.amount()).withCode("order.amount.positive").isPositive());
+        assertEquals("order.amount.positive", coded.failure().code());
+        Customer customer = new Customer("02-123-4567");
+        AssertException e = assertThrows(AssertException.class,
+                () -> that(customer.phone()).withRepresentation(Representation.masked()).as("phone").startsWith("010"));
+        assertEquals("""
+                [phone]
+                expected to start with: <String>
+                but was               : <String>""", e.getMessage());
+        assertEquals("<CardNumber>", Representation.standard().withMasked(CardNumber.class).toStringOf(new CardNumber("4111")));
+        Asserts.setDefaultRepresentation(Representation.masked());
+        assertEquals("A-1", Representation.masked().withType(OrderId.class, OrderId::toString).toStringOf(new OrderId("A-1")));
+    }
+
     @Test
     void choosingTheException() {
         Order order = new Order(OrderStatus.NEW);

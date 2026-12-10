@@ -88,6 +88,14 @@ class ExtendingGuideTest {
             return fail(Fact.of("expected amount at least", min));
         }
 
+        public MoneyAssert isSettled() {
+            Money m = actual;
+            if (m != null && m.amount() >= 0) {
+                return self();
+            }
+            return failWithCode("money.unsettled", Fact.statement("expected to be settled"));
+        }
+
         public MoneyAssert hasAmountBelow(long limit) {
             return expect(m -> m.amount() < limit,
                     List.of(Fact.of("expected amount below", limit)),
@@ -257,6 +265,17 @@ class ExtendingGuideTest {
         assertFailure("""
                 expected amount at least: 10L
                 but was                 : null""", () -> MoneyAssert.assertThat(null).hasAmountAtLeast(10));
+    }
+
+    @Test
+    void errorCode() {
+        that(FIVE, MoneyAssert::new).isSettled();
+        AssertException e = assertFailure("""
+                expected to be settled
+                but was: Money[amount=-1, currency=KRW]""", () -> that(new Money(-1, "KRW"), MoneyAssert::new).isSettled());
+        assertEquals("money.unsettled", e.failure().code());
+        assertEquals("refund", assertThrows(AssertException.class,
+                () -> that(new Money(-1, "KRW"), MoneyAssert::new).withCode("refund").isSettled()).failure().code());
     }
 
     @Test

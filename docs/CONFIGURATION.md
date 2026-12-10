@@ -55,6 +55,19 @@ loaded (for example its constructor throws). Without that call the error would s
 broken configuration must not turn a failed check into a different exception, so the library then uses the
 built-in values and keeps the error for the next `loadConfiguration()`.
 
+## Masking values
+
+A process that handles personal data masks every value and opens the types that are safe to print:
+
+```java
+public final class AppAssertionsConfiguration implements AssertionsConfiguration {
+    @Override
+    public Representation representation() {
+        return Representation.masked().withType(OrderId.class, OrderId::toString);
+    }
+}
+```
+
 ## Isolation
 
 The process-wide layers are static state shared by the whole JVM. Code that needs a different behavior in one place

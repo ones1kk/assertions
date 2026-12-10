@@ -54,6 +54,8 @@ public final class Chain {
 
     private @Nullable ExceptionFactory exceptionFactory;
 
+    private @Nullable String code;
+
     private FailureHandler handler = FailureHandler.THROWING;
 
     private boolean skipped;
@@ -100,7 +102,7 @@ public final class Chain {
      * @return the failure
      */
     public static Failure standalone(Fact... facts) {
-        return new Chain().failure(Arrays.asList(facts));
+        return new Chain().failure(Arrays.asList(facts), null);
     }
 
     /**
@@ -129,6 +131,7 @@ public final class Chain {
         c.representation = representation;
         c.formatter = formatter;
         c.exceptionFactory = exceptionFactory;
+        c.code = code;
         c.handler = handler;
         c.skipped = skipped;
         return c;
@@ -154,6 +157,10 @@ public final class Chain {
 
     public void exceptionFactory(ExceptionFactory value) {
         exceptionFactory = value;
+    }
+
+    public void code(String value) {
+        code = value;
     }
 
     public void bind(FailureHandler value) {
@@ -183,6 +190,18 @@ public final class Chain {
      * @param cause the cause of the exception
      */
     public void report(Fact[] facts, @Nullable Fact butWas, @Nullable Throwable cause) {
+        report(null, facts, butWas, cause);
+    }
+
+    /**
+     * As {@link #report(Fact[], Fact, Throwable)}, with the error code used when the chain has none of its own.
+     *
+     * @param defaultCode the error code of the check, or null
+     * @param facts the facts of the failure
+     * @param butWas the trailing fact that shows the actual value, or null for none
+     * @param cause the cause of the exception
+     */
+    public void report(@Nullable String defaultCode, Fact[] facts, @Nullable Fact butWas, @Nullable Throwable cause) {
         // nothing is built or rendered on a skipped chain
         if (skipped) {
             return;
@@ -196,13 +215,14 @@ public final class Chain {
                 all.add(butWas);
             }
         }
-        handler.handle(failure(all), cause, effectiveExceptionFactory());
+        String c = code;
+        handler.handle(failure(all, c != null ? c : defaultCode), cause, effectiveExceptionFactory());
     }
 
     /**
-     * Reports the failure of a nested chain through this chain. Without a description or message override the nested
-     * failure passes through unchanged; otherwise this chain reports it under its own description, with the nested
-     * exception as the cause.
+     * Reports the failure of a nested chain through this chain. Without a description, message override or code the
+     * nested failure passes through unchanged; otherwise this chain reports it under its own description and code,
+     * with the nested exception as the cause.
      *
      * @param nested the exception the nested chain threw
      */
@@ -210,7 +230,7 @@ public final class Chain {
         if (skipped) {
             return;
         }
-        if (description == null && failMessage == null) {
+        if (description == null && failMessage == null && code == null) {
             String text = String.valueOf(nested.getMessage());
             Failure failure = nested instanceof FailureCarrier carrier && carrier.failure() != null
                     ? carrier.failure()
@@ -223,10 +243,10 @@ public final class Chain {
         String text = failMessage != null
                 ? Templates.format(failMessage, failMessageArgs)
                 : String.valueOf(nested.getMessage());
-        handler.handle(failure(List.of(Fact.statement(text))), nested, effectiveExceptionFactory());
+        handler.handle(failure(List.of(Fact.statement(text)), code), nested, effectiveExceptionFactory());
     }
 
-    private Failure failure(List<Fact> facts) {
+    private Failure failure(List<Fact> facts, @Nullable String failureCode) {
         Representation r = effectiveRepresentation();
         // each value is rendered once, so the message and the details show the same text
         List<Fact> rendered = new ArrayList<>(facts.size());
@@ -242,7 +262,7 @@ public final class Chain {
             }
         }
         String d = description();
-        return new Failure(null, d, formatter().format(d, List.copyOf(rendered), r), details);
+        return new Failure(failureCode, d, formatter().format(d, List.copyOf(rendered), r), details);
     }
 
     private ExceptionFactory effectiveExceptionFactory() {

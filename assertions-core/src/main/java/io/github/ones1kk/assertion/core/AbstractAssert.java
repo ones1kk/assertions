@@ -160,6 +160,25 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         return self();
     }
 
+    /**
+     * Sets the error code of this chain's failures, for example {@code "order.amount.positive"}. It replaces the
+     * default code of a check that has one ({@link #failWithCode(String, Fact...)}). Asserts derived from this chain
+     * inherit it. The code is {@link io.github.ones1kk.assertion.failure.Failure#code()}; the library does not
+     * interpret it.
+     *
+     * <pre>{@code
+     * that(order.amount()).withCode("order.amount.positive").isPositive();
+     * }</pre>
+     *
+     * @param code the error code
+     * @return this assert
+     * @throws IllegalArgumentException if {@code code} is null
+     */
+    public SELF withCode(String code) {
+        chain().code(Args.notNull(code, "code"));
+        return self();
+    }
+
     // ---- identity and equality ----
 
     /**
@@ -765,6 +784,22 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     protected final SELF fail(Fact... facts) {
         chain().report(facts, Fact.of("but was", shownActual()), failureCause());
+        return self();
+    }
+
+    /**
+     * As {@link #fail(Fact...)}, with an error code for the failure when the chain has none of its own
+     * ({@link #withCode(String)}). For assert classes whose checks have stable codes, such as the checks of a domain
+     * module.
+     *
+     * @param defaultCode the error code of this check
+     * @param facts the facts of the failure
+     * @return this assert, when the failure handler does not throw
+     * @throws AssertException the failure, with the default failure handler
+     * @throws IllegalArgumentException if {@code defaultCode} is null
+     */
+    protected final SELF failWithCode(String defaultCode, Fact... facts) {
+        chain().report(Args.notNull(defaultCode, "defaultCode"), facts, Fact.of("but was", shownActual()), failureCause());
         return self();
     }
 

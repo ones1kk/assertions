@@ -188,6 +188,19 @@ expected amount at least: 10L
 but was                 : Money[amount=5, currency=KRW]
 ```
 
+A check with a stable error code reports through `failWithCode(code, facts...)`, the same as `fail` with a code
+that `withCode` on the chain replaces:
+
+```java
+public MoneyAssert isSettled() {
+    Money m = actual;
+    if (m != null && m.amount() >= 0) {
+        return self();
+    }
+    return failWithCode("money.unsettled", Fact.statement("expected to be settled"));
+}
+```
+
 `fail(facts...)` fails unconditionally. When failures are collected instead of thrown, `fail` returns normally, so
 always write `return fail(...)`. `actual` is the value under test and may be null:
 

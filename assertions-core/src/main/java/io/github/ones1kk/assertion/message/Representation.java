@@ -37,4 +37,20 @@ public interface Representation {
     static StandardRepresentation standard() {
         return StandardRepresentation.DEFAULT;
     }
+
+    /**
+     * Returns a representation that prints no value: {@code null} as {@code null}, every other value as its simple
+     * class name in angle brackets, for example {@code <String>}. Use it where messages reach logs or responses and
+     * values may be personal data; open individual types with {@code withType}.
+     *
+     * <pre>{@code
+     * that(customer.phone()).withRepresentation(Representation.masked()).startsWith("010");
+     * // the message shows <String> in place of the expected prefix and the phone number
+     * }</pre>
+     *
+     * @return the masking representation
+     */
+    static StandardRepresentation masked() {
+        return StandardRepresentation.MASKED;
+    }
 }
