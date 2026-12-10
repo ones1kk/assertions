@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 /**
- * Asserts for comparable values, booleans, characters and classes.
+ * Asserts for {@code java.lang} values without a family of their own: any {@code Comparable}, {@code Boolean},
+ * {@code Character} and {@code Class}.
+ *
+ * <p>{@link io.github.ones1kk.assertion.lang.AbstractComparableAssert} is the base of every ordered type, the numbers
+ * included; extend it for a domain type with an order.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.lang;

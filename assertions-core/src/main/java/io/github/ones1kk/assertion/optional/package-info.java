@@ -14,7 +14,10 @@
  * limitations under the License.
  */
 /**
- * Asserts for optionals.
+ * Asserts for {@code Optional}, {@code OptionalInt}, {@code OptionalLong} and {@code OptionalDouble}.
+ *
+ * <p>{@code value()} navigates to the contained value; an empty optional fails there and skips the rest of the
+ * chain.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.optional;

@@ -14,7 +14,10 @@
  * limitations under the License.
  */
 /**
- * Asserts for throwables and for code that throws.
+ * Asserts for throwables, and for code that is expected to throw ({@code Asserts.thatThrownBy},
+ * {@code thatCode}, {@code thatExceptionOfType}).
+ *
+ * <p>Every failure of a throwable assert has the throwable under test as its cause.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.throwable;

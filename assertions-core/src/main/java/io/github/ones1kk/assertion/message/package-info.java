@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 /**
- * Failure message building blocks: {@link io.github.ones1kk.assertion.message.Fact},
- * {@link io.github.ones1kk.assertion.message.Representation} and
- * {@link io.github.ones1kk.assertion.message.MessageFormatter}.
+ * The building blocks of failure messages.
+ *
+ * <p>A message is a list of {@link io.github.ones1kk.assertion.message.Fact}s, laid out by a
+ * {@link io.github.ones1kk.assertion.message.MessageFormatter}; values are turned into text by a
+ * {@link io.github.ones1kk.assertion.message.Representation}. Both can be set per chain or for the process.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.message;

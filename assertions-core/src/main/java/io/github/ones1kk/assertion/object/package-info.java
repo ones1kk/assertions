@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 /**
- * Asserts for any object.
+ * Asserts for any object: {@link io.github.ones1kk.assertion.object.ObjectAssert} and its base
+ * {@link io.github.ones1kk.assertion.object.AbstractObjectAssert}, which adds {@code extracting} to the checks every
+ * assert has.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.object;

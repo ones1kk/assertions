@@ -48,6 +48,11 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
         super(actual);
     }
 
+    /**
+     * The throwable under test, attached as the cause of every failure of this chain.
+     *
+     * @return the actual throwable; may be null
+     */
     @Override
     protected @Nullable Throwable failureCause() {
         return actual;

@@ -251,6 +251,13 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
                 a -> difference(a, expected));
     }
 
+    /**
+     * NaN has no place in the order: a NaN actual value fails every ordering check, and a NaN argument is a usage
+     * error.
+     *
+     * @param value a non-null value
+     * @return whether {@code value} is NaN
+     */
     @Override
     protected boolean unordered(A value) {
         return Numbers.isNaN(value);

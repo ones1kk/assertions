@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 /**
- * Asserts for strings and other character sequences.
+ * Asserts for strings and other character sequences ({@code StringBuilder}, {@code StringBuffer}, any
+ * {@code CharSequence}).
+ *
+ * <p>Case-insensitive checks compare with {@code String.equalsIgnoreCase}. A null actual value fails every check
+ * except the ones about null ({@code isNull}, {@code isNullOrEmpty}, {@code isEqualTo(null)}).
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.text;

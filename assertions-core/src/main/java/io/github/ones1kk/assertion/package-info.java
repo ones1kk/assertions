@@ -14,7 +14,18 @@
  * limitations under the License.
  */
 /**
- * The entry point: {@link io.github.ones1kk.assertion.Asserts}.
+ * The entry point, {@link io.github.ones1kk.assertion.Asserts}: one {@code that(...)} overload per family of types,
+ * process-wide defaults and configuration.
+ *
+ * <pre>{@code
+ * import static io.github.ones1kk.assertion.Asserts.that;
+ *
+ * that(order.total()).as("total of order {}", order.id()).isPositive();
+ * }</pre>
+ *
+ * <p>A failed check throws {@link io.github.ones1kk.assertion.failure.AssertException} unless the chain or the process
+ * chooses another exception. A wrongly written check (a null argument where none makes sense) throws
+ * {@code IllegalArgumentException}.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion;

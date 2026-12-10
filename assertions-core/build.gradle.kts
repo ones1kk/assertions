@@ -9,7 +9,7 @@ plugins {
     alias(libs.plugins.maven.publish)
 }
 
-description = "Fluent, extensible assertions for Java tests"
+description = "Fluent, typed runtime checks for Java production code"
 
 dependencies {
     api(libs.jspecify)
@@ -81,8 +81,16 @@ tasks.check {
 tasks.javadoc {
     // internal is not exported, so it is not API; the source path keeps references to it resolvable.
     exclude("io/github/ones1kk/assertion/internal/**")
-    (options as StandardJavadocDocletOptions).addStringOption(
-        "sourcepath", sourceSets.main.get().java.srcDirs.joinToString(File.pathSeparator))
+    (options as StandardJavadocDocletOptions).apply {
+        addStringOption("sourcepath", sourceSets.main.get().java.srcDirs.joinToString(File.pathSeparator))
+        // Javadoc is part of the API: a missing or broken comment fails the build.
+        addBooleanOption("Xdoclint:all", true)
+        addBooleanOption("Xwerror", true)
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.javadoc)
 }
 
 jacoco {

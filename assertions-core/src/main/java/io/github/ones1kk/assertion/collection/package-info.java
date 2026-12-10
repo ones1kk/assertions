@@ -14,7 +14,21 @@
  * limitations under the License.
  */
 /**
- * Asserts for iterables, collections, lists, arrays and maps.
+ * Asserts for groups of elements: {@code Iterable}, {@code Collection}, {@code List}, object and primitive arrays,
+ * and {@code Map}.
+ *
+ * <p>Every group assert reads its elements once into a snapshot, so a one-shot iterable can be checked several
+ * times in one chain. Elements are compared with {@code Objects.deepEquals}. Navigation methods ({@code first()},
+ * {@code element(int)}, {@code extracting(...)}, {@code filteredOn(...)}) move the chain to an element or to derived
+ * values and keep its description, representation and exception.
+ *
+ * <pre>{@code
+ * that(order.lines()).isNotEmpty().allSatisfy(line -> that(line.quantity()).isPositive());
+ * that(headers).containsKey("Content-Type");
+ * }</pre>
+ *
+ * <p>Extend {@link io.github.ones1kk.assertion.collection.AbstractElementsAssert} for a container that is not an
+ * {@code Iterable}, and {@link io.github.ones1kk.assertion.collection.AbstractMapAssert} for a domain map.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.collection;

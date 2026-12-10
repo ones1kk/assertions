@@ -14,8 +14,13 @@
  * limitations under the License.
  */
 /**
- * Process-wide configuration discovered with {@link java.util.ServiceLoader}:
- * {@link io.github.ones1kk.assertion.config.AssertionsConfiguration}.
+ * Process-wide configuration, discovered with {@link java.util.ServiceLoader}.
+ *
+ * <p>Implement {@link io.github.ones1kk.assertion.config.AssertionsConfiguration} and register it in
+ * {@code META-INF/services/io.github.ones1kk.assertion.config.AssertionsConfiguration}, or with
+ * {@code provides ... with ...} in a module descriptor. Call {@code Asserts.loadConfiguration()} at start-up. The
+ * precedence, highest first: the chain, {@code Asserts.setDefault...}, the discovered configurations, the built-in
+ * values.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.config;

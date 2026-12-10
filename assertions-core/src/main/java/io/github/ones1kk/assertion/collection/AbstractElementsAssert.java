@@ -78,6 +78,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
         return s;
     }
 
+    /**
+     * The snapshot of the elements, so that a one-shot iterable is shown as it was read.
+     *
+     * @return the elements, or null when the actual value is null
+     */
     @Override
     protected @Nullable Object shownActual() {
         return actual == null ? null : snapshot();

@@ -14,9 +14,16 @@
  * limitations under the License.
  */
 /**
- * What a failed check produces: {@link io.github.ones1kk.assertion.failure.Failure}, the data of the failure, and
- * {@link io.github.ones1kk.assertion.failure.AssertException}, the exception thrown by default.
- * {@link io.github.ones1kk.assertion.failure.ExceptionFactory} chooses another exception.
+ * What a failed check produces.
+ *
+ * <p>{@link io.github.ones1kk.assertion.failure.Failure} is the failure as data: error code, description, message and
+ * the facts as rendered text. {@link io.github.ones1kk.assertion.failure.AssertException}, a {@code RuntimeException},
+ * is thrown by default; an {@link io.github.ones1kk.assertion.failure.ExceptionFactory} chooses another exception,
+ * per chain or for the process.
+ *
+ * <pre>{@code
+ * that(amount).withException(IllegalArgumentException::new).isPositive();
+ * }</pre>
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.failure;

@@ -116,6 +116,8 @@ public final class GlobalConfiguration {
     }
 
     private static Resolved discover() {
+        // application servers and fat jars load the application and this library with different loaders: the
+        // context loader sees the application's providers, the library's own loader is the fallback
         ClassLoader context = Thread.currentThread().getContextClassLoader();
         ClassLoader own = GlobalConfiguration.class.getClassLoader();
         if (context != null && context != own) {
@@ -153,6 +155,8 @@ public final class GlobalConfiguration {
             return new Resolved(r != null ? r : Representation.standard(), f != null ? f : MessageFormatter.standard(),
                     e != null ? e : ExceptionFactory.standard(), provided.size(), null);
         } catch (ServiceConfigurationError | RuntimeException failure) {
+            // discovery often runs while a failure is being reported; a broken provider must not replace that
+            // failure with another exception, so the error is kept for loadConfiguration() to throw
             return new Resolved(Representation.standard(), MessageFormatter.standard(), ExceptionFactory.standard(), 0,
                     new IllegalStateException("could not load the assertions configuration: " + failure.getMessage(), failure));
         }

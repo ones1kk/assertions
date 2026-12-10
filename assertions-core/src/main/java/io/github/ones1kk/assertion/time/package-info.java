@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 /**
- * Asserts for {@code java.time} values.
+ * Asserts for {@code java.time} values: {@code Instant}, {@code LocalDate}, {@code LocalDateTime}, {@code LocalTime},
+ * {@code ZonedDateTime}, {@code OffsetDateTime}, {@code Year}, {@code Month} and {@code MonthDay}.
+ *
+ * <p>{@code isEqualTo} uses {@code equals}; {@code isBefore}, {@code isAfter} and {@code isBetween} use the type's
+ * own order.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.time;

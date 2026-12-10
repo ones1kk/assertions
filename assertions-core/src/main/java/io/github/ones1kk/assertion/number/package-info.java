@@ -14,7 +14,15 @@
  * limitations under the License.
  */
 /**
- * Asserts for numbers, and {@link io.github.ones1kk.assertion.number.Tolerance}.
+ * Asserts for numbers: the eight primitive wrappers, {@code BigInteger} and {@code BigDecimal}, and
+ * {@link io.github.ones1kk.assertion.number.Tolerance} for closeness.
+ *
+ * <p>Ordering, sign and closeness are exact: values are compared as {@code long}s or {@code BigDecimal}s, never through
+ * a rounding conversion. NaN fails every ordering, sign and closeness check, and {@code -0.0} is zero.
+ *
+ * <pre>{@code
+ * that(price).isNotNegative().isCloseTo(expected, within(new BigDecimal("0.01")));
+ * }</pre>
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.number;

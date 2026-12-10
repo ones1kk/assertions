@@ -14,7 +14,10 @@
  * limitations under the License.
  */
 /**
- * Asserts for paths, files, URIs and URLs.
+ * Asserts for file-system paths ({@code Path}, {@code File}) and for {@code URI} and {@code URL}.
+ *
+ * <p>Path checks read the file system when they run; an I/O error is an {@code UncheckedIOException}, not a failed
+ * check. URI and URL checks compare the parsed components.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.io;

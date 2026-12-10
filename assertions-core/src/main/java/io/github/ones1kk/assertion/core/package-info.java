@@ -14,9 +14,14 @@
  * limitations under the License.
  */
 /**
- * The base of every assert class, {@link io.github.ones1kk.assertion.core.AbstractAssert}, and the functional
- * interfaces that assertions accept. Start with {@link io.github.ones1kk.assertion.Asserts#that(Object)}; write your
- * own assert classes by extending one of the {@code Abstract...Assert} base classes.
+ * The base of every assert class, {@link io.github.ones1kk.assertion.core.AbstractAssert}, the functional
+ * interfaces that assertions accept, and {@link io.github.ones1kk.assertion.core.AssertFactory}.
+ *
+ * <p>{@code AbstractAssert} holds the value under test and the settings of the chain (description, message override,
+ * representation, formatter, exception factory), and offers the protected API that assert classes are written with:
+ * {@code expect}, {@code expectValue}, {@code fail}, {@code derive} and {@code navigate}. Start with
+ * {@link io.github.ones1kk.assertion.Asserts#that(Object)}; write your own assert class by extending one of the
+ * {@code Abstract...Assert} base classes.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.core;

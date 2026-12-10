@@ -215,6 +215,8 @@ public final class Chain {
             Failure failure = nested instanceof AssertException e
                     ? e.failure()
                     : new Failure(null, null, text, List.of(new Failure.Detail(text, null)));
+            // the factory returns the nested exception itself, so a throwing handler rethrows it with its own type
+            // and stack trace, and a collecting handler still receives the failure as data
             handler.handle(failure, nested.getCause(), (f, c) -> nested);
             return;
         }

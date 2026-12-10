@@ -159,6 +159,15 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
         return Numbers.exact(value);
     }
 
+    /**
+     * Compares numerically and exactly: integral values as {@code long}s, finite values as {@link BigDecimal}s, so
+     * {@code 0.0} and {@code -0.0} are equal and no {@code long} is rounded through {@code double}. Infinities use
+     * {@link Double#compare}.
+     *
+     * @param a a non-NaN value
+     * @param b another non-NaN value
+     * @return a negative number, zero or a positive number as {@code a} is less than, equal to or greater than {@code b}
+     */
     @Override
     protected int compare(A a, A b) {
         if (Numbers.isLongBacked(a) && Numbers.isLongBacked(b)) {
