@@ -19,7 +19,8 @@
  * <p>{@link io.github.ones1kk.assertion.failure.Failure} is the failure as data: error code, description, message and
  * the facts as rendered text. {@link io.github.ones1kk.assertion.failure.AssertException}, a {@code RuntimeException},
  * is thrown by default; an {@link io.github.ones1kk.assertion.failure.ExceptionFactory} chooses another exception,
- * per chain or for the process.
+ * per chain or for the process. An application exception that cannot extend {@code AssertException} implements
+ * {@link io.github.ones1kk.assertion.failure.FailureCarrier} to expose the failure.
  *
  * <pre>{@code
  * that(amount).withException(IllegalArgumentException::new).isPositive();

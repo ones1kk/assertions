@@ -25,6 +25,7 @@ import io.github.ones1kk.assertion.collection.AbstractElementsAssert;
 import io.github.ones1kk.assertion.collection.AbstractMapAssert;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.failure.Failure;
+import io.github.ones1kk.assertion.failure.FailureCarrier;
 import io.github.ones1kk.assertion.failure.Violations;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
 import io.github.ones1kk.assertion.message.Fact;
@@ -144,6 +145,43 @@ class ExtendingGuideTest {
 
         public HeadersAssert hasContentType(String type) {
             return containsEntry("Content-Type", type);
+        }
+    }
+
+    // ---- your own exception type ----
+
+    public static class BusinessException extends RuntimeException {
+
+        private static final long serialVersionUID = 1L;
+
+        public BusinessException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+    public static class InvalidOrderException extends AssertException {
+
+        private static final long serialVersionUID = 1L;
+
+        public InvalidOrderException(Failure failure, Throwable cause) {
+            super(failure, cause);
+        }
+    }
+
+    public static class OrderException extends BusinessException implements FailureCarrier {
+
+        private static final long serialVersionUID = 1L;
+
+        private final Failure failure;
+
+        public OrderException(Failure failure, Throwable cause) {
+            super(failure.message(), cause);
+            this.failure = failure;
+        }
+
+        @Override
+        public Failure failure() {
+            return failure;
         }
     }
 
@@ -317,6 +355,18 @@ class ExtendingGuideTest {
                 () -> that(FIVE, MoneyAssert::new).withMessageFormatter(ONE_LINE).as("money").isZero());
         assertFailure("[m] custom;", () -> that(FIVE, MoneyAssert::new).withMessageFormatter(ONE_LINE).as("m").withFailMessage("custom").isZero());
         assertFailure("expected to be zero; but was=null;", () -> that((Money) null, MoneyAssert::new).withMessageFormatter(ONE_LINE).isZero());
+    }
+
+    @Test
+    void ownExceptionType() {
+        Order order = new Order(OrderStatus.OPEN, null, -1, List.of());
+        OrderException e = assertThrows(OrderException.class,
+                () -> that(order.total()).withExceptionFactory(OrderException::new).isPositive());
+        assertEquals("expected to be positive\nbut was: -1L", e.failure().message());
+        Asserts.setDefaultExceptionFactory(OrderException::new);
+        assertThrows(OrderException.class, () -> that(order.total()).isPositive());
+        Asserts.setDefaultExceptionFactory(InvalidOrderException::new);
+        assertThrows(InvalidOrderException.class, () -> that(order.total()).isPositive());
     }
 
     private static AssertException assertFailure(String message, Runnable code) {

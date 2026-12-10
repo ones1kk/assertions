@@ -15,9 +15,9 @@
  */
 package io.github.ones1kk.assertion.internal;
 
-import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.failure.ExceptionFactory;
 import io.github.ones1kk.assertion.failure.Failure;
+import io.github.ones1kk.assertion.failure.FailureCarrier;
 import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.message.MessageFormatter;
 import io.github.ones1kk.assertion.message.Representation;
@@ -212,8 +212,8 @@ public final class Chain {
         }
         if (description == null && failMessage == null) {
             String text = String.valueOf(nested.getMessage());
-            Failure failure = nested instanceof AssertException e
-                    ? e.failure()
+            Failure failure = nested instanceof FailureCarrier carrier && carrier.failure() != null
+                    ? carrier.failure()
                     : new Failure(null, null, text, List.of(new Failure.Detail(text, null)));
             // the factory returns the nested exception itself, so a throwing handler rethrows it with its own type
             // and stack trace, and a collecting handler still receives the failure as data

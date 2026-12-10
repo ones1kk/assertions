@@ -198,6 +198,10 @@ exception can carry it:
 Asserts.setDefaultExceptionFactory((failure, cause) -> new InvalidRequestException(failure.message(), cause));
 ```
 
+An exception of your own that already extends your application's base exception implements `FailureCarrier`, so
+that error handlers can read the code and the details of any failed check ([docs/EXTENDING.md](docs/EXTENDING.md),
+section 14).
+
 Asserts derived from a chain (`first()`, `extracting(...)`, `asString()`) keep its exception, description and
 representation.
 

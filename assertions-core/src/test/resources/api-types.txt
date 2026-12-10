@@ -25,6 +25,7 @@ io.github.ones1kk.assertion.core.ThrowingRunnable
 io.github.ones1kk.assertion.failure.AssertException
 io.github.ones1kk.assertion.failure.ExceptionFactory
 io.github.ones1kk.assertion.failure.Failure
+io.github.ones1kk.assertion.failure.FailureCarrier
 io.github.ones1kk.assertion.failure.Violations
 io.github.ones1kk.assertion.failure.ViolationsException
 io.github.ones1kk.assertion.io.AbstractPathAssert

@@ -37,7 +37,9 @@ existing code.
 - A module descriptor (`module io.github.ones1kk.assertion`).
 - `ExceptionFactory`, `withExceptionFactory`, `withException(IllegalStateException::new)` and
   `Asserts.setDefaultExceptionFactory`: the exception a failed check throws is chosen per chain or for the process.
-  `Failure` holds the code, description, message and facts of a failure as text.
+  `Failure` holds the code, description, message and facts of a failure as text. `FailureCarrier` lets an
+  application exception that extends another base class expose the `Failure`; `AssertException` implements it and
+  can be extended (`AssertException(Failure)`, `AssertException(Failure, Throwable)`).
 - `AssertionsConfiguration`, discovered with `ServiceLoader`, and `Asserts.loadConfiguration()`; `resetDefaults()`
   returns to the discovered configuration.
 - Public constructors on the leaf assert classes (`LongAssert::new` is an `AssertFactory`); `Tolerance.within`,

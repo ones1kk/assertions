@@ -406,3 +406,45 @@ A formatter is also the place to add ANSI colors if you want them; the standard 
 
 Assert classes in another Java module use only the exported packages; `io.github.ones1kk.assertion.internal` is not
 visible there. Everything in this guide works from another module, and the library's own module test checks it.
+
+## 14. Your own exception type
+
+A failed check throws `AssertException` unless the chain (`withExceptionFactory`) or the process
+(`Asserts.setDefaultExceptionFactory`, an `AssertionsConfiguration`) chooses another exception. The factory receives
+the `Failure`: code, description, message and details.
+
+When your exception can extend `AssertException`, pass the failure to its constructor:
+
+```java
+public class InvalidOrderException extends AssertException {
+    public InvalidOrderException(Failure failure, Throwable cause) {
+        super(failure, cause);
+    }
+}
+```
+
+Most applications already have a base exception, and Java allows one superclass. Implement `FailureCarrier` then,
+so that error handlers can read the failure from any exception a check throws:
+
+```java
+public class OrderException extends BusinessException implements FailureCarrier {
+    private final Failure failure;
+
+    public OrderException(Failure failure, Throwable cause) {
+        super(failure.message(), cause);
+        this.failure = failure;
+    }
+
+    @Override
+    public Failure failure() {
+        return failure;
+    }
+}
+
+that(order.total()).withExceptionFactory(OrderException::new).isPositive();   // one chain
+Asserts.setDefaultExceptionFactory(OrderException::new);                      // the process
+```
+
+`withException(IllegalStateException::new)` passes only the message, for exceptions that take a `String`; use
+`withExceptionFactory` for an exception that keeps the failure. A `FailureCarrier` thrown by a check nested in
+`satisfies` keeps its failure when the enclosing chain collects it.
