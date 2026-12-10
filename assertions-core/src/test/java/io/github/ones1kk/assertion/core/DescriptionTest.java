@@ -85,6 +85,34 @@ class DescriptionTest {
     }
 
     @Test
+    void textWithoutArgumentsIsPrintedAsItIs() {
+        assertFails("[x {}]\nexpected: 2\nbut was : 1", h -> h.on(that(1)).as("x {}").isEqualTo(2));
+        assertFails("[x {}]\nexpected: 2\nbut was : 1", h -> h.on(that(1)).describedAs("x {}").isEqualTo(2));
+        assertFails("plain {}", h -> h.on(that(5)).withFailMessage("plain {}").isZero());
+    }
+
+    @Test
+    void callsWithoutArgumentsChooseTheOverloadWithoutAnArray() {
+        Recording r = new Recording();
+        r.as("x");
+        assertEquals("describedAs(String)", r.called);
+        r.describedAs("x");
+        assertEquals("describedAs(String)", r.called);
+        r.withFailMessage("x");
+        assertEquals("withFailMessage(String)", r.called);
+        r.as("x {}", 1);
+        assertEquals("describedAs(String, Object...)", r.called);
+        r.as("x", (Object[]) null);
+        assertEquals("describedAs(String, Object...)", r.called);
+        r.describedAs("x {}", 1);
+        assertEquals("describedAs(String, Object...)", r.called);
+        r.withFailMessage("x {}", 1);
+        assertEquals("withFailMessage(String, Object...)", r.called);
+        r.withFailMessage("x", (Object[]) null);
+        assertEquals("withFailMessage(String, Object...)", r.called);
+    }
+
+    @Test
     void failMessageReplacesFactsAndKeepsDescription() {
         assertFails("""
                 [ctx]
@@ -141,5 +169,39 @@ class DescriptionTest {
     void customFormatterAndRepresentation() {
         assertFails("expected=<b>; but was=<a>;",
                 h -> h.on(thatObject("a")).withMessageFormatter(ONE_LINE).withRepresentation(BRACKETS).isEqualTo("b"));
+    }
+
+    // records which overload a call binds to
+    private static final class Recording extends AbstractAssert<Recording, Object> {
+
+        String called = "";
+
+        Recording() {
+            super(1);
+        }
+
+        @Override
+        public Recording describedAs(String description) {
+            called = "describedAs(String)";
+            return super.describedAs(description);
+        }
+
+        @Override
+        public Recording describedAs(String description, Object... args) {
+            called = "describedAs(String, Object...)";
+            return super.describedAs(description, args);
+        }
+
+        @Override
+        public Recording withFailMessage(String message) {
+            called = "withFailMessage(String)";
+            return super.withFailMessage(message);
+        }
+
+        @Override
+        public Recording withFailMessage(String message, Object... args) {
+            called = "withFailMessage(String, Object...)";
+            return super.withFailMessage(message, args);
+        }
     }
 }

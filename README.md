@@ -279,8 +279,9 @@ exception hold only the rendered text, so a masked value appears nowhere in them
 A passing check is an inline condition: no message, no lambda and no fact is built unless the check fails. When the
 JIT inlines the chain, which it does for short chains, a passing check costs what a hand-written `if` costs and
 allocates nothing. When it does not, a passing check allocates the assert object (24 bytes), plus the box of a
-primitive value outside the JDK caches, plus 72 bytes for a description. A `List` and an array are read in place
-and the size of a `Collection` comes from `size()`; only an `Iterable` that is not a `Collection` is copied.
+primitive value outside the JDK caches, plus 56 bytes for a description (and its argument array when it has `{}`
+arguments). A `List` and an array are read in place and the size of a `Collection` comes from `size()`; only an
+`Iterable` that is not a `Collection` is copied.
 
 Local measurements on one machine (Apple M2, Corretto 21.0.7, JMH 1.37, `-prof gc`), passing checks, time and bytes
 per operation:
@@ -290,7 +291,7 @@ per operation:
 | not null | 0.5 ns, 0 B | 0.4 ns, 0 B | 0.6 ns, 0 B | 0.4 ns, 0 B | 0.4 ns, 0 B | 1.8 ns, 24 B |
 | not blank | 1.2 ns, 0 B | 1.2 ns, 0 B | 1.2 ns, 0 B | 1.0 ns, 0 B | 1.1 ns, 0 B | 1.9 ns, 24 B |
 | list not empty | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 1.9 ns, 24 B |
-| three checks, with a description | 1.4 ns, 0 B | 1.4 ns, 0 B | 1.3 ns, 0 B | 1.1 ns, 0 B | 1.1 ns, 0 B | 6.6 ns, 96 B |
+| three checks, with a description | 1.4 ns, 0 B | 1.4 ns, 0 B | 1.3 ns, 0 B | 1.1 ns, 0 B | 1.1 ns, 0 B | 5.2 ns, 80 B |
 
 A failing check costs about 1 µs, mostly the exception and its stack trace. All numbers, the setup and the
 allocation test that keeps them: [docs/benchmarks.md](docs/benchmarks.md).

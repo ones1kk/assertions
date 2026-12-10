@@ -96,12 +96,18 @@ After:
 | Collect | 5.5 ns, 24 B | — | 5.4 ns, 24 B | 6.1 ns, 24 B | 8.0 ns, 104 B | 35.7 ns, 432 B |
 | Failure | 604.5 ns, 800 B | — | 678.1 ns, 960 B | 622.2 ns, 816 B | 904.9 ns, 1232 B | 1043.1 ns, 2432 B |
 
+The `assertions` column of Chain and Collect was measured again after `as(String)` without arguments was added,
+with the settings above. Without escape analysis: Chain 5.2 ns, 80 B; Collect 29.0 ns (± 55 ns, noisy), 384 B.
+With escape analysis: Chain 1.1 ns, 0 B; Collect 9.1 ns, 80 B. A description without arguments no longer creates
+the empty argument array of the varargs call: 16 bytes fewer per description.
+
 What a passing check allocates now:
 
 - 24 bytes: the assert object (`actual` and the nullable chain state).
 - The box of a primitive actual value or bound outside the JDK caches: 16 bytes for an `Integer`, 24 for a `Long`
   (NumberRange: assert 24, actual 16, bound 16).
-- 72 bytes more for `as(...)`: the chain state (56) and the empty argument array of the varargs call (16).
+- 56 bytes more for `as("...")`, `describedAs("...")` or `withFailMessage("...")`: the chain state. A call with
+  `{}` arguments also allocates its argument array (24 bytes for one argument).
 - For an `Iterable` that is not a `Collection`, the copy of its elements.
 
 A failing check costs about the same as the others plus the larger message: the facts, their rendered text, the
@@ -124,8 +130,11 @@ measured values are exact multiples of 8 and each bound is the measured value:
 | `that(4242L).isLessThan(Long.MAX_VALUE)` | 48 |
 | `that(4242).isBetween(1, 10_000)` | 56 |
 | `that(list).isNotEmpty()`, `that(list).hasSize(3)`, `that(set).isNotEmpty()` | 24 |
-| `that(text).as("name").isNotBlank()` | 96 |
-| `that(text).as("name").isNotNull().isNotBlank().hasLengthBetween(0, 50)` | 96 |
+| `that(text).as("name").isNotBlank()`, `that(text).describedAs("name").isNotBlank()` | 80 |
+| `that(5).as("amount").isPositive()` | 80 |
+| `that(text).withFailMessage("bad name").isNotBlank()` | 80 |
+| `that(text).as("name of {}", text).isNotBlank()` | 104 |
+| `that(text).as("name").isNotNull().isNotBlank().hasLengthBetween(0, 50)` | 80 |
 | `that(list).contains("a")` | 72 |
 | `that(iterable).isNotEmpty()` (not a `Collection`) | 136 |
 

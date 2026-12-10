@@ -86,12 +86,12 @@ public fun <S : AbstractCharSequenceAssert<S, *>> S.matches(regex: Regex): S = m
 
 /**
  * Sets the description of the chain, as an infix call that reads as a sentence: `that(amount) describedAs "amount"`.
- * The same as the member `describedAs(description)` without placeholders.
+ * Only the infix form reaches this extension, because the Java member is not infix; a call with a dot,
+ * `that(amount).describedAs("amount")`, is the member `describedAs(description)`. Both do the same and create no
+ * argument array.
  *
  * @param description the description
  * @return this assert
  * @throws IllegalArgumentException if [description] is null
  */
-public infix fun <S : AbstractAssert<S, *>> S.describedAs(description: String): S = describedAs(description, *NO_ARGS)
-
-private val NO_ARGS: Array<Any> = emptyArray()
+public infix fun <S : AbstractAssert<S, *>> S.describedAs(description: String): S = describedAs(description)

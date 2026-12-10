@@ -132,6 +132,8 @@ class RequireTest {
         assertThrows<AssertException> { that("abcd").matches(Regex("[a-z]{3}")) }
         val described = assertThrows<AssertException> { (that(-1) describedAs "amount").isPositive() }
         assertEquals("[amount]\nexpected to be positive\nbut was: -1", described.message)
+        val dotted = assertThrows<AssertException> { that(-1).describedAs("amount").isPositive() }
+        assertEquals(described.message, dotted.message)
     }
 
     @Test

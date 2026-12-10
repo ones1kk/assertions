@@ -137,9 +137,19 @@ public final class Chain {
         return c;
     }
 
+    public void describe(String text) {
+        description = text;
+        descriptionArgs = NONE;
+    }
+
     public void describe(String text, @Nullable Object @Nullable [] args) {
         description = text;
         descriptionArgs = args == null ? NONE : args;
+    }
+
+    public void failMessage(String message) {
+        failMessage = message;
+        failMessageArgs = NONE;
     }
 
     public void failMessage(String message, @Nullable Object @Nullable [] args) {

@@ -46,6 +46,10 @@ existing code.
   `with...` or a failure. A random-access `List` and an array are read in place and the size of a `Collection` comes
   from `size()`; only an iterable that is not a collection is copied. Measured in `docs/benchmarks.md`; an allocation
   test in the build keeps it.
+- `as(String)`, `describedAs(String)` and `withFailMessage(String)`, next to the forms with `{}` arguments: a
+  constant description or message creates no argument array, so a described passing chain allocates the assert
+  object and the chain state only (80 bytes with escape analysis off, 96 through the varargs form). The Kotlin infix
+  `describedAs` calls the new member.
 - `withCode(...)` and, for assert classes, `failWithCode(...)`: an error code in `Failure.code()`.
 - `Representation.masked()` and `StandardRepresentation.withMasked(...)`: messages without the checked values.
 - `Asserts.checkAll(v -> ...)` and `Asserts.collect(v -> ...)`: every check of the block runs, and the failures are

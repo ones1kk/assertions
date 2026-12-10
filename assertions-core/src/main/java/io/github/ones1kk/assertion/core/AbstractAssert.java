@@ -70,6 +70,17 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     // ---- description, message, rendering ----
 
     /**
+     * Same as {@link #describedAs(String)}.
+     *
+     * @param description the description
+     * @return this assert
+     * @throws IllegalArgumentException if {@code description} is null
+     */
+    public SELF as(String description) {
+        return describedAs(description);
+    }
+
+    /**
      * Same as {@link #describedAs(String, Object...)}.
      *
      * @param description the description, with {@code {}} placeholders
@@ -79,6 +90,19 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF as(String description, Object... args) {
         return describedAs(description, args);
+    }
+
+    /**
+     * Prefixes every later failure of this chain with a {@code [description]} line. The description is printed as it
+     * is, {@code {}} included. Unlike {@link #describedAs(String, Object...)}, the call creates no argument array.
+     *
+     * @param description the description
+     * @return this assert
+     * @throws IllegalArgumentException if {@code description} is null
+     */
+    public SELF describedAs(String description) {
+        chain().describe(Args.notNull(description, "description"));
+        return self();
     }
 
     /**
@@ -92,6 +116,20 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF describedAs(String description, Object... args) {
         chain().describe(Args.notNull(description, "description"), args);
+        return self();
+    }
+
+    /**
+     * Replaces the facts of every later failure of this chain with {@code message}. The description line and the
+     * cause are kept. The message is printed as it is, {@code {}} included. Unlike
+     * {@link #withFailMessage(String, Object...)}, the call creates no argument array.
+     *
+     * @param message the message
+     * @return this assert
+     * @throws IllegalArgumentException if {@code message} is null
+     */
+    public SELF withFailMessage(String message) {
+        chain().failMessage(Args.notNull(message, "message"));
         return self();
     }
 

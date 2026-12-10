@@ -277,8 +277,9 @@ but was               : <String>
 
 통과하는 검사는 인라인 조건문입니다. 검사가 실패하기 전에는 메시지도, 람다도, fact도 만들지 않습니다. JIT이 체인을
 인라인하면(짧은 체인은 인라인됩니다) 통과하는 검사의 비용은 직접 쓴 `if`와 같고 할당도 없습니다. 인라인되지 않으면
-assert 객체(24바이트), JDK 캐시 밖의 primitive 값을 담는 박싱 객체, 설명이 있으면 72바이트를 할당합니다. `List`와
-배열은 그 자리에서 읽고, `Collection`의 크기는 `size()`로 얻습니다. `Collection`이 아닌 `Iterable`만 복사합니다.
+assert 객체(24바이트), JDK 캐시 밖의 primitive 값을 담는 박싱 객체, 설명이 있으면 56바이트(설명에 `{}` 인자가 있으면
+인자 배열도)를 할당합니다. `List`와 배열은 그 자리에서 읽고, `Collection`의 크기는 `size()`로 얻습니다.
+`Collection`이 아닌 `Iterable`만 복사합니다.
 
 한 대의 기기(Apple M2, Corretto 21.0.7, JMH 1.37, `-prof gc`)에서 측정한 값입니다. 통과하는 검사의 연산당 시간과
 바이트:
@@ -288,7 +289,7 @@ assert 객체(24바이트), JDK 캐시 밖의 primitive 값을 담는 박싱 객
 | not null | 0.5 ns, 0 B | 0.4 ns, 0 B | 0.6 ns, 0 B | 0.4 ns, 0 B | 0.4 ns, 0 B | 1.8 ns, 24 B |
 | not blank | 1.2 ns, 0 B | 1.2 ns, 0 B | 1.2 ns, 0 B | 1.0 ns, 0 B | 1.1 ns, 0 B | 1.9 ns, 24 B |
 | list not empty | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 1.9 ns, 24 B |
-| 설명이 붙은 검사 세 개 | 1.4 ns, 0 B | 1.4 ns, 0 B | 1.3 ns, 0 B | 1.1 ns, 0 B | 1.1 ns, 0 B | 6.6 ns, 96 B |
+| 설명이 붙은 검사 세 개 | 1.4 ns, 0 B | 1.4 ns, 0 B | 1.3 ns, 0 B | 1.1 ns, 0 B | 1.1 ns, 0 B | 5.2 ns, 80 B |
 
 실패하는 검사는 1 µs 정도이고, 대부분 예외와 스택 트레이스 비용입니다. 전체 수치, 측정 환경, 이 수치를 지키는
 할당 테스트는 [docs/benchmarks.md](docs/benchmarks.md)에 있습니다.
