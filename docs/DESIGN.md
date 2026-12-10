@@ -50,7 +50,7 @@ dependencies cannot be withdrawn.
 | P1 | Maven Central Portal access: the namespace `io.github.ones1kk` is visible at central.sonatype.com, a Portal user token exists, and a GPG key is available as GitHub secrets. | Release only | Not verified |
 | P2 | The owner accepts the consequences of keeping the coordinates (section 2.2): 1.0.0 and 2.0.0 cannot be used side by side in one module, and there is no compatibility layer. | Release only | Open |
 | P3 | Package cycles cannot be zero (section 4.6): `asString()` and `asInstanceOf(Class)` on every assert make `core`, `object` and `text` depend on each other. The plan keeps the three packages and forbids every other cycle. If the owner wants zero cycles, the three packages become one (`core`); nothing else in the plan changes. | Work package 1 | Decided here; owner may overrule |
-| P4 | Every rule of `assertions-korea` (formats, check digits) is confirmed from an authoritative source before it is implemented; a rule that cannot be confirmed is left out (section 17.2). | Work package 4 | Settled by the owner: rules with only de-facto sources are implemented and marked DE-FACTO in `assertions-korea/RULES.md`; de-facto check digits are separate opt-in checks; rules with no source are left out |
+| P4 | Every rule of `assertions-korea` (formats, check digits) is confirmed from an authoritative source before it is implemented; a rule that cannot be confirmed is left out (section 17.2). | Work package 4 | Settled by the owner: only rules verified against an official or authoritative source are shipped; the values whose rules rest on de-facto sources only are left out and listed in `assertions-korea/RULES.md` |
 | P5 | Default for values in messages: shown (as today) or masked (section 14.4). The plan keeps "shown" and makes masking one setting. | Work package 2 | Decided here; owner may overrule |
 
 ## 1. Why a rewrite
@@ -412,7 +412,7 @@ The protected API of `AbstractAssert`, all of it:
 | `derive(value, factory)` | A new assert on another value that inherits description, representation, formatter and failure mode. |
 | `navigate(precondition, step, factory, facts...)` | `derive` with a precondition (`first()` needs a non-empty group). If the precondition fails in a collecting mode, the returned assert is marked skipped and its assertions do nothing, so one cause yields one failure. |
 | `areEqual(a, b)` | The equality of this chain (5.1). Always used instead of `equals`, so that comparator support changes one method. |
-| `shownActual()` (rev. 2026-12-10) | Overridable. The value printed after `but was`; the default is `actual`. A domain assert returns a masked form here (`900101-1******`); element asserts return their snapshot. |
+| `shownActual()` (rev. 2026-12-10) | Overridable. The value printed after `but was`; the default is `actual`. A domain assert of a value that identifies a person returns a masked form here; element asserts return their snapshot. |
 | `failureCause()` (rev. 2026-12-10) | Overridable. The cause attached to the exception of every failure; the default is none. Throwable asserts return the asserted throwable. |
 | `failWithCode(code, facts...)` (work package 2) | As `fail`, with a default error code that `withCode(...)` on the chain overrides (section 14.4). |
 
@@ -1076,11 +1076,9 @@ English, the language of the existing README.
 
 Rev. 2026-12-10:
 
-- The rules of `assertions-korea` marked DE-FACTO or UNKNOWN in `assertions-korea/RULES.md`: the layout and the
-  seventh digit of the resident registration number, its check digit (and whether numbers issued since
-  2020-10-05 satisfy it), the business-number check digit, the corporate-number check digit (not implemented), the
-  telephone number plan. The law texts on law.go.kr could not be read by the tools available (the pages load their
-  text with scripts). The URL of the news report on the postal code was not kept.
+- The values left out of `assertions-korea` (`assertions-korea/RULES.md`, "Not included and why"): their format and
+  check-digit rules could not be read in an official publication. The law texts on law.go.kr could not be read by
+  the tools available (the pages load their text with scripts).
 - Jakarta Validation: only the way constraints are declared was read from the 3.1 specification; the violation
   API in section 14.5 is from memory.
 - Guava `checkNotNull`: its exception type was beyond the part of the page that was read.
@@ -1244,7 +1242,7 @@ soft assertions does this; what changes is the API around it.
 Violations violations = Asserts.collect(v -> {                 // never throws for a violation
     v.that(order.amount()).as("amount").withCode("order.amount.positive").isPositive();
     v.that(order.items()).as("items").isNotEmpty();
-    v.that(order.customerRrn(), ResidentRegistrationNumberAssert::new).isValid();
+    v.that(order.recipientName(), HangulAssert::new).containsOnlySyllables();
 });
 if (!violations.isEmpty()) { ... violations.list() ... }
 
@@ -1282,8 +1280,7 @@ code through `failWithCode` (17.2), and `withCode` overrides it.
   Per chain with `withRepresentation(Representation.masked())`, for the process through the configuration.
 - `Representation.standard().withMasked(Card.class, ...)` masks by type; `withType(Card.class, c -> ...)` already
   allows a partial form.
-- `shownActual()` lets an assert class mask its own subject whatever representation is active. The resident
-  registration number assert prints `900101-1******`.
+- `shownActual()` lets an assert class mask its own subject whatever representation is active.
 - A `Failure` and an exception hold only rendered text, so there is one place where a value can leak.
 - Default: values are shown, as today (precondition P5). What decides it: the message is read by developers, and
   the three libraries of 14.5 also print whatever the caller formats. A deployment that handles personal data sets
@@ -1508,19 +1505,13 @@ named module. The pattern, written down in `docs/DOMAIN-MODULES.md` for the next
 
 | Assert | Checks | Status of the rules |
 |---|---|---|
-| `ResidentRegistrationNumberAssert` (주민등록번호) | `isWellFormed` (13 digits, optional hyphen after the sixth, seventh digit 1-8); `hasValidBirthDate`; `isValid` (both); `hasValidChecksum` as a separate check, never part of `isValid`; masked as `900101-1******` | Layout and seventh digit DE-FACTO; the end of area codes in October 2020 VERIFIED (news); the check digit DE-FACTO, and whether numbers issued since 2020-10-05 satisfy it UNKNOWN |
-| `ForeignerRegistrationNumberAssert` (외국인등록번호) | The same checks, seventh digit 5-8 | DE-FACTO |
-| `BusinessRegistrationNumberAssert` (사업자등록번호) | `isValid` (10 digits, optional hyphens 3-2-5); `hasValidChecksum` | DE-FACTO; the National Tax Service publishes no algorithm |
-| `CorporateRegistrationNumberAssert` (법인등록번호) | `isValid` (13 digits, optional hyphen 6-7); no check digit | Structure VERIFIED from a quoted extract of the 대법원규칙; check digit UNKNOWN, not implemented |
-| `PhoneNumberAssert` | `isMobile`, `isLandline`, `isValid`; with or without hyphens; the middle group masked | DE-FACTO; the 전기통신번호관리세칙 was not read |
-| `PostalCodeAssert` (우편번호) | `isValid`: five digits | VERIFIED from a news report |
 | `HangulAssert` | `containsOnlySyllables` (AC00..D7A3), `containsOnlyJamo` (compatibility jamo 3131..318E), `containsOnlyChoseong`, `containsHangul`, `matchesChoseong` | VERIFIED against Unicode `Blocks.txt` and the JDK's Unicode data |
-| Bank account numbers | — | **Excluded.** Formats differ per bank and no public rule is known. |
 
-Sources, dates and the status of every rule: `assertions-korea/RULES.md`. VERIFIED means read in an official or
-near-official source; DE-FACTO means only blog posts, open-source validators and common practice; UNKNOWN rules are
-not implemented. The package documentation points to `RULES.md`, and the Javadoc of every `hasValidChecksum` says
-that its formula is unofficial.
+Only rules verified against an official or authoritative source are shipped. Registration numbers, phone numbers and
+postal codes were left out: their layouts and check digits were found only in blog posts, open-source validators and
+common practice. Bank account numbers are left out too: formats differ per bank and no public rule is known. Sources,
+dates and the values left out with the reason for each: `assertions-korea/RULES.md`, which the package documentation
+points to.
 
 ### 17.3 Kotlin
 
@@ -1553,8 +1544,7 @@ infix fun <S : AbstractAssert<S, *>> S.describedAs(description: String): S      
   the probe.
 - Infix is used where it reads as a sentence and takes one argument; checks themselves stay ordinary calls, so
   that a chain is still a chain.
-- `assertions-korea-kotlin`: `requireResidentRegistrationNumber(value)`, `String?.isValidBusinessRegistrationNumber()`
-  style helpers and `Validation` extensions (`residentRegistrationNumber(value)`), in their own artifact so that
+- `assertions-korea-kotlin`: `Validation` extensions (`hangul(value)`), in their own artifact so that
   `assertions-kotlin` has no optional dependency. The same split applies to later domain modules.
 - Documentation: `assertions-kotlin/README.md` is written Kotlin-first and every snippet in it is a compiled test.
 

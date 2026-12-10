@@ -2,8 +2,10 @@
 
 [한국어](README.ko.md)
 
-Runtime checks for Korean values: resident and foreigner registration numbers, business and corporate registration
-numbers, phone numbers, postal codes and Hangul text. Built on [`assertions`](../README.md) and nothing else.
+Runtime checks for Korean values: Hangul text. Built on [`assertions`](../README.md) and nothing else.
+
+The module ships only rules verified against an official or authoritative source. Values whose rules could not be
+confirmed that way are not included; [RULES.md](RULES.md) lists them and says why.
 
 ## Install
 
@@ -31,73 +33,39 @@ Maven:
 ```java
 import static io.github.ones1kk.assertion.korea.KoreaAsserts.*;
 
-thatResidentRegistrationNumber(request.rrn()).isValid();
-thatBusinessRegistrationNumber(company.brn()).isValid();
-thatPhoneNumber(user.phone()).isMobile();
-thatPostalCode(address.zip()).isValid();
 thatHangul(user.name()).containsOnlySyllables();
 ```
 
 A failed check throws `AssertException` (or the exception you configured in the core) with an error code:
 
 ```
-expected the first six digits to be a real date of birth (YYMMDD)
-but was: "900230-1******"
+expected only Hangul syllables (U+AC00 to U+D7A3)
+but was: "hong"
 ```
 
-`e.failure().code()` is `korea.resident-registration-number.birth-date`.
+`e.failure().code()` is `korea.hangul.syllables`.
 
 In a collecting block, pass the constructor of the assert class:
 
 ```java
 Asserts.checkAll(v -> {
-    v.that(request.rrn(), ResidentRegistrationNumberAssert::new).as("rrn").isValid();
-    v.that(request.phone(), PhoneNumberAssert::new).as("phone").isMobile();
+    v.that(user.name(), HangulAssert::new).as("name").containsOnlySyllables();
+    v.that(user.nickname(), HangulAssert::new).as("nickname").containsHangul();
 });
 ```
 
-Each assert class extends the core's text assert, so `isNotBlank()`, `hasLength(...)` and the other text checks are
+The assert class extends the core's text assert, so `isNotBlank()`, `hasLength(...)` and the other text checks are
 there too.
 
 ## Checks
 
-`isValid()` is the check to use. It applies only the format rules. The check digit formulas in common use are not
-published by the government, so they are separate checks named `hasValidChecksum()` and are never part of
-`isValid()`. [RULES.md](RULES.md) lists every rule with its source and whether it is verified or de facto.
+[RULES.md](RULES.md) lists every rule with its source.
 
 | Value | Assert | Checks | Error codes (`korea.<value>.<rule>`) |
 |---|---|---|---|
-| 주민등록번호 | `ResidentRegistrationNumberAssert` | `isValid` = `isWellFormed` + seventh digit 1 to 8 + `hasValidBirthDate`; `hasValidChecksum` (unofficial) | `resident-registration-number.format`, `.seventh-digit`, `.birth-date`, `.checksum` |
-| 외국인등록번호 | `ForeignerRegistrationNumberAssert` | as above with a seventh digit 5 to 8 | `foreigner-registration-number.*` |
-| 사업자등록번호 | `BusinessRegistrationNumberAssert` | `isValid` (10 digits, `XXX-XX-XXXXX` or no hyphens); `hasValidChecksum` (unofficial) | `business-registration-number.format`, `.checksum` |
-| 법인등록번호 | `CorporateRegistrationNumberAssert` | `isValid` (13 digits, hyphen after the sixth optional); no checksum: the formula is unconfirmed | `corporate-registration-number.format` |
-| Phone number | `PhoneNumberAssert` | `isValid`, `isMobile`, `isLandline`; with or without hyphens | `phone-number.format`, `.mobile`, `.landline` |
-| 우편번호 | `PostalCodeAssert` | `isValid` (five digits) | `postal-code.format` |
 | Hangul text | `HangulAssert` | `containsOnlySyllables`, `containsOnlyJamo`, `containsOnlyChoseong`, `containsHangul`, `matchesChoseong(query)` | `hangul.syllables`, `.jamo`, `.choseong`, `.contains`, `.choseong-match` |
 
 `withCode("...")` on a chain replaces the default code, as in the core.
-
-### About the check digits
-
-- Resident registration numbers issued since 2020-10-05 have random digits where the area code was. It is not
-  confirmed that their last digit still follows the formula. **A real number may fail `hasValidChecksum()`.** Do not
-  reject a person for it.
-- The business registration number formula is widely used but not published by the National Tax Service. To know
-  whether a business exists, ask the National Tax Service.
-- Phone number formats follow common practice; the numbering plan was not read. 050 numbers are rejected.
-
-## Masking
-
-Values that identify a person are masked in failure messages, so they do not reach logs or HTTP responses:
-
-| Value | Shown as |
-|---|---|
-| 주민등록번호, 외국인등록번호 | `900101-1******` |
-| Phone number | `010-****-5678` (15xx, 16xx, 18xx unchanged) |
-| A value without the expected format | every digit as `*` |
-
-`KoreaMasks.registrationNumber(value)` and `KoreaMasks.phoneNumber(value)` make the same forms for your own logs.
-Business and corporate registration numbers identify organizations and are shown as they are.
 
 ## Hangul
 
@@ -111,13 +79,6 @@ thatHangul(product.name()).matchesChoseong(query);
 
 Syllables are U+AC00 to U+D7A3, compatibility jamo U+3131 to U+318E. Text in decomposed form (NFD, as some macOS
 file names are) should be composed with `Normalizer.normalize(text, Normalizer.Form.NFC)` first.
-
-## Personal information
-
-「개인정보 보호법」(Personal Information Protection Act) 제24조의2 allows processing resident registration numbers
-only where a law permits it, and requires them to be encrypted when stored. This library checks and masks values in
-memory and stores nothing. Whether your application may collect, keep or log the number is for your application to
-decide and comply with.
 
 ## License
 

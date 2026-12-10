@@ -48,12 +48,12 @@ root README.
 - Write each check in the inline form and fail with a code:
 
   ```java
-  public PostalCodeAssert isValid() {
+  public HangulAssert containsOnlySyllables() {
       String a = actual;
-      if (a != null && KoreaRules.isPostalCode(a)) {
+      if (a != null && !a.isEmpty() && every(a, Kind.SYLLABLE)) {
           return self();
       }
-      return failWithCode("korea.postal-code.format", Fact.statement("expected a postal code of five digits"));
+      return failWithCode("korea.hangul.syllables", Fact.statement("expected only Hangul syllables (U+AC00 to U+D7A3)"));
   }
   ```
 

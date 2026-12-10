@@ -15,17 +15,12 @@
  */
 /**
  * Checks for Korean values. The entry class is {@link io.github.ones1kk.assertion.korea.KoreaAsserts}; each value type
- * has its own assert class with a public constructor, so {@code ResidentRegistrationNumberAssert::new} can be passed
- * to {@code Asserts.that(value, factory)} and {@code Validation.that(value, factory)}.
+ * has its own assert class with a public constructor, so {@code HangulAssert::new} can be passed to
+ * {@code Asserts.that(value, factory)} and {@code Validation.that(value, factory)}.
  *
- * <p>Every check fails with an error code of the form {@code korea.<value>.<rule>}. The default check of each value,
- * {@code isValid()}, uses only the format rules; the check digit formulas are not published officially and are
- * separate checks ({@code hasValidChecksum()}). {@code RULES.md} in the module lists each rule with its source and
- * whether it was verified.
- *
- * <p>A value that identifies a person is shown masked in failure messages: {@code 900101-1******} for a registration
- * number, {@code 010-****-5678} for a phone number. {@link io.github.ones1kk.assertion.korea.KoreaMasks} makes the
- * same masked forms.
+ * <p>Every check fails with an error code of the form {@code korea.<value>.<rule>}. The module ships only rules
+ * verified against an official or authoritative source; {@code RULES.md} in the module lists each rule with its
+ * source.
  */
 @org.jspecify.annotations.NullMarked
 package io.github.ones1kk.assertion.korea;

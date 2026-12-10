@@ -15,11 +15,7 @@
  */
 package io.github.ones1kk.assertion.korea;
 
-import static io.github.ones1kk.assertion.korea.KoreaAsserts.thatBusinessRegistrationNumber;
 import static io.github.ones1kk.assertion.korea.KoreaAsserts.thatHangul;
-import static io.github.ones1kk.assertion.korea.KoreaAsserts.thatPhoneNumber;
-import static io.github.ones1kk.assertion.korea.KoreaAsserts.thatPostalCode;
-import static io.github.ones1kk.assertion.korea.KoreaAsserts.thatResidentRegistrationNumber;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,68 +24,42 @@ import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.failure.ViolationsException;
 import org.junit.jupiter.api.Test;
 
-/** The snippets of README.md and README.ko.md, compiled and run. */
 class ReadmeExamplesTest {
 
-    record Request(String rrn, String phone) {
-    }
-
-    record Company(String brn) {
-    }
-
-    record User(String name, String phone) {
-    }
-
-    record Address(String zip) {
+    record User(String name, String nickname) {
     }
 
     record Product(String name) {
     }
 
-    private final Request request = new Request("900101-1234568", "010-1234-5678");
-
-    private final Company company = new Company("123-45-67891");
-
-    private final User user = new User("홍길동", "010-1234-5678");
-
-    private final Address address = new Address("06236");
+    private final User user = new User("홍길동", "길동");
 
     @Test
     void quickStart() {
-        thatResidentRegistrationNumber(request.rrn()).isValid();
-        thatBusinessRegistrationNumber(company.brn()).isValid();
-        thatPhoneNumber(user.phone()).isMobile();
-        thatPostalCode(address.zip()).isValid();
         thatHangul(user.name()).containsOnlySyllables();
     }
 
     @Test
     void failure() {
-        AssertException e = Failures.failure(() -> thatResidentRegistrationNumber("900230-1234567").isValid());
+        AssertException e = Failures.failure(() -> thatHangul("hong").containsOnlySyllables());
         assertEquals("""
-                expected the first six digits to be a real date of birth (YYMMDD)
-                but was: "900230-1******\"""", e.getMessage());
-        assertEquals("korea.resident-registration-number.birth-date", e.failure().code());
+                expected only Hangul syllables (U+AC00 to U+D7A3)
+                but was: "hong\"""", e.getMessage());
+        assertEquals("korea.hangul.syllables", e.failure().code());
     }
 
     @Test
     void collectingBlock() {
         Asserts.checkAll(v -> {
-            v.that(request.rrn(), ResidentRegistrationNumberAssert::new).as("rrn").isValid();
-            v.that(request.phone(), PhoneNumberAssert::new).as("phone").isMobile();
+            v.that(user.name(), HangulAssert::new).as("name").containsOnlySyllables();
+            v.that(user.nickname(), HangulAssert::new).as("nickname").containsHangul();
         });
-        Request bad = new Request("900101-123", "02-123-4567");
+        User bad = new User("hong", "gildong");
         ViolationsException e = (ViolationsException) Asserts.catchThrowable(() -> Asserts.checkAll(v -> {
-            v.that(bad.rrn(), ResidentRegistrationNumberAssert::new).as("rrn").isValid();
-            v.that(bad.phone(), PhoneNumberAssert::new).as("phone").isMobile();
+            v.that(bad.name(), HangulAssert::new).as("name").containsOnlySyllables();
+            v.that(bad.nickname(), HangulAssert::new).as("nickname").containsHangul();
         }));
         assertEquals(2, e.failures().size());
-    }
-
-    @Test
-    void masking() {
-        assertEquals("900101-1******", KoreaMasks.registrationNumber("900101-1234568"));
-        assertEquals("010-****-5678", KoreaMasks.phoneNumber("010-1234-5678"));
     }
 
     @Test

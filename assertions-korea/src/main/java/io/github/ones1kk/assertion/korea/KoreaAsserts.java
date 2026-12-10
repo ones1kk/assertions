@@ -24,77 +24,15 @@ import org.jspecify.annotations.Nullable;
  * <pre>{@code
  * import static io.github.ones1kk.assertion.korea.KoreaAsserts.*;
  *
- * thatResidentRegistrationNumber(request.rrn()).isValid();
- * thatBusinessRegistrationNumber(company.brn()).isValid();
- * thatPhoneNumber(user.phone()).isMobile();
+ * thatHangul(user.name()).containsOnlySyllables();
  * }</pre>
  *
  * <p>In a collecting block, pass the constructor as the factory:
- * {@code v.that(request.rrn(), ResidentRegistrationNumberAssert::new).isValid()}.
+ * {@code v.that(user.name(), HangulAssert::new).containsOnlySyllables()}.
  */
 public final class KoreaAsserts {
 
     private KoreaAsserts() {
-    }
-
-    /**
-     * Creates an assert on a resident registration number (주민등록번호).
-     *
-     * @param actual the value under test; may be null
-     * @return the new assert
-     */
-    public static ResidentRegistrationNumberAssert thatResidentRegistrationNumber(@Nullable String actual) {
-        return new ResidentRegistrationNumberAssert(actual);
-    }
-
-    /**
-     * Creates an assert on a foreigner registration number (외국인등록번호).
-     *
-     * @param actual the value under test; may be null
-     * @return the new assert
-     */
-    public static ForeignerRegistrationNumberAssert thatForeignerRegistrationNumber(@Nullable String actual) {
-        return new ForeignerRegistrationNumberAssert(actual);
-    }
-
-    /**
-     * Creates an assert on a business registration number (사업자등록번호).
-     *
-     * @param actual the value under test; may be null
-     * @return the new assert
-     */
-    public static BusinessRegistrationNumberAssert thatBusinessRegistrationNumber(@Nullable String actual) {
-        return new BusinessRegistrationNumberAssert(actual);
-    }
-
-    /**
-     * Creates an assert on a corporate registration number (법인등록번호).
-     *
-     * @param actual the value under test; may be null
-     * @return the new assert
-     */
-    public static CorporateRegistrationNumberAssert thatCorporateRegistrationNumber(@Nullable String actual) {
-        return new CorporateRegistrationNumberAssert(actual);
-    }
-
-    /**
-     * Creates an assert on a phone number.
-     *
-     * @param actual the value under test; may be null
-     * @return the new assert
-     */
-    public static PhoneNumberAssert thatPhoneNumber(@Nullable String actual) {
-        return new PhoneNumberAssert(actual);
-    }
-
-    /**
-     * Creates an assert on a postal code (우편번호).
-     *
-     * @param actual the value under test; may be null
-     * @return the new assert
-     */
-    public static PostalCodeAssert thatPostalCode(@Nullable String actual) {
-        return new PostalCodeAssert(actual);
     }
 
     /**

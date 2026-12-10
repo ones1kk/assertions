@@ -7,7 +7,7 @@ plugins {
     id("assertions.publish")
 }
 
-description = "Kotlin extensions for assertions-korea: require functions, predicates and Validation extensions"
+description = "Kotlin extensions for assertions-korea: Validation extensions"
 
 dependencies {
     api(project(":assertions-korea"))

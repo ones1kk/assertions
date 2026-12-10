@@ -33,7 +33,7 @@ Java 17 이상. 런타임 의존성은 [JSpecify](https://jspecify.dev)(애너�
 | 아티팩트 | 내용 | 문서 |
 |---|---|---|
 | `assertions` | core. 이 문서의 모든 검사 | 이 문서 |
-| `assertions-korea` | 한국 값: 주민등록번호, 외국인등록번호, 사업자등록번호, 법인등록번호, 전화번호, 우편번호, 한글 | [README](assertions-korea/README.ko.md), [규칙과 출처](assertions-korea/RULES.md) |
+| `assertions-korea` | 한국 값: 한글 텍스트 | [README](assertions-korea/README.ko.md), [규칙과 출처](assertions-korea/RULES.md) |
 | `assertions-kotlin` | Kotlin: 스마트 캐스트되는 `requireThat`, reified 타입 검사, suspend 가능한 수집 DSL | [README](assertions-kotlin/README.ko.md) |
 | `assertions-korea-kotlin` | `assertions-korea`용 Kotlin 함수 | [README](assertions-korea-kotlin/README.ko.md) |
 | `assertions-spring-boot` | Spring Boot: 속성으로 기본값 설정, 코드로 메시지 찾기, `ProblemDetail` 응답 | [README](assertions-spring-boot/README.ko.md) |

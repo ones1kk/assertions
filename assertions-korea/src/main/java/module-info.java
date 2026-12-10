@@ -14,8 +14,7 @@
  * limitations under the License.
  */
 /**
- * Checks for Korean values: resident, foreigner, business and corporate registration numbers, phone numbers, postal
- * codes and Hangul text. Built on the public extension API of {@code io.github.ones1kk.assertion}.
+ * Checks for Korean values: Hangul text. Built on the public extension API of {@code io.github.ones1kk.assertion}.
  */
 module io.github.ones1kk.assertion.korea {
     requires transitive io.github.ones1kk.assertion;

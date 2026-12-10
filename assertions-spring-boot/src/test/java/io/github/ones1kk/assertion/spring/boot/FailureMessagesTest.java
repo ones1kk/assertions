@@ -36,7 +36,7 @@ class FailureMessagesTest {
     FailureMessagesTest() {
         source.addMessage("order.amount.positive", Locale.KOREAN, "{0}은(는) 0보다 커야 합니다. 입력값: {1}");
         source.addMessage("order.amount.positive", Locale.ENGLISH, "{0} must be positive");
-        source.addMessage("korea.postal-code.format", Locale.KOREAN, "우편번호는 다섯 자리 숫자입니다.");
+        source.addMessage("korea.hangul.syllables", Locale.KOREAN, "{0}은(는) 한글로만 입력해 주세요.");
     }
 
     @AfterEach
@@ -75,9 +75,9 @@ class FailureMessagesTest {
 
     @Test
     void domainCodes() {
-        Failure failure = Asserts.collect(v -> v.that("1234").withCode("korea.postal-code.format").hasLength(5))
+        Failure failure = Asserts.collect(v -> v.that("hong").as("이름").withCode("korea.hangul.syllables").isEmpty())
                 .list().get(0);
-        assertEquals("우편번호는 다섯 자리 숫자입니다.", messages.message(failure, Locale.KOREAN));
+        assertEquals("이름은(는) 한글로만 입력해 주세요.", messages.message(failure, Locale.KOREAN));
     }
 
     @Test

@@ -15,23 +15,21 @@
  */
 package io.github.ones1kk.assertion.korea.moduletest;
 
-import static io.github.ones1kk.assertion.korea.KoreaAsserts.thatPhoneNumber;
-import static io.github.ones1kk.assertion.korea.KoreaAsserts.thatResidentRegistrationNumber;
+import static io.github.ones1kk.assertion.korea.KoreaAsserts.thatHangul;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.ones1kk.assertion.Asserts;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.failure.Failure;
+import io.github.ones1kk.assertion.korea.HangulAssert;
 import io.github.ones1kk.assertion.korea.KoreaAsserts;
-import io.github.ones1kk.assertion.korea.ResidentRegistrationNumberAssert;
 import java.lang.module.ModuleDescriptor;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
-/** The module as a consumer on the module path sees it. */
 class KoreaModulePathTest {
 
     @Test
@@ -48,23 +46,22 @@ class KoreaModulePathTest {
     }
 
     @Test
-    void failsWithCodeAndMaskedValue() {
-        thatResidentRegistrationNumber("900101-1234568").isValid();
-        AssertException e = assertThrows(AssertException.class,
-                () -> thatResidentRegistrationNumber("900230-1234567").isValid());
-        assertEquals("korea.resident-registration-number.birth-date", e.failure().code());
+    void failsWithCode() {
+        thatHangul("홍길동").containsOnlySyllables();
+        AssertException e = assertThrows(AssertException.class, () -> thatHangul("hong").containsOnlySyllables());
+        assertEquals("korea.hangul.syllables", e.failure().code());
         assertEquals("""
-                expected the first six digits to be a real date of birth (YYMMDD)
-                but was: "900230-1******\"""", e.getMessage());
+                expected only Hangul syllables (U+AC00 to U+D7A3)
+                but was: "hong\"""", e.getMessage());
     }
 
     @Test
     void collectsThroughTheCoreFactoryApi() {
         List<Failure> failures = Asserts.collect(v -> {
-            v.that("9001011234568", ResidentRegistrationNumberAssert::new).isValid();
-            v.that("010-1234-567", s -> thatPhoneNumber(s)).isMobile();
+            v.that("홍길동", HangulAssert::new).containsOnlySyllables();
+            v.that("hong", s -> thatHangul(s)).containsHangul();
         }).list();
         assertEquals(1, failures.size());
-        assertEquals("korea.phone-number.mobile", failures.get(0).code());
+        assertEquals("korea.hangul.contains", failures.get(0).code());
     }
 }

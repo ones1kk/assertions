@@ -33,7 +33,7 @@ All modules share one version and are released together.
 | Artifact | Contents | Documentation |
 |---|---|---|
 | `assertions` | The core: every check on this page | this page |
-| `assertions-korea` | Korean values: resident, foreigner, business and corporate registration numbers, phone numbers, postal codes, Hangul | [README](assertions-korea/README.md), [rules and sources](assertions-korea/RULES.md) |
+| `assertions-korea` | Korean values: Hangul text | [README](assertions-korea/README.md), [rules and sources](assertions-korea/RULES.md) |
 | `assertions-kotlin` | Kotlin: `requireThat` with smart casts, reified type checks, a collecting DSL that may suspend | [README](assertions-kotlin/README.md) |
 | `assertions-korea-kotlin` | Kotlin functions for `assertions-korea` | [README](assertions-korea-kotlin/README.md) |
 | `assertions-spring-boot` | Spring Boot: defaults from properties, messages by code, `ProblemDetail` responses | [README](assertions-spring-boot/README.md) |

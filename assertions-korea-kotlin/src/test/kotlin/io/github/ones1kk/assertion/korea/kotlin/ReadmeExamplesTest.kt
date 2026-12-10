@@ -15,7 +15,6 @@
  */
 package io.github.ones1kk.assertion.korea.kotlin
 
-import io.github.ones1kk.assertion.failure.AssertException
 import io.github.ones1kk.assertion.failure.ViolationsException
 import io.github.ones1kk.assertion.kotlin.checkAll
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -25,41 +24,23 @@ import org.junit.jupiter.api.assertThrows
 /** The snippets of README.md and README.ko.md, compiled and run. */
 class ReadmeExamplesTest {
 
-    data class Request(val rrn: String?, val brn: String?, val phone: String?, val name: String?)
+    data class Request(val name: String?, val nickname: String?)
 
-    private val request = Request("900101-1234568", "123-45-67891", "010-1234-5678", "홍길동")
-
-    @Test
-    fun requireAValidValue() {
-        val rrn: String = requireResidentRegistrationNumber(request.rrn)
-        val brn: String = requireBusinessRegistrationNumber(request.brn) { hasValidChecksum() }
-        val phone: String = requirePhoneNumber(request.phone) { isMobile() }
-        assertEquals(listOf("900101-1234568", "123-45-67891", "010-1234-5678"), listOf(rrn, brn, phone))
-        assertThrows<AssertException> { requirePhoneNumber("02-123-4567") { isMobile() } }
-    }
-
-    @Test
-    fun askWithoutThrowing() {
-        if (request.rrn.isValidResidentRegistrationNumber()) {
-            println(request.rrn.length)   // smart cast to String
-        }
-    }
+    private val request = Request("홍길동", "길동")
 
     @Test
     fun collectingBlock() {
         checkAll {
-            residentRegistrationNumber(request.rrn).describedAs("rrn").isValid()
-            phoneNumber(request.phone).describedAs("phone").isMobile()
             hangul(request.name).describedAs("name").containsOnlySyllables()
+            hangul(request.nickname).describedAs("nickname").containsHangul()
         }
-        val bad = Request("900101-123", null, "02-123-4567", "hong")
+        val bad = Request("hong", null)
         val e = assertThrows<ViolationsException> {
             checkAll {
-                residentRegistrationNumber(bad.rrn).describedAs("rrn").isValid()
-                phoneNumber(bad.phone).describedAs("phone").isMobile()
                 hangul(bad.name).describedAs("name").containsOnlySyllables()
+                hangul(bad.nickname).describedAs("nickname").containsHangul()
             }
         }
-        assertEquals(listOf("rrn", "phone", "name"), e.failures().map { it.description() })
+        assertEquals(listOf("name", "nickname"), e.failures().map { it.description() })
     }
 }

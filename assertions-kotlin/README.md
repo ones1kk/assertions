@@ -107,9 +107,8 @@ that(amount) describedAs "amount"
 
 ## Korean values
 
-`assertions-korea-kotlin` adds `requireResidentRegistrationNumber(value)`, `"...".isValidBusinessRegistrationNumber()`
-and `Validation` extensions on top of [`assertions-korea`](../assertions-korea/README.md). See
-[its README](../assertions-korea-kotlin/README.md).
+`assertions-korea-kotlin` adds `Validation` extensions, such as `hangul(value)`, on top of
+[`assertions-korea`](../assertions-korea/README.md). See [its README](../assertions-korea-kotlin/README.md).
 
 ## License
 

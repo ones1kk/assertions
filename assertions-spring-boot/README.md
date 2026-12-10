@@ -46,7 +46,7 @@ that(order.amount()).as("주문 금액").withCode("order.amount.positive").isPos
 ```properties
 # messages_ko.properties
 order.amount.positive={0}은(는) 0보다 커야 합니다. 입력값: {1}
-korea.resident-registration-number.birth-date=주민등록번호의 생년월일이 올바르지 않습니다.
+korea.hangul.syllables={0}은(는) 한글로만 입력해 주세요.
 ```
 
 `{0}` is the description of the chain, `{1}` the value as the failure shows it (masked where the check masks it).

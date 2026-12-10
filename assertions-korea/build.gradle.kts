@@ -7,7 +7,7 @@ plugins {
     id("assertions.publish")
 }
 
-description = "Checks for Korean values: registration numbers, phone numbers, postal codes and Hangul"
+description = "Checks for Korean values: Hangul text"
 
 dependencies {
     api(project(":assertions-core"))

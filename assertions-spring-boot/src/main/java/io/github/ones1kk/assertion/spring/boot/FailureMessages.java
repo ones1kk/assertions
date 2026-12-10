@@ -25,14 +25,14 @@ import org.springframework.context.i18n.LocaleContextHolder;
  * Failure messages for end users, looked up by error code in the application's {@link MessageSource}.
  *
  * <p>A failure with a code ({@code withCode(...)}, or the default code of a domain check such as
- * {@code korea.resident-registration-number.birth-date}) is resolved as that message code with two arguments:
+ * {@code korea.hangul.syllables}) is resolved as that message code with two arguments:
  * {@code {0}} the description of the chain ({@code as(...)}), {@code {1}} the value as the failure shows it (masked
  * where the check masks it). Either is the empty string when absent.
  *
  * <pre>
  * # messages_ko.properties
  * order.amount.positive={0}은(는) 0보다 커야 합니다.
- * korea.resident-registration-number.birth-date=주민등록번호의 생년월일이 올바르지 않습니다.
+ * korea.hangul.syllables={0}은(는) 한글로만 입력해 주세요.
  * </pre>
  *
  * <p>A failure without a code, or with a code the message source does not have, keeps the library's English message,
