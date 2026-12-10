@@ -34,15 +34,19 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Chain {
 
-    private static volatile @Nullable Function<Object, Chain> reader;
+    private static final Object[] NONE = {};
+
+    private static volatile @Nullable Function<Object, @Nullable Chain> reader;
+
+    private static volatile @Nullable Function<Object, Chain> creator;
 
     private @Nullable String description;
 
-    private @Nullable Object[] descriptionArgs = {};
+    private @Nullable Object[] descriptionArgs = NONE;
 
     private @Nullable String failMessage;
 
-    private @Nullable Object[] failMessageArgs = {};
+    private @Nullable Object[] failMessageArgs = NONE;
 
     private @Nullable Representation representation;
 
@@ -54,14 +58,29 @@ public final class Chain {
 
     private boolean skipped;
 
-    /** Registers how the chain of an assert object is read. Called once, by {@code AbstractAssert}. */
-    public static void install(Function<Object, Chain> chainReader) {
+    /**
+     * Registers how the chain of an assert object is read and created. Called once, by {@code AbstractAssert}.
+     *
+     * @param chainReader returns the chain of an assert object, or null when it has none yet
+     * @param chainCreator returns the chain of an assert object, creating it when it has none yet
+     */
+    public static void install(Function<Object, @Nullable Chain> chainReader, Function<Object, Chain> chainCreator) {
         reader = chainReader;
+        creator = chainCreator;
     }
 
-    /** The chain of {@code assertion}, an {@code AbstractAssert}. */
+    /** The chain of {@code assertion}, an {@code AbstractAssert}, created when it has none yet. */
     public static Chain of(Object assertion) {
-        Function<Object, Chain> r = reader;
+        Function<Object, Chain> c = creator;
+        if (c == null) {
+            throw new IllegalStateException("AbstractAssert is not initialized");
+        }
+        return c.apply(assertion);
+    }
+
+    /** The chain of {@code assertion}, or null when it has none yet. */
+    public static @Nullable Chain peek(Object assertion) {
+        Function<Object, @Nullable Chain> r = reader;
         if (r == null) {
             throw new IllegalStateException("AbstractAssert is not initialized");
         }
@@ -70,7 +89,8 @@ public final class Chain {
 
     /** Whether the chain of {@code assertion} skips every later check. */
     public static boolean skipped(Object assertion) {
-        return of(assertion).skipped;
+        Chain chain = peek(assertion);
+        return chain != null && chain.skipped;
     }
 
     /**
@@ -116,12 +136,12 @@ public final class Chain {
 
     public void describe(String text, @Nullable Object @Nullable [] args) {
         description = text;
-        descriptionArgs = args == null ? new Object[0] : args;
+        descriptionArgs = args == null ? NONE : args;
     }
 
     public void failMessage(String message, @Nullable Object @Nullable [] args) {
         failMessage = message;
-        failMessageArgs = args == null ? new Object[0] : args;
+        failMessageArgs = args == null ? NONE : args;
     }
 
     public void representation(Representation value) {

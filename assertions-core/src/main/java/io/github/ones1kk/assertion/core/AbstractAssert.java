@@ -52,10 +52,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     protected final @Nullable A actual;
 
     static {
-        Chain.install(a -> ((AbstractAssert<?, ?>) a).chain);
+        Chain.install(a -> ((AbstractAssert<?, ?>) a).chain, a -> ((AbstractAssert<?, ?>) a).chain());
     }
 
-    private Chain chain = new Chain();
+    // created on first need: by a setting, a failure handler or a failure; a passing chain allocates none
+    private @Nullable Chain chain;
 
     /**
      * Creates an assert object for {@code actual}.
@@ -90,7 +91,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code description} is null
      */
     public SELF describedAs(String description, Object... args) {
-        chain.describe(Args.notNull(description, "description"), args);
+        chain().describe(Args.notNull(description, "description"), args);
         return self();
     }
 
@@ -104,7 +105,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code message} is null
      */
     public SELF withFailMessage(String message, Object... args) {
-        chain.failMessage(Args.notNull(message, "message"), args);
+        chain().failMessage(Args.notNull(message, "message"), args);
         return self();
     }
 
@@ -116,7 +117,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code representation} is null
      */
     public SELF withRepresentation(Representation representation) {
-        chain.representation(Args.notNull(representation, "representation"));
+        chain().representation(Args.notNull(representation, "representation"));
         return self();
     }
 
@@ -128,7 +129,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code formatter} is null
      */
     public SELF withMessageFormatter(MessageFormatter formatter) {
-        chain.formatter(Args.notNull(formatter, "formatter"));
+        chain().formatter(Args.notNull(formatter, "formatter"));
         return self();
     }
 
@@ -141,7 +142,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws IllegalArgumentException if {@code factory} is null
      */
     public SELF withExceptionFactory(ExceptionFactory factory) {
-        chain.exceptionFactory(Args.notNull(factory, "factory"));
+        chain().exceptionFactory(Args.notNull(factory, "factory"));
         return self();
     }
 
@@ -155,7 +156,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF withException(Function<? super String, ? extends RuntimeException> constructor) {
         Args.notNull(constructor, "constructor");
-        chain.exceptionFactory(ExceptionFactory.ofMessage(constructor));
+        chain().exceptionFactory(ExceptionFactory.ofMessage(constructor));
         return self();
     }
 
@@ -168,7 +169,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException if the actual value is not null
      */
     public SELF isNull() {
-        if (chain.skipped() || actual == null) {
+        if (skipped() || actual == null) {
             return self();
         }
         return fail(Fact.of("expected", null));
@@ -193,13 +194,13 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException if the values are not equal
      */
     public SELF isEqualTo(@Nullable Object expected) {
-        if (chain.skipped() || areEqual(actual, expected)) {
+        if (skipped() || areEqual(actual, expected)) {
             return self();
         }
         A a = actual;
-        Representation r = chain.effectiveRepresentation();
+        Representation r = chain().effectiveRepresentation();
         if (r.toStringOf(expected).equals(r.toStringOf(a))) {
-            chain.report(new Fact[] {Fact.rendered("expected", rep -> identity(rep, expected)),
+            chain().report(new Fact[] {Fact.rendered("expected", rep -> identity(rep, expected)),
                     Fact.rendered("but was", rep -> identity(rep, a))}, null, failureCause());
             return self();
         }
@@ -214,7 +215,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException if the values are equal
      */
     public SELF isNotEqualTo(@Nullable Object other) {
-        if (chain.skipped() || !areEqual(actual, other)) {
+        if (skipped() || !areEqual(actual, other)) {
             return self();
         }
         return fail(Fact.of("expected not to be equal to", other));
@@ -228,11 +229,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException if the actual value is another instance
      */
     public SELF isSameAs(@Nullable Object expected) {
-        if (chain.skipped() || actual == expected) {
+        if (skipped() || actual == expected) {
             return self();
         }
         A a = actual;
-        chain.report(new Fact[] {Fact.rendered("expected to be the same instance as", r -> identity(r, expected)),
+        chain().report(new Fact[] {Fact.rendered("expected to be the same instance as", r -> identity(r, expected)),
                 Fact.rendered("but was", r -> identity(r, a))}, null, failureCause());
         return self();
     }
@@ -245,7 +246,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException if the actual value is that instance
      */
     public SELF isNotSameAs(@Nullable Object other) {
-        if (chain.skipped() || actual != other) {
+        if (skipped() || actual != other) {
             return self();
         }
         return fail(Fact.of("expected not to be the same instance as", other));
@@ -304,7 +305,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     }
 
     private SELF checkIn(List<?> values, boolean in) {
-        if (chain.skipped()) {
+        if (skipped()) {
             return self();
         }
         boolean found = false;
@@ -545,7 +546,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     public final SELF satisfies(ThrowingConsumer<? super A>... requirements) {
         Args.notEmpty(requirements, "requirements");
         Args.noNullElements(requirements, "requirements");
-        if (chain.skipped()) {
+        if (skipped()) {
             return self();
         }
         A a = actual;
@@ -555,7 +556,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         for (ThrowingConsumer<? super A> requirement : requirements) {
             RuntimeException error = Nested.check(() -> requirement.accept(a));
             if (error != null) {
-                chain.reportNested(error);
+                chain().reportNested(error);
                 return self();
             }
         }
@@ -574,7 +575,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     public final SELF satisfiesAnyOf(ThrowingConsumer<? super A>... requirements) {
         Args.notEmpty(requirements, "requirements");
         Args.noNullElements(requirements, "requirements");
-        if (chain.skipped()) {
+        if (skipped()) {
             return self();
         }
         Fact expectation = Fact.statement("expected to satisfy at least one of the given requirements");
@@ -714,7 +715,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     protected final SELF expect(Predicate<? super A> condition, List<Fact> expectation,
                                 Function<? super A, List<Fact>> diagnostics) {
-        if (chain.skipped()) {
+        if (skipped()) {
             return self();
         }
         A a = actual;
@@ -740,7 +741,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException if the actual value is null or the property differs
      */
     protected final <V> SELF expectValue(String what, @Nullable V expected, Function<? super A, ? extends V> extractor) {
-        if (chain.skipped()) {
+        if (skipped()) {
             return self();
         }
         A a = actual;
@@ -763,7 +764,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException the failure, with the default failure handler
      */
     protected final SELF fail(Fact... facts) {
-        chain.report(facts, Fact.of("but was", shownActual()), failureCause());
+        chain().report(facts, Fact.of("but was", shownActual()), failureCause());
         return self();
     }
 
@@ -778,7 +779,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException the failure, with the default failure handler
      */
     protected final SELF failComparing(@Nullable Object expected, @Nullable Object actualValue, Fact... facts) {
-        chain.report(facts, Fact.of("but was", shownActual()), failureCause());
+        chain().report(facts, Fact.of("but was", shownActual()), failureCause());
         return self();
     }
 
@@ -811,7 +812,8 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         if (derived == null) {
             throw new IllegalStateException("the factory returned null");
         }
-        ((AbstractAssert<?, ?>) derived).chain = chain.copy();
+        Chain c = chain;
+        ((AbstractAssert<?, ?>) derived).chain = c == null ? null : c.copy();
         return derived;
     }
 
@@ -833,15 +835,15 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
                                                                   Function<? super A, ? extends T> step,
                                                                   AssertFactory<T, S> factory, Fact... facts) {
         A a = actual;
-        if (!chain.skipped() && a != null && precondition.test(a)) {
+        if (!skipped() && a != null && precondition.test(a)) {
             return derive(step.apply(a), factory);
         }
-        if (!chain.skipped()) {
+        if (!skipped()) {
             fail(facts);
         }
         // reached only when the failure handler did not throw: later assertions on it do nothing
         S dead = derive(null, factory);
-        ((AbstractAssert<?, ?>) dead).chain.skip();
+        ((AbstractAssert<?, ?>) dead).chain().skip();
         return dead;
     }
 
@@ -863,6 +865,20 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     protected @Nullable Throwable failureCause() {
         return null;
+    }
+
+    private Chain chain() {
+        Chain c = chain;
+        if (c == null) {
+            c = new Chain();
+            chain = c;
+        }
+        return c;
+    }
+
+    private boolean skipped() {
+        Chain c = chain;
+        return c != null && c.skipped();
     }
 
     private static boolean instanceOfAny(Object value, Class<?>[] types) {
