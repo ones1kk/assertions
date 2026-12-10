@@ -21,9 +21,9 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 class ThrowableTypeAssertTest {
 
@@ -39,7 +39,7 @@ class ThrowableTypeAssertTest {
 
     @Test
     void wrongType() {
-        AssertionFailedError e = assertThrowsFailure("""
+        AssertException e = assertThrowsFailure("""
                 expected thrown exception to be an instance of: java.io.IOException
                 but was                                       : java.lang.IllegalStateException: x""", () -> thatExceptionOfType(IOException.class).isThrownBy(() -> {
                     throw new IllegalStateException("x");
@@ -49,7 +49,7 @@ class ThrowableTypeAssertTest {
 
     @Test
     void nothingThrown() {
-        AssertionFailedError e = assertThrowsFailure("""
+        AssertException e = assertThrowsFailure("""
                 expected to be thrown: java.io.IOException
                 but nothing was thrown""", () -> thatExceptionOfType(IOException.class).isThrownBy(() -> { }));
         assertNull(e.getCause());

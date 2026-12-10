@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.number;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Numbers;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
@@ -46,7 +47,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * Verifies that the actual value is zero ({@code -0.0} included).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or not zero
+     * @throws AssertException if the actual value is null, NaN or not zero
      */
     public SELF isZero() {
         return expect(a -> !unordered(a) && sign(a) == 0, Fact.statement("expected to be zero"));
@@ -56,7 +57,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * Verifies that the actual value is not zero.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or zero
+     * @throws AssertException if the actual value is null, NaN or zero
      */
     public SELF isNotZero() {
         return expect(a -> !unordered(a) && sign(a) != 0, Fact.statement("expected not to be zero"));
@@ -66,7 +67,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * Verifies that the actual value is one.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or not one
+     * @throws AssertException if the actual value is null, NaN or not one
      */
     public SELF isOne() {
         return expect(a -> !unordered(a) && Numbers.isFinite(a) && toBigDecimal(a).compareTo(BigDecimal.ONE) == 0,
@@ -77,7 +78,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * Verifies that the actual value is greater than zero.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or not positive
+     * @throws AssertException if the actual value is null, NaN or not positive
      */
     public SELF isPositive() {
         return expect(a -> !unordered(a) && sign(a) > 0, Fact.statement("expected to be positive"));
@@ -87,7 +88,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * Verifies that the actual value is less than zero.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or not negative
+     * @throws AssertException if the actual value is null, NaN or not negative
      */
     public SELF isNegative() {
         return expect(a -> !unordered(a) && sign(a) < 0, Fact.statement("expected to be negative"));
@@ -97,7 +98,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * Verifies that the actual value is zero or negative.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or positive
+     * @throws AssertException if the actual value is null, NaN or positive
      */
     public SELF isNotPositive() {
         return expect(a -> !unordered(a) && sign(a) <= 0, Fact.statement("expected to be zero or negative"));
@@ -107,7 +108,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * Verifies that the actual value is zero or positive.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or negative
+     * @throws AssertException if the actual value is null, NaN or negative
      */
     public SELF isNotNegative() {
         return expect(a -> !unordered(a) && sign(a) >= 0, Fact.statement("expected to be zero or positive"));
@@ -119,7 +120,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @param expected the expected value
      * @param tolerance the allowed difference
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or not close
+     * @throws AssertException if the actual value is null, NaN or not close
      * @throws IllegalArgumentException if an argument is null or {@code expected} is NaN
      */
     public SELF isCloseTo(A expected, Tolerance tolerance) {
@@ -136,7 +137,7 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @param expected the value the actual value must be far from
      * @param tolerance the difference that counts as close
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or close
+     * @throws AssertException if the actual value is null, NaN or close
      * @throws IllegalArgumentException if an argument is null or {@code expected} is NaN
      */
     public SELF isNotCloseTo(A expected, Tolerance tolerance) {

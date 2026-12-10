@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.io;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.message.Fact;
@@ -65,7 +66,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path exists.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or the path does not exist
+     * @throws AssertException if the actual value is null or the path does not exist
      */
     public SELF exists() {
         return expect(a -> Files.exists(path(a)), Fact.statement("expected to exist"));
@@ -75,7 +76,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path does not exist.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or the path exists
+     * @throws AssertException if the actual value is null or the path exists
      */
     public SELF doesNotExist() {
         return expect(a -> Files.notExists(path(a)), Fact.statement("expected not to exist"));
@@ -85,7 +86,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is a regular file.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not a regular file
+     * @throws AssertException if the actual value is null or not a regular file
      */
     public SELF isRegularFile() {
         return expect(a -> Files.isRegularFile(path(a)), Fact.statement("expected to be a regular file"));
@@ -95,7 +96,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is a directory.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not a directory
+     * @throws AssertException if the actual value is null or not a directory
      */
     public SELF isDirectory() {
         return expect(a -> Files.isDirectory(path(a)), Fact.statement("expected to be a directory"));
@@ -105,7 +106,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is readable.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not readable
+     * @throws AssertException if the actual value is null or not readable
      */
     public SELF isReadable() {
         return expect(a -> Files.isReadable(path(a)), Fact.statement("expected to be readable"));
@@ -115,7 +116,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is writable.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not writable
+     * @throws AssertException if the actual value is null or not writable
      */
     public SELF isWritable() {
         return expect(a -> Files.isWritable(path(a)), Fact.statement("expected to be writable"));
@@ -125,7 +126,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is executable.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not executable
+     * @throws AssertException if the actual value is null or not executable
      */
     public SELF isExecutable() {
         return expect(a -> Files.isExecutable(path(a)), Fact.statement("expected to be executable"));
@@ -135,7 +136,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is hidden.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not hidden
+     * @throws AssertException if the actual value is null or not hidden
      */
     public SELF isHidden() {
         return expect(a -> io(() -> Files.isHidden(path(a))), Fact.statement("expected to be hidden"));
@@ -146,7 +147,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      *
      * @param expected the expected file name
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another file name
+     * @throws AssertException if the actual value is null or has another file name
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasFileName(String expected) {
@@ -159,7 +160,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      *
      * @param expected the expected extension, for example {@code "txt"}
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another or no extension
+     * @throws AssertException if the actual value is null or has another or no extension
      * @throws IllegalArgumentException if {@code expected} is null or starts with a dot
      */
     public SELF hasExtension(String expected) {
@@ -175,7 +176,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the file name of the path has no extension.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has an extension
+     * @throws AssertException if the actual value is null or has an extension
      */
     public SELF hasNoExtension() {
         return expect(a -> extension(path(a)) == null, List.of(Fact.statement("expected to have no extension")),
@@ -187,7 +188,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      *
      * @param expectedBytes the expected size in bytes
      * @return this assert
-     * @throws AssertionError if the actual value is null, not a regular file or of another size
+     * @throws AssertException if the actual value is null, not a regular file or of another size
      * @throws IllegalArgumentException if {@code expectedBytes} is negative
      */
     public SELF hasSize(long expectedBytes) {
@@ -200,7 +201,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is an empty regular file.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, not a regular file or not empty
+     * @throws AssertException if the actual value is null, not a regular file or not empty
      */
     public SELF isEmptyFile() {
         return expect(a -> regularFile(a) && size(a) == 0, List.of(Fact.statement("expected to be an empty file")),
@@ -211,7 +212,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is a regular file with content.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, not a regular file or empty
+     * @throws AssertException if the actual value is null, not a regular file or empty
      */
     public SELF isNotEmptyFile() {
         return expect(a -> regularFile(a) && size(a) > 0, List.of(Fact.statement("expected to be a non-empty file")),
@@ -222,7 +223,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is an empty directory.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, not a directory or has entries
+     * @throws AssertException if the actual value is null, not a directory or has entries
      */
     public SELF isEmptyDirectory() {
         return expect(a -> directory(a) && entries(a).isEmpty(), List.of(Fact.statement("expected to be an empty directory")),
@@ -233,7 +234,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Verifies that the path is a directory with at least one entry.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, not a directory or empty
+     * @throws AssertException if the actual value is null, not a directory or empty
      */
     public SELF isNotEmptyDirectory() {
         return expect(a -> directory(a) && !entries(a).isEmpty(), List.of(Fact.statement("expected to be a non-empty directory")),
@@ -245,7 +246,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      *
      * @param expected the expected content
      * @return this assert
-     * @throws AssertionError if the actual value is null, not a regular file or has other content
+     * @throws AssertException if the actual value is null, not a regular file or has other content
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasContent(String expected) {
@@ -258,7 +259,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * @param expected the expected content
      * @param charset the charset of the file
      * @return this assert
-     * @throws AssertionError if the actual value is null, not a regular file or has other content
+     * @throws AssertException if the actual value is null, not a regular file or has other content
      * @throws IllegalArgumentException if an argument is null
      */
     public SELF hasContent(String expected, Charset charset) {
@@ -272,7 +273,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      *
      * @param expected the expected bytes
      * @return this assert
-     * @throws AssertionError if the actual value is null, not a regular file or has other content
+     * @throws AssertException if the actual value is null, not a regular file or has other content
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasBinaryContent(byte[] expected) {
@@ -284,7 +285,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      * Returns an assert on the UTF-8 content of the file.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null or not a regular file
+     * @throws AssertException if the actual value is null or not a regular file
      */
     public StringAssert content() {
         return content(StandardCharsets.UTF_8);
@@ -295,7 +296,7 @@ public abstract class AbstractPathAssert<SELF extends AbstractPathAssert<SELF, A
      *
      * @param charset the charset of the file
      * @return the new assert
-     * @throws AssertionError if the actual value is null or not a regular file
+     * @throws AssertException if the actual value is null or not a regular file
      * @throws IllegalArgumentException if {@code charset} is null
      */
     public StringAssert content(Charset charset) {

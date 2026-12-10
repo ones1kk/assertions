@@ -35,7 +35,6 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.opentest4j.AssertionFailedError;
 
 /** Calls that must not compile, so that a wrong element type is a compile error and not a silent failure. */
 class CompileErrorTest {
@@ -78,7 +77,7 @@ class CompileErrorTest {
                 return source;
             }
         };
-        String classpath = Stream.of(Asserts.class, AssertionFailedError.class, Nullable.class)
+        String classpath = Stream.of(Asserts.class, Nullable.class)
                 .map(CompileErrorTest::location).collect(Collectors.joining(File.pathSeparator));
         List<String> options = List.of("-proc:none", "-d", out.toString(), "-classpath", classpath);
         boolean ok = compiler.getTask(null, null, diagnostics, options, null, List.of(file)).call();

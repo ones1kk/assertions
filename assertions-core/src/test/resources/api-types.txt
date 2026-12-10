@@ -21,6 +21,9 @@ io.github.ones1kk.assertion.core.AbstractAssert
 io.github.ones1kk.assertion.core.AssertFactory
 io.github.ones1kk.assertion.core.ThrowingConsumer
 io.github.ones1kk.assertion.core.ThrowingRunnable
+io.github.ones1kk.assertion.failure.AssertException
+io.github.ones1kk.assertion.failure.ExceptionFactory
+io.github.ones1kk.assertion.failure.Failure
 io.github.ones1kk.assertion.io.AbstractPathAssert
 io.github.ones1kk.assertion.io.AbstractUriAssert
 io.github.ones1kk.assertion.io.FileAssert

@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.ones1kk.assertion.Asserts;
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
 import io.github.ones1kk.assertion.message.Fact;
 import java.util.List;
@@ -35,6 +37,7 @@ class ModulePathTest {
             "io.github.ones1kk.assertion",
             "io.github.ones1kk.assertion.collection",
             "io.github.ones1kk.assertion.core",
+            "io.github.ones1kk.assertion.failure",
             "io.github.ones1kk.assertion.io",
             "io.github.ones1kk.assertion.lang",
             "io.github.ones1kk.assertion.message",
@@ -99,11 +102,22 @@ class ModulePathTest {
     }
 
     @Test
+    void failureIsAnAssertExceptionThatCarriesTheFailure() {
+        AssertException e = assertThrows(AssertException.class, () -> that("").as("name").isNotEmpty());
+        assertEquals("[name]\nexpected not to be empty\nbut was: \"\"", e.getMessage());
+        assertEquals(List.of(new Failure.Detail("expected not to be empty", null), new Failure.Detail("but was", "\"\"")),
+                e.failure().details());
+        IllegalStateException custom = assertThrows(IllegalStateException.class,
+                () -> that(5).withException(IllegalStateException::new).isNegative());
+        assertEquals("expected to be negative\nbut was: 5", custom.getMessage());
+    }
+
+    @Test
     void extensionApiWorksAcrossModules() {
         new MoneyAssert(new Money(200)).isRound().isGreaterThan(new Money(100));
-        AssertionError e = assertThrows(AssertionError.class, () -> new MoneyAssert(new Money(150)).isRound());
+        AssertException e = assertThrows(AssertException.class, () -> new MoneyAssert(new Money(150)).isRound());
         assertEquals("expected a round amount\nbut was: Money[amount=150]", e.getMessage());
-        AssertionError order = assertThrows(AssertionError.class,
+        AssertException order = assertThrows(AssertException.class,
                 () -> that(new Money(5), MoneyAssert::new).as("price").isGreaterThan(new Money(10)));
         assertEquals("""
                 [price]

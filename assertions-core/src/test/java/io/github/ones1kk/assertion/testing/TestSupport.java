@@ -17,16 +17,16 @@ package io.github.ones1kk.assertion.testing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import io.github.ones1kk.assertion.Asserts;
 import io.github.ones1kk.assertion.core.ThrowingRunnable;
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-import org.opentest4j.AssertionFailedError;
 
 /** Runs every failing chain twice: once with the throwing handler, once with a collecting one. */
 public final class TestSupport {
@@ -39,32 +39,32 @@ public final class TestSupport {
     private TestSupport() {
     }
 
-    public static AssertionFailedError assertFails(String expectedMessage, Check chain) {
-        AssertionFailedError error = thrown(chain);
+    public static AssertException assertFails(String expectedMessage, Check chain) {
+        AssertException error = thrown(chain);
         assertEquals(expectedMessage, error.getMessage());
-        assertEquals(expectedMessage, collected(chain).getMessage());
+        assertEquals(expectedMessage, collected(chain).message());
         return error;
     }
 
-    public static AssertionFailedError assertFailsMatching(String regex, Check chain) {
+    public static AssertException assertFailsMatching(String regex, Check chain) {
         Pattern pattern = Pattern.compile(regex, Pattern.DOTALL);
-        AssertionFailedError error = thrown(chain);
+        AssertException error = thrown(chain);
         assertTrue(pattern.matcher(error.getMessage()).matches(), () -> "message does not match:\n" + error.getMessage());
-        String other = collected(chain).getMessage();
+        String other = collected(chain).message();
         assertTrue(pattern.matcher(other).matches(), () -> "collected message does not match:\n" + other);
         return error;
     }
 
-    public static AssertionFailedError assertThrowsFailure(String expectedMessage, ThrowingRunnable code) {
+    public static AssertException assertThrowsFailure(String expectedMessage, ThrowingRunnable code) {
         Throwable t = Asserts.catchThrowable(code);
         if (t == null) {
             fail("expected an assertion failure");
         }
-        if (t.getClass() != AssertionFailedError.class) {
-            fail("expected AssertionFailedError but was " + t, t);
+        if (t.getClass() != AssertException.class) {
+            fail("expected AssertException but was " + t, t);
         }
         assertEquals(expectedMessage, t.getMessage());
-        return (AssertionFailedError) t;
+        return (AssertException) t;
     }
 
     public static void assertUsageError(String expectedMessage, ThrowingRunnable code) {
@@ -78,7 +78,7 @@ public final class TestSupport {
         assertEquals(expectedMessage, t.getMessage());
     }
 
-    private static AssertionFailedError thrown(Check chain) {
+    private static AssertException thrown(Check chain) {
         Throwable t = null;
         try {
             chain.run(Seam.THROWING);
@@ -88,22 +88,20 @@ public final class TestSupport {
         if (t == null) {
             fail("expected an assertion failure");
         }
-        if (t.getClass() != AssertionFailedError.class) {
-            fail("expected AssertionFailedError but was " + t, t);
+        if (t.getClass() != AssertException.class) {
+            fail("expected AssertException but was " + t, t);
         }
-        return (AssertionFailedError) t;
+        return (AssertException) t;
     }
 
-    private static AssertionError collected(Check chain) {
-        List<AssertionError> collected = new ArrayList<>();
+    private static Failure collected(Check chain) {
+        List<Failure> collected = new ArrayList<>();
         try {
-            chain.run(Seam.of(collected::add));
+            chain.run(Seam.of((failure, cause, factory) -> collected.add(failure)));
         } catch (Throwable t) {
             fail("a failure escaped the failure handler", t);
         }
         assertFalse(collected.isEmpty(), "the collecting handler received no failure");
-        AssertionError first = collected.get(0);
-        assertSame(AssertionFailedError.class, first.getClass());
-        return first;
+        return collected.get(0);
     }
 }

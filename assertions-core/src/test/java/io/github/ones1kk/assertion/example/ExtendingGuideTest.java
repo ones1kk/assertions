@@ -18,10 +18,13 @@ package io.github.ones1kk.assertion.example;
 import static io.github.ones1kk.assertion.Asserts.that;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import io.github.ones1kk.assertion.Asserts;
 import io.github.ones1kk.assertion.collection.AbstractElementsAssert;
 import io.github.ones1kk.assertion.collection.AbstractMapAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
 import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.message.MessageFormatter;
@@ -31,7 +34,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 /** The classes and snippets of docs/EXTENDING.md, compiled and run. Seen from outside the library package. */
 class ExtendingGuideTest {
@@ -191,10 +193,10 @@ class ExtendingGuideTest {
                 expected one of the currencies: ["USD", "EUR"]
                 actual currency               : "KRW"
                 but was                       : Money[amount=5, currency=KRW]""", () -> that(FIVE, MoneyAssert::new).isSettledIn("USD", "EUR"));
-        AssertionFailedError e = assertFailure("""
+        AssertException e = assertFailure("""
                 expected amount: 6L
                 but was        : Money[amount=5, currency=KRW]""", () -> that(FIVE, MoneyAssert::new).hasSameAmountAs(new Money(6, "KRW")));
-        assertEquals("6L", e.getExpected().getStringRepresentation());
+        assertEquals(new Failure.Detail("expected amount", "6L"), e.failure().details().get(0));
         assertFailure("""
                 expected to be zero
                 but was: Money[amount=5, currency=KRW]""", () -> that(List.of(FIVE)).first(MoneyAssert::new).isZero());
@@ -295,8 +297,8 @@ class ExtendingGuideTest {
         assertFailure("expected to be zero; but was=null;", () -> that((Money) null, MoneyAssert::new).withMessageFormatter(ONE_LINE).isZero());
     }
 
-    private static AssertionFailedError assertFailure(String message, Runnable code) {
-        AssertionFailedError e = assertThrows(AssertionFailedError.class, code::run);
+    private static AssertException assertFailure(String message, Runnable code) {
+        AssertException e = assertThrows(AssertException.class, code::run);
         assertEquals(message, e.getMessage());
         return e;
     }

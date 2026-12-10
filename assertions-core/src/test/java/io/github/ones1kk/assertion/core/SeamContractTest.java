@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.ones1kk.assertion.Asserts;
 import io.github.ones1kk.assertion.collection.ListAssert;
 import io.github.ones1kk.assertion.collection.MapAssert;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.internal.Throwables;
 import io.github.ones1kk.assertion.object.ObjectAssert;
 import io.github.ones1kk.assertion.optional.OptionalAssert;
@@ -39,9 +40,9 @@ import org.junit.jupiter.api.Test;
 /** The only test that constructs assert objects directly: it checks the contract with a collecting failure handler. */
 class SeamContractTest {
 
-    private final List<AssertionError> collected = new ArrayList<>();
+    private final List<Failure> collected = new ArrayList<>();
 
-    private final Seam collector = Seam.of(collected::add);
+    private final Seam collector = Seam.of((failure, cause, factory) -> collected.add(failure));
 
     @BeforeEach
     void clear() {
@@ -59,14 +60,14 @@ class SeamContractTest {
         Object notAString = 42;
         collector.on(new ObjectAssert<>(notAString)).asInstanceOf(String.class, Asserts::that).startsWith("x").hasLength(3);
         assertEquals(1, collected.size());
-        assertTrue(collected.get(0).getMessage().startsWith("expected to be an instance of"));
+        assertTrue(collected.get(0).message().startsWith("expected to be an instance of"));
     }
 
     @Test
     void derivedAssertsInheritHandlerAndDescription() {
         collector.on(new ObjectAssert<>("abc")).as("ctx").asInstanceOf(String.class, Asserts::that).isEqualTo("x");
         assertEquals(1, collected.size());
-        assertTrue(collected.get(0).getMessage().startsWith("[ctx]"));
+        assertTrue(collected.get(0).message().startsWith("[ctx]"));
     }
 
     @Test
@@ -75,7 +76,7 @@ class SeamContractTest {
         Throwables.requireThrown(a, null);
         a.hasMessage("x").cause().hasMessage("y");
         assertEquals(1, collected.size());
-        assertTrue(collected.get(0).getMessage().endsWith("but nothing was thrown"));
+        assertTrue(collected.get(0).message().endsWith("but nothing was thrown"));
     }
 
     @Test
@@ -103,6 +104,6 @@ class SeamContractTest {
                 element [1]: "b"
                   expected to be blank
                   but was: "b"
-                but was    : ["", "b"]""", collected.get(0).getMessage());
+                but was    : ["", "b"]""", collected.get(0).message());
     }
 }

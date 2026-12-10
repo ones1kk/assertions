@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.time;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.message.Fact;
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -37,7 +38,7 @@ public final class LocalDateTimeAssert extends AbstractTimeBasedAssert<LocalDate
      * Verifies that the actual value is in a leap year.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not in a leap year
+     * @throws AssertException if the actual value is null or not in a leap year
      */
     public LocalDateTimeAssert isLeapYear() {
         return expect(a -> a.toLocalDate().isLeapYear(), Fact.statement("expected to be in a leap year"));
@@ -47,7 +48,7 @@ public final class LocalDateTimeAssert extends AbstractTimeBasedAssert<LocalDate
      * Verifies that the actual value is not in a leap year.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or in a leap year
+     * @throws AssertException if the actual value is null or in a leap year
      */
     public LocalDateTimeAssert isNotLeapYear() {
         return expect(a -> !a.toLocalDate().isLeapYear(), Fact.statement("expected not to be in a leap year"));

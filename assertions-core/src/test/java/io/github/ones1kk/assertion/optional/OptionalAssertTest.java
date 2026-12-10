@@ -21,9 +21,11 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.ones1kk.assertion.Asserts;
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 class OptionalAssertTest {
 
@@ -49,11 +51,11 @@ class OptionalAssertTest {
 
     @Test
     void hasValue() {
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected to have value: "b"
                 but was               : Optional["a"]""", h -> h.on(that(Optional.of("a"))).hasValue("b"));
-        assertEquals("\"b\"", e.getExpected().getStringRepresentation());
-        assertEquals("\"a\"", e.getActual().getStringRepresentation());
+        assertEquals(List.of(new Failure.Detail("expected to have value", "\"b\""), new Failure.Detail("but was", "Optional[\"a\"]")),
+                e.failure().details());
         assertFails("""
                 expected to have value: "b"
                 but was               : Optional.empty""", h -> h.on(that(Optional.<String>empty())).hasValue("b"));

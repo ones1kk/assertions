@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.number;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Numbers;
@@ -46,7 +47,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * Verifies that the actual value is even, using integer arithmetic.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or odd
+     * @throws AssertException if the actual value is null or odd
      */
     public SELF isEven() {
         return expect(this::even, Fact.statement("expected to be even"));
@@ -56,7 +57,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * Verifies that the actual value is odd, using integer arithmetic.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or even
+     * @throws AssertException if the actual value is null or even
      */
     public SELF isOdd() {
         return expect(a -> !even(a), Fact.statement("expected to be odd"));
@@ -67,7 +68,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      *
      * @param expected the expected value
      * @return this assert
-     * @throws AssertionError if the actual value is null or differs
+     * @throws AssertException if the actual value is null or differs
      */
     public SELF isEqualTo(long expected) {
         if (Chain.skipped(this)) {
@@ -86,7 +87,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      *
      * @param other the value the actual value must differ from
      * @return this assert
-     * @throws AssertionError if the values are equal
+     * @throws AssertException if the values are equal
      */
     public SELF isNotEqualTo(long other) {
         A a = actual;
@@ -101,7 +102,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not less than {@code other}
+     * @throws AssertException if the actual value is null or not less than {@code other}
      */
     public SELF isLessThan(long other) {
         return expect(a -> compareTo(a, other) < 0, Fact.of("expected to be less than", Numbers.shown(other, actual)));
@@ -112,7 +113,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or greater than {@code other}
+     * @throws AssertException if the actual value is null or greater than {@code other}
      */
     public SELF isLessThanOrEqualTo(long other) {
         return expect(a -> compareTo(a, other) <= 0,
@@ -124,7 +125,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not greater than {@code other}
+     * @throws AssertException if the actual value is null or not greater than {@code other}
      */
     public SELF isGreaterThan(long other) {
         return expect(a -> compareTo(a, other) > 0, Fact.of("expected to be greater than", Numbers.shown(other, actual)));
@@ -135,7 +136,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or less than {@code other}
+     * @throws AssertException if the actual value is null or less than {@code other}
      */
     public SELF isGreaterThanOrEqualTo(long other) {
         return expect(a -> compareTo(a, other) >= 0,
@@ -148,7 +149,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @param start the lower bound
      * @param end the upper bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or outside the range
+     * @throws AssertException if the actual value is null or outside the range
      * @throws IllegalArgumentException if {@code start} is greater than {@code end}
      */
     public SELF isBetween(long start, long end) {
@@ -165,7 +166,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @param start the lower bound
      * @param end the upper bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or outside the range
+     * @throws AssertException if the actual value is null or outside the range
      * @throws IllegalArgumentException if {@code start} is not less than {@code end}
      */
     public SELF isStrictlyBetween(long start, long end) {
@@ -183,7 +184,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @param expected the expected value
      * @param tolerance the allowed difference
      * @return this assert
-     * @throws AssertionError if the actual value is null or not close
+     * @throws AssertException if the actual value is null or not close
      * @throws IllegalArgumentException if {@code tolerance} is null
      */
     public SELF isCloseTo(long expected, Tolerance tolerance) {
@@ -201,7 +202,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @param expected the value the actual value must be far from
      * @param tolerance the difference that counts as close
      * @return this assert
-     * @throws AssertionError if the actual value is null or close
+     * @throws AssertException if the actual value is null or close
      * @throws IllegalArgumentException if {@code tolerance} is null
      */
     public SELF isNotCloseTo(long expected, Tolerance tolerance) {

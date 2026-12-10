@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.time;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.message.Fact;
 import java.time.temporal.TemporalAccessor;
@@ -51,7 +52,7 @@ public abstract class AbstractTemporalAssert<SELF extends AbstractTemporalAssert
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not before {@code other}
+     * @throws AssertException if the actual value is null or not before {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isBefore(T other) {
@@ -64,7 +65,7 @@ public abstract class AbstractTemporalAssert<SELF extends AbstractTemporalAssert
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or after {@code other}
+     * @throws AssertException if the actual value is null or after {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isBeforeOrEqualTo(T other) {
@@ -77,7 +78,7 @@ public abstract class AbstractTemporalAssert<SELF extends AbstractTemporalAssert
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not after {@code other}
+     * @throws AssertException if the actual value is null or not after {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isAfter(T other) {
@@ -90,7 +91,7 @@ public abstract class AbstractTemporalAssert<SELF extends AbstractTemporalAssert
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or before {@code other}
+     * @throws AssertException if the actual value is null or before {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isAfterOrEqualTo(T other) {
@@ -104,7 +105,7 @@ public abstract class AbstractTemporalAssert<SELF extends AbstractTemporalAssert
      * @param start the lower bound
      * @param end the upper bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or outside the range
+     * @throws AssertException if the actual value is null or outside the range
      * @throws IllegalArgumentException if a bound is null or {@code start} is after {@code end}
      */
     public SELF isBetween(T start, T end) {
@@ -121,7 +122,7 @@ public abstract class AbstractTemporalAssert<SELF extends AbstractTemporalAssert
      * @param start the lower bound
      * @param end the upper bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or outside the range
+     * @throws AssertException if the actual value is null or outside the range
      * @throws IllegalArgumentException if a bound is null or {@code start} is not before {@code end}
      */
     public SELF isStrictlyBetween(T start, T end) {

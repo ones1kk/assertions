@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.internal;
 
+import io.github.ones1kk.assertion.failure.ExceptionFactory;
 import io.github.ones1kk.assertion.message.MessageFormatter;
 import io.github.ones1kk.assertion.message.Representation;
 
@@ -24,6 +25,8 @@ public final class Defaults {
     private static volatile Representation representation = Representation.standard();
 
     private static volatile MessageFormatter formatter = MessageFormatter.standard();
+
+    private static volatile ExceptionFactory exceptionFactory = ExceptionFactory.standard();
 
     private Defaults() {
     }
@@ -36,6 +39,10 @@ public final class Defaults {
         return formatter;
     }
 
+    public static ExceptionFactory exceptionFactory() {
+        return exceptionFactory;
+    }
+
     public static void setRepresentation(Representation value) {
         representation = value;
     }
@@ -44,8 +51,13 @@ public final class Defaults {
         formatter = value;
     }
 
+    public static void setExceptionFactory(ExceptionFactory value) {
+        exceptionFactory = value;
+    }
+
     public static void reset() {
         representation = Representation.standard();
         formatter = MessageFormatter.standard();
+        exceptionFactory = ExceptionFactory.standard();
     }
 }

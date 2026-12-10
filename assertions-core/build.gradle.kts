@@ -12,7 +12,6 @@ plugins {
 description = "Fluent, extensible assertions for Java tests"
 
 dependencies {
-    api(libs.opentest4j)
     api(libs.jspecify)
 }
 

@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.lang;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.message.Fact;
 import org.jspecify.annotations.Nullable;
 
@@ -35,7 +36,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is lower case ({@link Character#isLowerCase(char)}).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not lower case
+     * @throws AssertException if the actual value is null or not lower case
      */
     public CharacterAssert isLowerCase() {
         return expect(c -> Character.isLowerCase(c.charValue()), Fact.statement("expected to be lower case"));
@@ -45,7 +46,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is not lower case.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or lower case
+     * @throws AssertException if the actual value is null or lower case
      */
     public CharacterAssert isNotLowerCase() {
         return expect(c -> !Character.isLowerCase(c.charValue()), Fact.statement("expected not to be lower case"));
@@ -55,7 +56,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is upper case ({@link Character#isUpperCase(char)}).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not upper case
+     * @throws AssertException if the actual value is null or not upper case
      */
     public CharacterAssert isUpperCase() {
         return expect(c -> Character.isUpperCase(c.charValue()), Fact.statement("expected to be upper case"));
@@ -65,7 +66,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is not upper case.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or upper case
+     * @throws AssertException if the actual value is null or upper case
      */
     public CharacterAssert isNotUpperCase() {
         return expect(c -> !Character.isUpperCase(c.charValue()), Fact.statement("expected not to be upper case"));
@@ -75,7 +76,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is a letter ({@link Character#isLetter(char)}).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not a letter
+     * @throws AssertException if the actual value is null or not a letter
      */
     public CharacterAssert isLetter() {
         return expect(c -> Character.isLetter(c.charValue()), Fact.statement("expected to be a letter"));
@@ -85,7 +86,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is not a letter.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or a letter
+     * @throws AssertException if the actual value is null or a letter
      */
     public CharacterAssert isNotLetter() {
         return expect(c -> !Character.isLetter(c.charValue()), Fact.statement("expected not to be a letter"));
@@ -95,7 +96,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is a digit ({@link Character#isDigit(char)}).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not a digit
+     * @throws AssertException if the actual value is null or not a digit
      */
     public CharacterAssert isDigit() {
         return expect(c -> Character.isDigit(c.charValue()), Fact.statement("expected to be a digit"));
@@ -105,7 +106,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is not a digit.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or a digit
+     * @throws AssertException if the actual value is null or a digit
      */
     public CharacterAssert isNotDigit() {
         return expect(c -> !Character.isDigit(c.charValue()), Fact.statement("expected not to be a digit"));
@@ -115,7 +116,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is whitespace ({@link Character#isWhitespace(char)}).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not whitespace
+     * @throws AssertException if the actual value is null or not whitespace
      */
     public CharacterAssert isWhitespace() {
         return expect(c -> Character.isWhitespace(c.charValue()), Fact.statement("expected to be whitespace"));
@@ -125,7 +126,7 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * Verifies that the actual character is not whitespace.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or whitespace
+     * @throws AssertException if the actual value is null or whitespace
      */
     public CharacterAssert isNotWhitespace() {
         return expect(c -> !Character.isWhitespace(c.charValue()), Fact.statement("expected not to be whitespace"));

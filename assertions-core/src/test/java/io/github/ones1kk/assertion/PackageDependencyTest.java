@@ -18,7 +18,6 @@ package io.github.ones1kk.assertion;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.File;
 import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -34,7 +33,6 @@ import java.util.spi.ToolProvider;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 /**
  * The package dependencies of the compiled library, as reported by {@code jdeps}, must be exactly the checked-in list.
@@ -61,7 +59,7 @@ class PackageDependencyTest {
     private static TreeSet<String> actualEdges() throws Exception {
         ToolProvider jdeps = ToolProvider.findFirst("jdeps").orElseThrow();
         // the modules the library requires must be on the module path for jdeps to resolve its descriptor
-        String modulePath = location(AssertionFailedError.class) + File.pathSeparator + location(Nullable.class);
+        String modulePath = location(Nullable.class);
         StringWriter out = new StringWriter();
         StringWriter err = new StringWriter();
         int status = jdeps.run(new PrintWriter(out), new PrintWriter(err), "--module-path", modulePath,

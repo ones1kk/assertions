@@ -23,10 +23,12 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertFails;
 import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.opentest4j.AssertionFailedError;
 
 class IntegerAssertTest {
 
@@ -77,11 +79,10 @@ class IntegerAssertTest {
     @Test
     void numericEquality() {
         that(5).isEqualTo(5L).isEqualTo(5);
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected: 5
                 but was : 6""", h -> h.on(that(6)).isEqualTo(5));
-        assertEquals("5", e.getExpected().getStringRepresentation());
-        assertEquals("6", e.getActual().getStringRepresentation());
+        assertEquals(List.of(new Failure.Detail("expected", "5"), new Failure.Detail("but was", "6")), e.failure().details());
         assertFails("""
                 expected: 5L
                 but was : 5""", h -> h.on(that(5)).isEqualTo((Object) 5L));

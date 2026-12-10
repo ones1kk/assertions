@@ -15,6 +15,9 @@
  */
 package io.github.ones1kk.assertion.internal;
 
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.ExceptionFactory;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.message.MessageFormatter;
 import io.github.ones1kk.assertion.message.Representation;
@@ -23,8 +26,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
-import org.opentest4j.AssertionFailedError;
-import org.opentest4j.ValueWrapper;
 
 /**
  * The state of one assertion chain and the pipeline that turns facts into a failure. {@code AbstractAssert} keeps an
@@ -46,6 +47,8 @@ public final class Chain {
     private @Nullable Representation representation;
 
     private @Nullable MessageFormatter formatter;
+
+    private @Nullable ExceptionFactory exceptionFactory;
 
     private FailureHandler handler = FailureHandler.THROWING;
 
@@ -70,6 +73,33 @@ public final class Chain {
         return of(assertion).skipped;
     }
 
+    /**
+     * Builds a failure from {@code facts} with the process defaults, for a failure outside any chain.
+     *
+     * @param facts the facts of the failure
+     * @return the failure
+     */
+    public static Failure standalone(Fact... facts) {
+        return new Chain().failure(Arrays.asList(facts));
+    }
+
+    /**
+     * Creates the exception for a failure outside any chain with the process default factory, and records it as
+     * thrown so that an enclosing nested requirement recognizes it.
+     *
+     * @param failure the failure
+     * @param cause the cause; may be null
+     * @return the exception, for the caller to throw
+     */
+    public static RuntimeException raise(Failure failure, @Nullable Throwable cause) {
+        RuntimeException e = Defaults.exceptionFactory().create(failure, cause);
+        if (e == null) {
+            throw new IllegalStateException("the exception factory returned null");
+        }
+        Nested.thrown(e);
+        return e;
+    }
+
     public Chain copy() {
         Chain c = new Chain();
         c.description = description;
@@ -78,6 +108,7 @@ public final class Chain {
         c.failMessageArgs = failMessageArgs;
         c.representation = representation;
         c.formatter = formatter;
+        c.exceptionFactory = exceptionFactory;
         c.handler = handler;
         c.skipped = skipped;
         return c;
@@ -99,6 +130,10 @@ public final class Chain {
 
     public void formatter(MessageFormatter value) {
         formatter = value;
+    }
+
+    public void exceptionFactory(ExceptionFactory value) {
+        exceptionFactory = value;
     }
 
     public void bind(FailureHandler value) {
@@ -125,18 +160,13 @@ public final class Chain {
      *
      * @param facts the facts of the failure
      * @param butWas the trailing fact that shows the actual value, or null for none
-     * @param comparing whether the error carries {@code expected} and {@code actualValue} for IDE diffs
-     * @param expected the expected value, when comparing
-     * @param actualValue the actual value, when comparing
-     * @param cause the cause of the error
+     * @param cause the cause of the exception
      */
-    public void report(Fact[] facts, @Nullable Fact butWas, boolean comparing, @Nullable Object expected,
-                       @Nullable Object actualValue, @Nullable Throwable cause) {
+    public void report(Fact[] facts, @Nullable Fact butWas, @Nullable Throwable cause) {
         // nothing is built or rendered on a skipped chain
         if (skipped) {
             return;
         }
-        Representation r = effectiveRepresentation();
         List<Fact> all = new ArrayList<>();
         if (failMessage != null) {
             all.add(Fact.statement(Templates.format(failMessage, failMessageArgs)));
@@ -146,33 +176,56 @@ public final class Chain {
                 all.add(butWas);
             }
         }
-        String message = formatter().format(description(), List.copyOf(all), r);
-        handler.handle(comparing
-                ? new AssertionFailedError(message, ValueWrapper.create(expected, r.toStringOf(expected)),
-                ValueWrapper.create(actualValue, r.toStringOf(actualValue)), cause)
-                : new AssertionFailedError(message, cause));
+        handler.handle(failure(all), cause, effectiveExceptionFactory());
     }
 
-    /** Reports the failure of a nested assertion through this chain. */
-    public void reportNested(AssertionError nested) {
+    /**
+     * Reports the failure of a nested chain through this chain. Without a description or message override the nested
+     * failure passes through unchanged; otherwise this chain reports it under its own description, with the nested
+     * exception as the cause.
+     *
+     * @param nested the exception the nested chain threw
+     */
+    public void reportNested(RuntimeException nested) {
         if (skipped) {
             return;
         }
         if (description == null && failMessage == null) {
-            handler.handle(nested);
+            String text = String.valueOf(nested.getMessage());
+            Failure failure = nested instanceof AssertException e
+                    ? e.failure()
+                    : new Failure(null, null, text, List.of(new Failure.Detail(text, null)));
+            handler.handle(failure, nested.getCause(), (f, c) -> nested);
             return;
         }
         String text = failMessage != null
                 ? Templates.format(failMessage, failMessageArgs)
                 : String.valueOf(nested.getMessage());
-        String message = formatter().format(description(), List.of(Fact.statement(text)), effectiveRepresentation());
-        AssertionFailedError error;
-        if (nested instanceof AssertionFailedError afe && afe.isExpectedDefined() && afe.isActualDefined()) {
-            error = new AssertionFailedError(message, afe.getExpected(), afe.getActual(), nested);
-        } else {
-            error = new AssertionFailedError(message, nested);
+        handler.handle(failure(List.of(Fact.statement(text))), nested, effectiveExceptionFactory());
+    }
+
+    private Failure failure(List<Fact> facts) {
+        Representation r = effectiveRepresentation();
+        // each value is rendered once, so the message and the details show the same text
+        List<Fact> rendered = new ArrayList<>(facts.size());
+        List<Failure.Detail> details = new ArrayList<>(facts.size());
+        for (Fact fact : facts) {
+            if (fact.hasValue()) {
+                String text = String.valueOf(fact.valueText(r));
+                rendered.add(Fact.text(fact.label(), text));
+                details.add(new Failure.Detail(fact.label(), text));
+            } else {
+                rendered.add(fact);
+                details.add(new Failure.Detail(fact.label(), null));
+            }
         }
-        handler.handle(error);
+        String d = description();
+        return new Failure(null, d, formatter().format(d, List.copyOf(rendered), r), details);
+    }
+
+    private ExceptionFactory effectiveExceptionFactory() {
+        ExceptionFactory f = exceptionFactory;
+        return f != null ? f : Defaults.exceptionFactory();
     }
 
     private @Nullable String description() {

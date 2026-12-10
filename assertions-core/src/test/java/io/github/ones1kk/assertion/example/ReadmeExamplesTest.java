@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.ones1kk.assertion.Asserts;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
 import io.github.ones1kk.assertion.message.Representation;
 import java.io.IOException;
@@ -32,7 +33,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 /** Every Java snippet of README.md, verbatim. */
 class ReadmeExamplesTest {
@@ -113,7 +113,7 @@ class ReadmeExamplesTest {
 
     @Test
     void failureMessage() {
-        AssertionFailedError e = assertThrows(AssertionFailedError.class, () -> {
+        AssertException e = assertThrows(AssertException.class, () -> {
             that(5).as("order total").isGreaterThan(10);
         });
         assertEquals("""
@@ -145,7 +145,7 @@ class ReadmeExamplesTest {
     void descriptions() {
         that(user.age()).as("age of {}", user.name()).isPositive();
         that(user.age()).withFailMessage("user {} has no age", user.name()).isPositive();
-        AssertionFailedError e = assertThrows(AssertionFailedError.class,
+        AssertException e = assertThrows(AssertException.class,
                 () -> that(user.age()).withFailMessage("user {} is too young", user.name()).as("signup").isGreaterThan(40));
         assertEquals("[signup]\nuser kim is too young", e.getMessage());
     }

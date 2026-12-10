@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.lang;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.message.Fact;
 import java.lang.annotation.Annotation;
@@ -41,7 +42,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is an interface.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not an interface
+     * @throws AssertException if the actual value is null or not an interface
      */
     public ClassAssert isInterface() {
         return expect(t -> t.isInterface(), Fact.statement("expected to be an interface"));
@@ -51,7 +52,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is not an interface.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or an interface
+     * @throws AssertException if the actual value is null or an interface
      */
     public ClassAssert isNotInterface() {
         return expect(t -> !t.isInterface(), Fact.statement("expected not to be an interface"));
@@ -61,7 +62,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is an annotation.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not an annotation
+     * @throws AssertException if the actual value is null or not an annotation
      */
     public ClassAssert isAnnotation() {
         return expect(t -> t.isAnnotation(), Fact.statement("expected to be an annotation"));
@@ -71,7 +72,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is an enum.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not an enum
+     * @throws AssertException if the actual value is null or not an enum
      */
     public ClassAssert isEnum() {
         return expect(t -> t.isEnum(), Fact.statement("expected to be an enum"));
@@ -81,7 +82,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is a record.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not a record
+     * @throws AssertException if the actual value is null or not a record
      */
     public ClassAssert isRecord() {
         return expect(t -> t.isRecord(), Fact.statement("expected to be a record"));
@@ -91,7 +92,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is an array.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not an array
+     * @throws AssertException if the actual value is null or not an array
      */
     public ClassAssert isArray() {
         return expect(t -> t.isArray(), Fact.statement("expected to be an array"));
@@ -101,7 +102,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is a primitive type.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not a primitive type
+     * @throws AssertException if the actual value is null or not a primitive type
      */
     public ClassAssert isPrimitive() {
         return expect(t -> t.isPrimitive(), Fact.statement("expected to be a primitive type"));
@@ -111,7 +112,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is final.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not final
+     * @throws AssertException if the actual value is null or not final
      */
     public ClassAssert isFinal() {
         return expect(t -> Modifier.isFinal(t.getModifiers()), Fact.statement("expected to be final"));
@@ -121,7 +122,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is not final.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or final
+     * @throws AssertException if the actual value is null or final
      */
     public ClassAssert isNotFinal() {
         return expect(t -> !Modifier.isFinal(t.getModifiers()), Fact.statement("expected not to be final"));
@@ -131,7 +132,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is abstract ({@code Modifier.isAbstract}: true for interfaces).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not abstract
+     * @throws AssertException if the actual value is null or not abstract
      */
     public ClassAssert isAbstract() {
         return expect(t -> Modifier.isAbstract(t.getModifiers()), Fact.statement("expected to be abstract"));
@@ -141,7 +142,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is an anonymous class.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not an anonymous class
+     * @throws AssertException if the actual value is null or not an anonymous class
      */
     public ClassAssert isAnonymousClass() {
         return expect(t -> t.isAnonymousClass(), Fact.statement("expected to be an anonymous class"));
@@ -151,7 +152,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is a member class.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not a member class
+     * @throws AssertException if the actual value is null or not a member class
      */
     public ClassAssert isMemberClass() {
         return expect(t -> t.isMemberClass(), Fact.statement("expected to be a member class"));
@@ -161,7 +162,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * Verifies that the actual class is a local class.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not a local class
+     * @throws AssertException if the actual value is null or not a local class
      */
     public ClassAssert isLocalClass() {
         return expect(t -> t.isLocalClass(), Fact.statement("expected to be a local class"));
@@ -172,7 +173,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      *
      * @param other the supertype
      * @return this assert
-     * @throws AssertionError if the actual value is null or not assignable to {@code other}
+     * @throws AssertException if the actual value is null or not assignable to {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public ClassAssert isAssignableTo(Class<?> other) {
@@ -185,7 +186,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      *
      * @param other the subtype
      * @return this assert
-     * @throws AssertionError if the actual value is null or not assignable from {@code other}
+     * @throws AssertException if the actual value is null or not assignable from {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public ClassAssert isAssignableFrom(Class<?> other) {
@@ -198,7 +199,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      *
      * @param other the class
      * @return this assert
-     * @throws AssertionError if the actual value is null or assignable from {@code other}
+     * @throws AssertException if the actual value is null or assignable from {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public ClassAssert isNotAssignableFrom(Class<?> other) {
@@ -211,7 +212,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      *
      * @param expected the expected superclass
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another direct superclass
+     * @throws AssertException if the actual value is null or has another direct superclass
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public ClassAssert hasSuperclass(Class<?> expected) {
@@ -224,7 +225,7 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      *
      * @param annotation the annotation type
      * @return this assert
-     * @throws AssertionError if the actual value is null or lacks the annotation
+     * @throws AssertException if the actual value is null or lacks the annotation
      * @throws IllegalArgumentException if {@code annotation} is null
      */
     public ClassAssert hasAnnotation(Class<? extends Annotation> annotation) {

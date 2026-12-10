@@ -15,16 +15,25 @@
  */
 package io.github.ones1kk.assertion.internal;
 
+import io.github.ones1kk.assertion.failure.ExceptionFactory;
+import io.github.ones1kk.assertion.failure.Failure;
+import org.jspecify.annotations.Nullable;
+
 /**
- * What happens to a failure once it is built. Package-private in 2.0: THROWING in production, a collector in the seam
- * tests. Soft assertions and assumptions are planned for 2.1 as further implementations.
+ * What happens to a failure once it is built: {@link #THROWING} creates the exception with the chain's factory and
+ * throws it; a collecting handler keeps the failure and lets the chain continue.
  */
 @FunctionalInterface
 public interface FailureHandler {
 
-    FailureHandler THROWING = error -> {
-        throw error;
+    FailureHandler THROWING = (failure, cause, factory) -> {
+        RuntimeException e = factory.create(failure, cause);
+        if (e == null) {
+            throw new IllegalStateException("the exception factory returned null");
+        }
+        Nested.thrown(e);
+        throw e;
     };
 
-    void handle(AssertionError error);
+    void handle(Failure failure, @Nullable Throwable cause, ExceptionFactory factory);
 }

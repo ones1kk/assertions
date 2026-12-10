@@ -1,5 +1,6 @@
 (root) -> collection
 (root) -> core
+(root) -> failure
 (root) -> internal
 (root) -> io
 (root) -> lang
@@ -14,10 +15,12 @@ collection -> core
 collection -> internal
 collection -> message
 collection -> object
+core -> failure
 core -> internal
 core -> message
 core -> object
 core -> text
+internal -> failure
 internal -> message
 io -> core
 io -> internal

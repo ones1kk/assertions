@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.ones1kk.assertion.Asserts;
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.testing.TestSupport;
 import java.util.List;
 import java.util.function.Function;
@@ -31,7 +33,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.opentest4j.AssertionFailedError;
 
 class StringAssertTest {
 
@@ -76,7 +77,7 @@ class StringAssertTest {
     @ParameterizedTest
     @MethodSource("nullActual")
     void nullActualFailsEveryMethod(String firstFact, Function<StringAssert, Object> assertion) {
-        AssertionFailedError e = TestSupport.assertFailsMatching(".*", h -> assertion.apply(h.on(that(NULL))));
+        AssertException e = TestSupport.assertFailsMatching(".*", h -> assertion.apply(h.on(that(NULL))));
         String[] lines = e.getMessage().split("\n");
         assertEquals(2, lines.length, e.getMessage());
         assertEquals(firstFact, lines[0].replaceFirst(" *: ", ": "));
@@ -132,10 +133,10 @@ class StringAssertTest {
         that("a").isNotEqualToIgnoringCase(null);
         assertEquals("İ".equalsIgnoreCase("i"), Asserts.catchThrowable(() -> that("İ").isEqualToIgnoringCase("i")) == null);
         assertEquals("ı".equalsIgnoreCase("I"), Asserts.catchThrowable(() -> that("ı").isEqualToIgnoringCase("I")) == null);
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected (ignoring case): "x"
                 but was                 : "a\"""", h -> h.on(that("a")).isEqualToIgnoringCase("x"));
-        assertEquals("\"x\"", e.getExpected().getStringRepresentation());
+        assertEquals(new Failure.Detail("expected (ignoring case)", "\"x\""), e.failure().details().get(0));
         assertFails("""
                 expected (ignoring case): "a"
                 but was                 : null""", h -> h.on(that(NULL)).isEqualToIgnoringCase("a"));

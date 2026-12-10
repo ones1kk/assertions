@@ -18,6 +18,7 @@ package io.github.ones1kk.assertion.optional;
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.core.AssertFactory;
 import io.github.ones1kk.assertion.core.ThrowingConsumer;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Nested;
@@ -50,7 +51,7 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      * Verifies that a value is present.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public OptionalAssert<T> isPresent() {
         return expect(Optional::isPresent, Fact.statement("expected to be present"));
@@ -60,7 +61,7 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      * Verifies that no value is present.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or present
+     * @throws AssertException if the actual value is null or present
      */
     public OptionalAssert<T> isEmpty() {
         return expect(o -> o.isEmpty(), Fact.statement("expected to be empty"));
@@ -71,7 +72,7 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      *
      * @param expected the expected value
      * @return this assert
-     * @throws AssertionError if the actual value is null, empty or holds another value
+     * @throws AssertException if the actual value is null, empty or holds another value
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public OptionalAssert<T> hasValue(T expected) {
@@ -93,7 +94,7 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      *
      * @param condition the condition
      * @return this assert
-     * @throws AssertionError if the actual value is null, empty or holds a value that does not match
+     * @throws AssertException if the actual value is null, empty or holds a value that does not match
      * @throws IllegalArgumentException if {@code condition} is null
      */
     public OptionalAssert<T> hasValueMatching(Predicate<? super T> condition) {
@@ -107,7 +108,7 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      *
      * @param requirements the requirements
      * @return this assert
-     * @throws AssertionError if the actual value is null, empty or holds a value that fails
+     * @throws AssertException if the actual value is null, empty or holds a value that fails
      * @throws IllegalArgumentException if {@code requirements} is null
      */
     public OptionalAssert<T> hasValueSatisfying(ThrowingConsumer<? super T> requirements) {
@@ -120,7 +121,7 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
             return fail(Fact.statement("expected to be present"));
         }
         T value = a.get();
-        AssertionError error = Nested.check(() -> requirements.accept(value));
+        RuntimeException error = Nested.check(() -> requirements.accept(value));
         if (error == null) {
             return self();
         }
@@ -134,7 +135,7 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      * Returns an assert on the contained value.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public ObjectAssert<T> value() {
         return value(ObjectAssert::new);
@@ -146,7 +147,7 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      * @param factory creates the new assert
      * @param <S> the type of the new assert
      * @return the new assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      * @throws IllegalArgumentException if {@code factory} is null
      */
     public <S extends AbstractAssert<?, ?>> S value(AssertFactory<T, S> factory) {

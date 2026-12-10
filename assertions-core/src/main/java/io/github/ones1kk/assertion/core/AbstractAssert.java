@@ -15,6 +15,8 @@
  */
 package io.github.ones1kk.assertion.core;
 
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.ExceptionFactory;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Elements;
@@ -93,8 +95,8 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     }
 
     /**
-     * Replaces the facts of every later failure of this chain with {@code message}. The description line, the
-     * expected and actual values for IDE diffs, and the cause are kept.
+     * Replaces the facts of every later failure of this chain with {@code message}. The description line and the
+     * cause are kept.
      *
      * @param message the message, with {@code {}} placeholders
      * @param args the values of the placeholders
@@ -130,13 +132,40 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         return self();
     }
 
+    /**
+     * Creates the exceptions of this chain's failures with {@code factory}. Asserts derived from this chain inherit
+     * it.
+     *
+     * @param factory the exception factory
+     * @return this assert
+     * @throws IllegalArgumentException if {@code factory} is null
+     */
+    public SELF withExceptionFactory(ExceptionFactory factory) {
+        chain.exceptionFactory(Args.notNull(factory, "factory"));
+        return self();
+    }
+
+    /**
+     * Throws the exception {@code constructor} creates from the message on this chain's failures, for example
+     * {@code withException(IllegalStateException::new)}. Asserts derived from this chain inherit it.
+     *
+     * @param constructor creates the exception from the failure message
+     * @return this assert
+     * @throws IllegalArgumentException if {@code constructor} is null
+     */
+    public SELF withException(Function<? super String, ? extends RuntimeException> constructor) {
+        Args.notNull(constructor, "constructor");
+        chain.exceptionFactory(ExceptionFactory.ofMessage(constructor));
+        return self();
+    }
+
     // ---- identity and equality ----
 
     /**
      * Verifies that the actual value is null.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is not null
+     * @throws AssertException if the actual value is not null
      */
     public SELF isNull() {
         if (chain.skipped() || actual == null) {
@@ -149,7 +178,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * Verifies that the actual value is not null.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      */
     public SELF isNotNull() {
         return expect(a -> true, Fact.statement("expected not to be null"));
@@ -161,7 +190,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param expected the expected value; may be null
      * @return this assert
-     * @throws AssertionError if the values are not equal
+     * @throws AssertException if the values are not equal
      */
     public SELF isEqualTo(@Nullable Object expected) {
         if (chain.skipped() || areEqual(actual, expected)) {
@@ -171,7 +200,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         Representation r = chain.effectiveRepresentation();
         if (r.toStringOf(expected).equals(r.toStringOf(a))) {
             chain.report(new Fact[] {Fact.rendered("expected", rep -> identity(rep, expected)),
-                    Fact.rendered("but was", rep -> identity(rep, a))}, null, true, expected, a, failureCause());
+                    Fact.rendered("but was", rep -> identity(rep, a))}, null, failureCause());
             return self();
         }
         return failComparing(expected, a, Fact.of("expected", expected));
@@ -182,7 +211,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param other the value the actual value must differ from; may be null
      * @return this assert
-     * @throws AssertionError if the values are equal
+     * @throws AssertException if the values are equal
      */
     public SELF isNotEqualTo(@Nullable Object other) {
         if (chain.skipped() || !areEqual(actual, other)) {
@@ -196,7 +225,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param expected the expected instance; may be null
      * @return this assert
-     * @throws AssertionError if the actual value is another instance
+     * @throws AssertException if the actual value is another instance
      */
     public SELF isSameAs(@Nullable Object expected) {
         if (chain.skipped() || actual == expected) {
@@ -204,7 +233,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         }
         A a = actual;
         chain.report(new Fact[] {Fact.rendered("expected to be the same instance as", r -> identity(r, expected)),
-                Fact.rendered("but was", r -> identity(r, a))}, null, false, null, null, failureCause());
+                Fact.rendered("but was", r -> identity(r, a))}, null, failureCause());
         return self();
     }
 
@@ -213,7 +242,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param other the instance the actual value must not be; may be null
      * @return this assert
-     * @throws AssertionError if the actual value is that instance
+     * @throws AssertException if the actual value is that instance
      */
     public SELF isNotSameAs(@Nullable Object other) {
         if (chain.skipped() || actual != other) {
@@ -227,7 +256,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param values the candidates; may contain null
      * @return this assert
-     * @throws AssertionError if no value equals the actual value
+     * @throws AssertException if no value equals the actual value
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     public SELF isIn(@Nullable Object... values) {
@@ -240,7 +269,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param values the candidates; an empty iterable always fails
      * @return this assert
-     * @throws AssertionError if no value equals the actual value
+     * @throws AssertException if no value equals the actual value
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF isIn(Iterable<?> values) {
@@ -253,7 +282,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param values the values to avoid; may contain null
      * @return this assert
-     * @throws AssertionError if a value equals the actual value
+     * @throws AssertException if a value equals the actual value
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     public SELF isNotIn(@Nullable Object... values) {
@@ -266,7 +295,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param values the values to avoid
      * @return this assert
-     * @throws AssertionError if a value equals the actual value
+     * @throws AssertException if a value equals the actual value
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF isNotIn(Iterable<?> values) {
@@ -295,7 +324,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param type the type
      * @return this assert
-     * @throws AssertionError if the actual value is null or not an instance of {@code type}
+     * @throws AssertException if the actual value is null or not an instance of {@code type}
      * @throws IllegalArgumentException if {@code type} is null
      */
     public SELF isInstanceOf(Class<?> type) {
@@ -308,7 +337,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param type the type
      * @return this assert
-     * @throws AssertionError if the actual value is null or an instance of {@code type}
+     * @throws AssertException if the actual value is null or an instance of {@code type}
      * @throws IllegalArgumentException if {@code type} is null
      */
     public SELF isNotInstanceOf(Class<?> type) {
@@ -322,7 +351,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param types the types
      * @return this assert
-     * @throws AssertionError if the actual value is null or an instance of none of the types
+     * @throws AssertException if the actual value is null or an instance of none of the types
      * @throws IllegalArgumentException if {@code types} is null, empty or contains null
      */
     public SELF isInstanceOfAny(Class<?>... types) {
@@ -337,7 +366,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param types the types
      * @return this assert
-     * @throws AssertionError if the actual value is null or an instance of one of the types
+     * @throws AssertException if the actual value is null or an instance of one of the types
      * @throws IllegalArgumentException if {@code types} is null, empty or contains null
      */
     public SELF isNotInstanceOfAny(Class<?>... types) {
@@ -352,7 +381,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param type the type
      * @return this assert
-     * @throws AssertionError if the actual value is null or its class is another class
+     * @throws AssertException if the actual value is null or its class is another class
      * @throws IllegalArgumentException if {@code type} is null
      */
     public SELF isExactlyInstanceOf(Class<?> type) {
@@ -366,7 +395,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param type the type
      * @return this assert
-     * @throws AssertionError if the actual value is null or its class is {@code type}
+     * @throws AssertException if the actual value is null or its class is {@code type}
      * @throws IllegalArgumentException if {@code type} is null
      */
     public SELF isNotExactlyInstanceOf(Class<?> type) {
@@ -380,7 +409,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param other the object whose class is expected
      * @return this assert
-     * @throws AssertionError if the actual value is null or of another class
+     * @throws AssertException if the actual value is null or of another class
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF hasSameClassAs(Object other) {
@@ -393,7 +422,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param other the object whose class the actual value must not have
      * @return this assert
-     * @throws AssertionError if the actual value is null or of the same class
+     * @throws AssertException if the actual value is null or of the same class
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF doesNotHaveSameClassAs(Object other) {
@@ -409,7 +438,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param expected the expected text
      * @return this assert
-     * @throws AssertionError if the actual value is null or its text differs
+     * @throws AssertException if the actual value is null or its text differs
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasToString(String expected) {
@@ -422,7 +451,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param other the text the actual value must not have
      * @return this assert
-     * @throws AssertionError if the actual value is null or its text equals {@code other}
+     * @throws AssertException if the actual value is null or its text equals {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF doesNotHaveToString(String other) {
@@ -435,7 +464,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param other the object whose hash code is expected
      * @return this assert
-     * @throws AssertionError if the actual value is null or its hash code differs
+     * @throws AssertException if the actual value is null or its hash code differs
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF hasSameHashCodeAs(Object other) {
@@ -450,7 +479,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param condition the condition
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not satisfy the condition
+     * @throws AssertException if the actual value is null or does not satisfy the condition
      * @throws IllegalArgumentException if {@code condition} is null
      */
     public SELF matches(Predicate<? super A> condition) {
@@ -465,7 +494,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @param description what the condition means
      * @param condition the condition
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not satisfy the condition
+     * @throws AssertException if the actual value is null or does not satisfy the condition
      * @throws IllegalArgumentException if an argument is null
      */
     public SELF matches(String description, Predicate<? super A> condition) {
@@ -479,7 +508,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param condition the condition
      * @return this assert
-     * @throws AssertionError if the actual value is null or satisfies the condition
+     * @throws AssertException if the actual value is null or satisfies the condition
      * @throws IllegalArgumentException if {@code condition} is null
      */
     public SELF doesNotMatch(Predicate<? super A> condition) {
@@ -494,7 +523,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @param description what the condition means
      * @param condition the condition
      * @return this assert
-     * @throws AssertionError if the actual value is null or satisfies the condition
+     * @throws AssertException if the actual value is null or satisfies the condition
      * @throws IllegalArgumentException if an argument is null
      */
     public SELF doesNotMatch(String description, Predicate<? super A> condition) {
@@ -509,7 +538,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param requirements the requirements
      * @return this assert
-     * @throws AssertionError if the actual value is null or a requirement fails
+     * @throws AssertException if the actual value is null or a requirement fails
      * @throws IllegalArgumentException if {@code requirements} is null, empty or contains null
      */
     @SafeVarargs
@@ -524,7 +553,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
             return fail(Fact.statement("expected not to be null"));
         }
         for (ThrowingConsumer<? super A> requirement : requirements) {
-            AssertionError error = Nested.check(() -> requirement.accept(a));
+            RuntimeException error = Nested.check(() -> requirement.accept(a));
             if (error != null) {
                 chain.reportNested(error);
                 return self();
@@ -538,7 +567,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param requirements the requirements
      * @return this assert
-     * @throws AssertionError if the actual value is null or every requirement fails
+     * @throws AssertException if the actual value is null or every requirement fails
      * @throws IllegalArgumentException if {@code requirements} is null, empty or contains null
      */
     @SafeVarargs
@@ -557,7 +586,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         facts.add(expectation);
         for (int i = 0; i < requirements.length; i++) {
             ThrowingConsumer<? super A> requirement = requirements[i];
-            AssertionError error = Nested.check(() -> requirement.accept(a));
+            RuntimeException error = Nested.check(() -> requirement.accept(a));
             if (error == null) {
                 return self();
             }
@@ -573,7 +602,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @param extractor computes the value to compare
      * @param <R> the type of the result
      * @return this assert
-     * @throws AssertionError if the actual value is null or the result differs
+     * @throws AssertException if the actual value is null or the result differs
      * @throws IllegalArgumentException if {@code extractor} is null
      */
     public <R> SELF returns(@Nullable R expected, Function<? super A, ? extends R> extractor) {
@@ -589,7 +618,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @param type the type
      * @param <T> the type
      * @return an assert on the same value, typed as {@code T}
-     * @throws AssertionError if the actual value is null or not an instance of {@code type}
+     * @throws AssertException if the actual value is null or not an instance of {@code type}
      * @throws IllegalArgumentException if {@code type} is null
      */
     public <T> ObjectAssert<T> asInstanceOf(Class<T> type) {
@@ -605,7 +634,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @param <T> the type
      * @param <S> the type of the returned assert
      * @return the new assert, which keeps this chain's description, representation and formatter
-     * @throws AssertionError if the actual value is null or not an instance of {@code type}
+     * @throws AssertException if the actual value is null or not an instance of {@code type}
      * @throws IllegalArgumentException if an argument is null
      */
     public <T, S extends AbstractAssert<?, ?>> S asInstanceOf(Class<T> type, AssertFactory<T, S> factory) {
@@ -618,7 +647,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * Returns a {@link StringAssert} on {@code toString()} of the actual value.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      */
     public StringAssert asString() {
         return navigate(a -> true, Object::toString, StringAssert::new, Fact.statement("expected not to be null"));
@@ -667,7 +696,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @param condition the condition on a non-null actual value
      * @param facts the facts that state the expectation
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not satisfy the condition
+     * @throws AssertException if the actual value is null or does not satisfy the condition
      */
     protected final SELF expect(Predicate<? super A> condition, Fact... facts) {
         return expect(condition, Arrays.asList(facts), a -> List.of());
@@ -681,7 +710,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @param expectation the facts that state the expectation
      * @param diagnostics computes further facts from the failing actual value
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not satisfy the condition
+     * @throws AssertException if the actual value is null or does not satisfy the condition
      */
     protected final SELF expect(Predicate<? super A> condition, List<Fact> expectation,
                                 Function<? super A, List<Fact>> diagnostics) {
@@ -701,14 +730,14 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
 
     /**
      * Fails unless {@code extractor} applied to the actual value equals {@code expected}. The facts are
-     * {@code expected <what>}, {@code actual <what>} and {@code but was}; the error carries both values for IDE diffs.
+     * {@code expected <what>}, {@code actual <what>} and {@code but was}.
      *
      * @param what the name of the extracted property, for example {@code "currency"}
      * @param expected the expected property value; may be null
      * @param extractor reads the property from a non-null actual value
      * @param <V> the type of the property
      * @return this assert
-     * @throws AssertionError if the actual value is null or the property differs
+     * @throws AssertException if the actual value is null or the property differs
      */
     protected final <V> SELF expectValue(String what, @Nullable V expected, Function<? super A, ? extends V> extractor) {
         if (chain.skipped()) {
@@ -731,25 +760,25 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      *
      * @param facts the facts of the failure
      * @return this assert, when the failure handler does not throw
-     * @throws AssertionError the failure, with the default failure handler
+     * @throws AssertException the failure, with the default failure handler
      */
     protected final SELF fail(Fact... facts) {
-        chain.report(facts, Fact.of("but was", shownActual()), false, null, null, failureCause());
+        chain.report(facts, Fact.of("but was", shownActual()), failureCause());
         return self();
     }
 
     /**
-     * As {@link #fail(Fact...)}, and the error carries {@code expected} and {@code actualValue} so that IDEs can show
-     * a diff.
+     * Same as {@link #fail(Fact...)}. The compared values are part of the facts; the exception carries no separate
+     * expected and actual values.
      *
      * @param expected the expected value
      * @param actualValue the actual value to compare with
      * @param facts the facts of the failure
      * @return this assert, when the failure handler does not throw
-     * @throws AssertionError the failure, with the default failure handler
+     * @throws AssertException the failure, with the default failure handler
      */
     protected final SELF failComparing(@Nullable Object expected, @Nullable Object actualValue, Fact... facts) {
-        chain.report(facts, Fact.of("but was", shownActual()), true, expected, actualValue, failureCause());
+        chain.report(facts, Fact.of("but was", shownActual()), failureCause());
         return self();
     }
 
@@ -798,7 +827,7 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @param <T> the type of the new value
      * @param <S> the type of the new assert
      * @return the new assert
-     * @throws AssertionError if the actual value is null or the precondition does not hold
+     * @throws AssertException if the actual value is null or the precondition does not hold
      */
     protected final <T, S extends AbstractAssert<?, ?>> S navigate(Predicate<? super A> precondition,
                                                                   Function<? super A, ? extends T> step,

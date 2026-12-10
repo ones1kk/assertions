@@ -21,11 +21,12 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertFails;
 import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 class PrimitiveOptionalAssertTest {
 
@@ -33,10 +34,10 @@ class PrimitiveOptionalAssertTest {
     void optionalInt() {
         that(OptionalInt.of(1)).isPresent().hasValue(1);
         that(OptionalInt.empty()).isEmpty();
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected to have value: 2
                 but was               : OptionalInt[1]""", h -> h.on(that(OptionalInt.of(1))).hasValue(2));
-        assertEquals("2", e.getExpected().getStringRepresentation());
+        assertEquals(new Failure.Detail("expected to have value", "2"), e.failure().details().get(0));
         assertFails("""
                 expected to be present
                 but was: OptionalInt.empty""", h -> h.on(that(OptionalInt.empty())).isPresent());

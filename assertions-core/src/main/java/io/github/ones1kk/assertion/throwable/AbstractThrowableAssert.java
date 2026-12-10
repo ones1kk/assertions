@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.throwable;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.message.Fact;
@@ -57,7 +58,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param expected the expected message; may be null
      * @return this assert
-     * @throws AssertionError if the actual value is null or its message differs
+     * @throws AssertException if the actual value is null or its message differs
      */
     public SELF hasMessage(@Nullable String expected) {
         return expectValue("message", expected, Throwable::getMessage);
@@ -68,7 +69,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param value the expected substring
      * @return this assert
-     * @throws AssertionError if the actual value is null, its message is null or does not contain the value
+     * @throws AssertException if the actual value is null, its message is null or does not contain the value
      * @throws IllegalArgumentException if {@code value} is null
      */
     public SELF hasMessageContaining(String value) {
@@ -81,7 +82,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param value the forbidden substring
      * @return this assert
-     * @throws AssertionError if the actual value is null, its message is null or contains the value
+     * @throws AssertException if the actual value is null, its message is null or contains the value
      * @throws IllegalArgumentException if {@code value} is null
      */
     public SELF hasMessageNotContaining(String value) {
@@ -94,7 +95,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param prefix the prefix
      * @return this assert
-     * @throws AssertionError if the actual value is null, its message is null or starts otherwise
+     * @throws AssertException if the actual value is null, its message is null or starts otherwise
      * @throws IllegalArgumentException if {@code prefix} is null
      */
     public SELF hasMessageStartingWith(String prefix) {
@@ -107,7 +108,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param suffix the suffix
      * @return this assert
-     * @throws AssertionError if the actual value is null, its message is null or ends otherwise
+     * @throws AssertException if the actual value is null, its message is null or ends otherwise
      * @throws IllegalArgumentException if {@code suffix} is null
      */
     public SELF hasMessageEndingWith(String suffix) {
@@ -120,7 +121,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param regex the regular expression
      * @return this assert
-     * @throws AssertionError if the actual value is null, its message is null or does not match
+     * @throws AssertException if the actual value is null, its message is null or does not match
      * @throws IllegalArgumentException if {@code regex} is null or invalid
      */
     public SELF hasMessageMatching(String regex) {
@@ -133,7 +134,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param pattern the pattern
      * @return this assert
-     * @throws AssertionError if the actual value is null, its message is null or does not match
+     * @throws AssertException if the actual value is null, its message is null or does not match
      * @throws IllegalArgumentException if {@code pattern} is null
      */
     public SELF hasMessageMatching(Pattern pattern) {
@@ -145,7 +146,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      * Verifies that the throwable has no cause.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has a cause
+     * @throws AssertException if the actual value is null or has a cause
      */
     public SELF hasNoCause() {
         return expect(t -> t.getCause() == null, List.of(Fact.statement("expected to have no cause")),
@@ -157,7 +158,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param type the expected type
      * @return this assert
-     * @throws AssertionError if the actual value is null or its cause is absent or of another type
+     * @throws AssertException if the actual value is null or its cause is absent or of another type
      * @throws IllegalArgumentException if {@code type} is null
      */
     public SELF hasCauseInstanceOf(Class<? extends Throwable> type) {
@@ -171,7 +172,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param type the expected type
      * @return this assert
-     * @throws AssertionError if the actual value is null or its cause is absent or of another class
+     * @throws AssertException if the actual value is null or its cause is absent or of another class
      * @throws IllegalArgumentException if {@code type} is null
      */
     public SELF hasCauseExactlyInstanceOf(Class<? extends Throwable> type) {
@@ -186,7 +187,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param type the expected type
      * @return this assert
-     * @throws AssertionError if the actual value is null, has no cause or its root cause is of another type
+     * @throws AssertException if the actual value is null, has no cause or its root cause is of another type
      * @throws IllegalArgumentException if {@code type} is null
      */
     public SELF hasRootCauseInstanceOf(Class<? extends Throwable> type) {
@@ -200,7 +201,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      *
      * @param expected the expected message; may be null
      * @return this assert
-     * @throws AssertionError if the actual value is null, has no cause or the root cause message differs
+     * @throws AssertException if the actual value is null, has no cause or the root cause message differs
      */
     public SELF hasRootCauseMessage(@Nullable String expected) {
         return expect(t -> {
@@ -217,7 +218,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      * Verifies that the throwable has no suppressed exceptions.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has suppressed exceptions
+     * @throws AssertException if the actual value is null or has suppressed exceptions
      */
     public SELF hasNoSuppressedExceptions() {
         return expect(t -> t.getSuppressed().length == 0, List.of(Fact.statement("expected to have no suppressed exceptions")),
@@ -229,14 +230,14 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      * {@code Asserts.thatCode(...)}.
      *
      * @return this assert
-     * @throws AssertionError if a throwable was thrown
+     * @throws AssertException if a throwable was thrown
      */
     public SELF doesNotThrowAnyException() {
         if (Chain.skipped(this) || actual == null) {
             return self();
         }
         Chain.of(this).report(new Fact[] {Fact.statement("expected no exception to be thrown"), Fact.of("but was", actual)},
-                null, false, null, null, actual);
+                null, actual);
         return self();
     }
 
@@ -244,7 +245,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      * Returns an assert on the cause of the throwable.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null or has no cause
+     * @throws AssertException if the actual value is null or has no cause
      */
     public ThrowableAssert<Throwable> cause() {
         return navigate(t -> t.getCause() != null, Throwable::getCause, ThrowableAssert<Throwable>::new,
@@ -255,7 +256,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      * Returns an assert on the root cause of the throwable.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null or has no cause
+     * @throws AssertException if the actual value is null or has no cause
      */
     public ThrowableAssert<Throwable> rootCause() {
         return navigate(t -> rootCauseOf(t) != null, AbstractThrowableAssert::rootCauseOf, ThrowableAssert<Throwable>::new,
@@ -266,7 +267,7 @@ public abstract class AbstractThrowableAssert<SELF extends AbstractThrowableAsse
      * Returns an assert on the message of the throwable, which may be null.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      */
     public StringAssert message() {
         return navigate(t -> true, Throwable::getMessage, StringAssert::new, Fact.statement("expected not to be null"));

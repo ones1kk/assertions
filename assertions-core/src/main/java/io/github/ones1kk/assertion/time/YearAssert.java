@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.time;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.message.Fact;
 import java.time.Year;
 import java.util.Comparator;
@@ -37,7 +38,7 @@ public final class YearAssert extends AbstractTemporalAssert<YearAssert, Year> {
      * Verifies that the actual value is in a leap year.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not in a leap year
+     * @throws AssertException if the actual value is null or not in a leap year
      */
     public YearAssert isLeapYear() {
         return expect(a -> a.isLeap(), Fact.statement("expected to be in a leap year"));
@@ -47,7 +48,7 @@ public final class YearAssert extends AbstractTemporalAssert<YearAssert, Year> {
      * Verifies that the actual value is not in a leap year.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or in a leap year
+     * @throws AssertException if the actual value is null or in a leap year
      */
     public YearAssert isNotLeapYear() {
         return expect(a -> !a.isLeap(), Fact.statement("expected not to be in a leap year"));

@@ -34,7 +34,7 @@ public final class Throwables {
         Chain chain = Chain.of(assertion);
         if (thrown == null && !chain.skipped()) {
             chain.report(new Fact[] {Fact.statement("expected code to throw an exception"),
-                    Fact.statement("but nothing was thrown")}, null, false, null, null, null);
+                    Fact.statement("but nothing was thrown")}, null, null);
             chain.skip();
         }
     }

@@ -22,13 +22,15 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertFailsMatchin
 import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.ones1kk.assertion.Asserts;
 import io.github.ones1kk.assertion.core.ThrowingConsumer;
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 class ObjectAssertTest {
 
@@ -70,19 +72,17 @@ class ObjectAssertTest {
 
     @Test
     void isEqualToCarriesExpectedAndActual() {
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected: "abd"
                 but was : "abc\"""", h -> h.on(thatObject("abc")).isEqualTo("abd"));
-        assertEquals("\"abd\"", e.getExpected().getStringRepresentation());
-        assertEquals("\"abc\"", e.getActual().getStringRepresentation());
+        assertEquals(List.of(new Failure.Detail("expected", "\"abd\""), new Failure.Detail("but was", "\"abc\"")), e.failure().details());
     }
 
     @Test
     void isEqualToWithIdenticalRenderingShowsTypes() {
-        AssertionFailedError e = assertFailsMatching("expected: 5 \\(java.lang.Short@[0-9a-f]+\\)\n"
+        AssertException e = assertFailsMatching("expected: 5 \\(java.lang.Short@[0-9a-f]+\\)\n"
                 + "but was : 5 \\(java.lang.Integer@[0-9a-f]+\\)", h -> h.on(thatObject(5)).isEqualTo((short) 5));
-        assertEquals("5", e.getExpected().getStringRepresentation());
-        assertEquals(Short.class, e.getExpected().getValue().getClass());
+        assertTrue(e.failure().details().get(0).value().startsWith("5 (java.lang.Short@"));
         assertFailsMatching("expected: null\nbut was : \"x\" \\(java.lang.String@[0-9a-f]+\\)",
                 h -> h.on(thatObject("x")).withRepresentation(v -> "\"x\"").isEqualTo(null));
     }
@@ -255,16 +255,15 @@ class ObjectAssertTest {
                 [user]
                 expected to be negative
                 but was: 1""", h -> h.on(that(user)).as("user").satisfies(u -> that(u.age()).isNegative()));
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 [user]
                 wrong name""", h -> h.on(that(user)).as("user").withFailMessage("wrong name").satisfies(u -> that(u.name()).isEqualTo("x")));
-        assertEquals("\"x\"", e.getExpected().getStringRepresentation());
-        assertEquals(AssertionFailedError.class, e.getCause().getClass());
-        assertFails("""
-                [user]
-                plain""", h -> h.on(that(user)).as("user").satisfies(u -> {
-                    throw new AssertionError("plain");
-                }));
+        assertEquals(List.of(new Failure.Detail("wrong name", null)), e.failure().details());
+        assertEquals(AssertException.class, e.getCause().getClass());
+        AssertionError plain = assertThrows(AssertionError.class, () -> that(user).as("user").satisfies(u -> {
+            throw new AssertionError("plain");
+        }));
+        assertEquals("plain", plain.getMessage());
         assertFails("""
                 expected not to be null
                 but was: null""", h -> h.on(thatObject((User) null)).satisfies(u -> that(u.age()).isPositive()));
@@ -303,12 +302,12 @@ class ObjectAssertTest {
     @Test
     void returns() {
         that(new User("k", 1)).returns("k", User::name).returns(1, User::age);
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected extracted value: "x"
                 actual extracted value  : "k"
                 but was                 : User[name=k, age=1]""", h -> h.on(that(new User("k", 1))).returns("x", User::name));
-        assertEquals("\"x\"", e.getExpected().getStringRepresentation());
-        assertEquals("\"k\"", e.getActual().getStringRepresentation());
+        assertEquals(new Failure.Detail("expected extracted value", "\"x\""), e.failure().details().get(0));
+        assertEquals(new Failure.Detail("actual extracted value", "\"k\""), e.failure().details().get(1));
         assertFails("""
                 expected extracted value: "x"
                 but was                 : null""", h -> h.on(thatObject((User) null)).returns("x", User::name));

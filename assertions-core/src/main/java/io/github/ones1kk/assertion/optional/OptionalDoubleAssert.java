@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.optional;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Numbers;
@@ -43,7 +44,7 @@ public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAss
      * Verifies that a value is present.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public OptionalDoubleAssert isPresent() {
         return expect(OptionalDouble::isPresent, Fact.statement("expected to be present"));
@@ -53,7 +54,7 @@ public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAss
      * Verifies that no value is present.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or present
+     * @throws AssertException if the actual value is null or present
      */
     public OptionalDoubleAssert isEmpty() {
         return expect(OptionalDouble::isEmpty, Fact.statement("expected to be empty"));
@@ -64,7 +65,7 @@ public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAss
      *
      * @param expected the expected value
      * @return this assert
-     * @throws AssertionError if the actual value is null, empty or holds another value
+     * @throws AssertException if the actual value is null, empty or holds another value
      */
     public OptionalDoubleAssert hasValue(double expected) {
         if (Chain.skipped(this)) {
@@ -85,7 +86,7 @@ public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAss
      * @param expected the expected value
      * @param tolerance the allowed difference
      * @return this assert
-     * @throws AssertionError if the actual value is null, empty, NaN or not close
+     * @throws AssertException if the actual value is null, empty, NaN or not close
      * @throws IllegalArgumentException if {@code expected} is NaN or {@code tolerance} is null
      */
     public OptionalDoubleAssert hasValueCloseTo(double expected, Tolerance tolerance) {

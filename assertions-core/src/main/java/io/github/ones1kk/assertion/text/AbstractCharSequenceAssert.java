@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.text;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.message.Fact;
@@ -47,7 +48,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * Verifies that the actual text is empty.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not empty
+     * @throws AssertException if the actual value is null or not empty
      */
     public SELF isEmpty() {
         return expect(a -> a.length() == 0, Fact.statement("expected to be empty"));
@@ -57,7 +58,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * Verifies that the actual text is not empty.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public SELF isNotEmpty() {
         return expect(a -> a.length() > 0, Fact.statement("expected not to be empty"));
@@ -67,7 +68,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * Verifies that the actual text is null or empty.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is not empty
+     * @throws AssertException if the actual value is not empty
      */
     public SELF isNullOrEmpty() {
         A a = actual;
@@ -81,7 +82,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * Verifies that the actual text is empty or contains only whitespace ({@link Character#isWhitespace(int)}).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains a non-whitespace character
+     * @throws AssertException if the actual value is null or contains a non-whitespace character
      */
     public SELF isBlank() {
         return expect(AbstractCharSequenceAssert::blank, Fact.statement("expected to be blank"));
@@ -91,7 +92,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * Verifies that the actual text contains a non-whitespace character.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or blank
+     * @throws AssertException if the actual value is null or blank
      */
     public SELF isNotBlank() {
         return expect(a -> !blank(a), Fact.statement("expected not to be blank"));
@@ -102,7 +103,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param expected the expected length
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another length
+     * @throws AssertException if the actual value is null or has another length
      * @throws IllegalArgumentException if {@code expected} is negative
      */
     public SELF hasLength(int expected) {
@@ -116,7 +117,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * @param min the minimum length
      * @param max the maximum length
      * @return this assert
-     * @throws AssertionError if the actual value is null or its length is outside the range
+     * @throws AssertException if the actual value is null or its length is outside the range
      * @throws IllegalArgumentException if a bound is negative or {@code min} is greater than {@code max}
      */
     public SELF hasLengthBetween(int min, int max) {
@@ -133,7 +134,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param expected the expected text; may be null
      * @return this assert
-     * @throws AssertionError if the texts differ
+     * @throws AssertException if the texts differ
      */
     public SELF isEqualToIgnoringCase(@Nullable CharSequence expected) {
         return equalOrFail(expected, equalIgnoringCase(actual, expected), "expected (ignoring case)");
@@ -144,7 +145,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param other the text the actual value must differ from; may be null
      * @return this assert
-     * @throws AssertionError if the texts are equal ignoring case
+     * @throws AssertException if the texts are equal ignoring case
      */
     public SELF isNotEqualToIgnoringCase(@Nullable CharSequence other) {
         if (Chain.skipped(this) || !equalIgnoringCase(actual, other)) {
@@ -158,7 +159,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param expected the expected text; may be null
      * @return this assert
-     * @throws AssertionError if the texts differ
+     * @throws AssertException if the texts differ
      */
     public SELF isEqualToIgnoringWhitespace(@Nullable CharSequence expected) {
         A a = actual;
@@ -173,7 +174,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param expected the expected text; may be null
      * @return this assert
-     * @throws AssertionError if the texts differ
+     * @throws AssertException if the texts differ
      */
     public SELF isEqualToNormalizingWhitespace(@Nullable CharSequence expected) {
         A a = actual;
@@ -187,7 +188,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param values the expected substrings
      * @return this assert
-     * @throws AssertionError if the actual value is null or a value is missing
+     * @throws AssertException if the actual value is null or a value is missing
      * @throws IllegalArgumentException if {@code values} is null, empty or contains null
      */
     public SELF contains(CharSequence... values) {
@@ -206,7 +207,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param values the candidate substrings
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains none of the values
+     * @throws AssertException if the actual value is null or contains none of the values
      * @throws IllegalArgumentException if {@code values} is null, empty or contains null
      */
     public SELF containsAnyOf(CharSequence... values) {
@@ -220,7 +221,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param value the substring
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains the value zero times or more than once
+     * @throws AssertException if the actual value is null or contains the value zero times or more than once
      * @throws IllegalArgumentException if {@code value} is null or empty
      */
     public SELF containsOnlyOnce(CharSequence value) {
@@ -235,7 +236,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param value the substring
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not contain the value
+     * @throws AssertException if the actual value is null or does not contain the value
      * @throws IllegalArgumentException if {@code value} is null
      */
     public SELF containsIgnoringCase(CharSequence value) {
@@ -248,7 +249,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param values the forbidden substrings
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains one of the values
+     * @throws AssertException if the actual value is null or contains one of the values
      * @throws IllegalArgumentException if {@code values} is null, empty or contains null
      */
     public SELF doesNotContain(CharSequence... values) {
@@ -267,7 +268,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param value the forbidden substring
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains the value
+     * @throws AssertException if the actual value is null or contains the value
      * @throws IllegalArgumentException if {@code value} is null
      */
     public SELF doesNotContainIgnoringCase(CharSequence value) {
@@ -280,7 +281,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param prefix the prefix
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not start with the prefix
+     * @throws AssertException if the actual value is null or does not start with the prefix
      * @throws IllegalArgumentException if {@code prefix} is null
      */
     public SELF startsWith(CharSequence prefix) {
@@ -293,7 +294,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param prefix the prefix
      * @return this assert
-     * @throws AssertionError if the actual value is null or starts with the prefix
+     * @throws AssertException if the actual value is null or starts with the prefix
      * @throws IllegalArgumentException if {@code prefix} is null
      */
     public SELF doesNotStartWith(CharSequence prefix) {
@@ -306,7 +307,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param prefix the prefix
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not start with the prefix
+     * @throws AssertException if the actual value is null or does not start with the prefix
      * @throws IllegalArgumentException if {@code prefix} is null
      */
     public SELF startsWithIgnoringCase(CharSequence prefix) {
@@ -319,7 +320,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param suffix the suffix
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not end with the suffix
+     * @throws AssertException if the actual value is null or does not end with the suffix
      * @throws IllegalArgumentException if {@code suffix} is null
      */
     public SELF endsWith(CharSequence suffix) {
@@ -332,7 +333,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param suffix the suffix
      * @return this assert
-     * @throws AssertionError if the actual value is null or ends with the suffix
+     * @throws AssertException if the actual value is null or ends with the suffix
      * @throws IllegalArgumentException if {@code suffix} is null
      */
     public SELF doesNotEndWith(CharSequence suffix) {
@@ -345,7 +346,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param suffix the suffix
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not end with the suffix
+     * @throws AssertException if the actual value is null or does not end with the suffix
      * @throws IllegalArgumentException if {@code suffix} is null
      */
     public SELF endsWithIgnoringCase(CharSequence suffix) {
@@ -359,7 +360,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param regex the regular expression
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not match
+     * @throws AssertException if the actual value is null or does not match
      * @throws IllegalArgumentException if {@code regex} is null or invalid
      */
     public SELF matches(String regex) {
@@ -372,7 +373,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param pattern the pattern
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not match
+     * @throws AssertException if the actual value is null or does not match
      * @throws IllegalArgumentException if {@code pattern} is null
      */
     public SELF matches(Pattern pattern) {
@@ -385,7 +386,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param regex the regular expression
      * @return this assert
-     * @throws AssertionError if the actual value is null or matches
+     * @throws AssertException if the actual value is null or matches
      * @throws IllegalArgumentException if {@code regex} is null or invalid
      */
     public SELF doesNotMatch(String regex) {
@@ -398,7 +399,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param pattern the pattern
      * @return this assert
-     * @throws AssertionError if the actual value is null or matches
+     * @throws AssertException if the actual value is null or matches
      * @throws IllegalArgumentException if {@code pattern} is null
      */
     public SELF doesNotMatch(Pattern pattern) {
@@ -411,7 +412,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param regex the regular expression
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains no match
+     * @throws AssertException if the actual value is null or contains no match
      * @throws IllegalArgumentException if {@code regex} is null or invalid
      */
     public SELF containsPattern(String regex) {
@@ -424,7 +425,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param pattern the pattern
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains no match
+     * @throws AssertException if the actual value is null or contains no match
      * @throws IllegalArgumentException if {@code pattern} is null
      */
     public SELF containsPattern(Pattern pattern) {
@@ -437,7 +438,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param regex the regular expression
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains a match
+     * @throws AssertException if the actual value is null or contains a match
      * @throws IllegalArgumentException if {@code regex} is null or invalid
      */
     public SELF doesNotContainPattern(String regex) {
@@ -450,7 +451,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      *
      * @param pattern the pattern
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains a match
+     * @throws AssertException if the actual value is null or contains a match
      * @throws IllegalArgumentException if {@code pattern} is null
      */
     public SELF doesNotContainPattern(Pattern pattern) {

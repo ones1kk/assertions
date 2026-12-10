@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.time;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.message.Fact;
 import java.time.Duration;
@@ -49,7 +50,7 @@ public abstract class AbstractTimeBasedAssert<SELF extends AbstractTimeBasedAsse
      * @param expected the expected value
      * @param tolerance the allowed difference
      * @return this assert
-     * @throws AssertionError if the actual value is null or further away
+     * @throws AssertException if the actual value is null or further away
      * @throws IllegalArgumentException if an argument is null or {@code tolerance} is negative
      */
     public SELF isCloseTo(T expected, Duration tolerance) {
@@ -65,7 +66,7 @@ public abstract class AbstractTimeBasedAssert<SELF extends AbstractTimeBasedAsse
      * @param expected the value the actual value must be far from
      * @param tolerance the difference that counts as close
      * @return this assert
-     * @throws AssertionError if the actual value is null or close
+     * @throws AssertException if the actual value is null or close
      * @throws IllegalArgumentException if an argument is null or {@code tolerance} is negative
      */
     public SELF isNotCloseTo(T expected, Duration tolerance) {

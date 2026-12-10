@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.throwable;
 
 import io.github.ones1kk.assertion.core.ThrowingRunnable;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.message.Fact;
@@ -63,7 +64,7 @@ public final class ThrowableTypeAssert<T extends Throwable> {
      *
      * @param code the code to run
      * @return an assert on the thrown throwable
-     * @throws AssertionError if nothing is thrown or the thrown object is not an instance of the expected type
+     * @throws AssertException if nothing is thrown or the thrown object is not an instance of the expected type
      * @throws IllegalArgumentException if {@code code} is null
      */
     public ThrowableAssert<T> isThrownBy(ThrowingRunnable code) {
@@ -75,10 +76,10 @@ public final class ThrowableTypeAssert<T extends Throwable> {
         Chain chain = Chain.of(failed);
         if (thrown == null) {
             chain.report(new Fact[] {Fact.of("expected to be thrown", type), Fact.statement("but nothing was thrown")},
-                    null, false, null, null, null);
+                    null, null);
         } else {
             chain.report(new Fact[] {Fact.of("expected thrown exception to be an instance of", type), Fact.of("but was", thrown)},
-                    null, false, null, null, thrown);
+                    null, thrown);
         }
         chain.skip();
         return failed;

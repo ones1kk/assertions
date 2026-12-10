@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.lang;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.message.Fact;
 import org.jspecify.annotations.Nullable;
 
@@ -36,7 +37,7 @@ public final class BooleanAssert extends AbstractAssert<BooleanAssert, Boolean> 
      * Verifies that the actual value is {@code true}.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or {@code false}
+     * @throws AssertException if the actual value is null or {@code false}
      */
     public BooleanAssert isTrue() {
         return expect(b -> b, Fact.of("expected", true));
@@ -46,7 +47,7 @@ public final class BooleanAssert extends AbstractAssert<BooleanAssert, Boolean> 
      * Verifies that the actual value is {@code false}.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or {@code true}
+     * @throws AssertException if the actual value is null or {@code true}
      */
     public BooleanAssert isFalse() {
         return expect(b -> !b, Fact.of("expected", false));

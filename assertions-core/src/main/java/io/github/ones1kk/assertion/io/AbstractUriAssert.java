@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.io;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.message.Fact;
 import java.util.List;
@@ -53,7 +54,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      *
      * @param expected the expected scheme
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another scheme
+     * @throws AssertException if the actual value is null or has another scheme
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasScheme(String expected) {
@@ -66,7 +67,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      *
      * @param expected the expected host
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another host
+     * @throws AssertException if the actual value is null or has another host
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasHost(String expected) {
@@ -78,7 +79,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      * Verifies that there is no host (null or empty).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has a host
+     * @throws AssertException if the actual value is null or has a host
      */
     public SELF hasNoHost() {
         return expectNo("host", a -> blank(host(a)), this::host);
@@ -89,7 +90,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      *
      * @param expected the expected port
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another port
+     * @throws AssertException if the actual value is null or has another port
      */
     public SELF hasPort(int expected) {
         return expectValue("port", expected, this::port);
@@ -99,7 +100,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      * Verifies that there is no port ({@code -1}).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has a port
+     * @throws AssertException if the actual value is null or has a port
      */
     public SELF hasNoPort() {
         return expectNo("port", a -> port(a) == -1, this::port);
@@ -110,7 +111,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      *
      * @param expected the expected path
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another path
+     * @throws AssertException if the actual value is null or has another path
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasPath(String expected) {
@@ -122,7 +123,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      * Verifies that there is no path (null or empty).
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has a path
+     * @throws AssertException if the actual value is null or has a path
      */
     public SELF hasNoPath() {
         return expectNo("path", a -> blank(path(a)), this::path);
@@ -133,7 +134,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      *
      * @param expected the expected query
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another query
+     * @throws AssertException if the actual value is null or has another query
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasQuery(String expected) {
@@ -145,7 +146,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      * Verifies that there is no query.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has a query
+     * @throws AssertException if the actual value is null or has a query
      */
     public SELF hasNoQuery() {
         return expectNo("query", a -> query(a) == null, this::query);
@@ -156,7 +157,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      *
      * @param expected the expected fragment
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another fragment
+     * @throws AssertException if the actual value is null or has another fragment
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF hasFragment(String expected) {
@@ -168,7 +169,7 @@ public abstract class AbstractUriAssert<SELF extends AbstractUriAssert<SELF, A>,
      * Verifies that there is no fragment.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has a fragment
+     * @throws AssertException if the actual value is null or has a fragment
      */
     public SELF hasNoFragment() {
         return expectNo("fragment", a -> fragment(a) == null, this::fragment);

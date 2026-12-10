@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.optional;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.message.Fact;
 import java.util.OptionalLong;
@@ -38,7 +39,7 @@ public final class OptionalLongAssert extends AbstractAssert<OptionalLongAssert,
      * Verifies that a value is present.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public OptionalLongAssert isPresent() {
         return expect(OptionalLong::isPresent, Fact.statement("expected to be present"));
@@ -48,7 +49,7 @@ public final class OptionalLongAssert extends AbstractAssert<OptionalLongAssert,
      * Verifies that no value is present.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or present
+     * @throws AssertException if the actual value is null or present
      */
     public OptionalLongAssert isEmpty() {
         return expect(OptionalLong::isEmpty, Fact.statement("expected to be empty"));
@@ -59,7 +60,7 @@ public final class OptionalLongAssert extends AbstractAssert<OptionalLongAssert,
      *
      * @param expected the expected value
      * @return this assert
-     * @throws AssertionError if the actual value is null, empty or holds another value
+     * @throws AssertException if the actual value is null, empty or holds another value
      */
     public OptionalLongAssert hasValue(long expected) {
         if (Chain.skipped(this)) {

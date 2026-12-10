@@ -27,7 +27,8 @@ public interface ThrowingConsumer<T> {
      * Checks {@code value}.
      *
      * @param value the value to check
-     * @throws Throwable an {@link AssertionError} when a requirement is not met, or anything else the code throws
+     * @throws Throwable the exception of a failed check when a requirement is not met, or anything else the code
+     *         throws; only the exception the library threw for a failed check counts as a failed requirement
      */
     void accept(T value) throws Throwable;
 }

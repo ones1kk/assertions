@@ -22,6 +22,8 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertFails;
 import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.testing.TestSupport;
 import java.util.List;
 import java.util.function.Function;
@@ -29,7 +31,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.opentest4j.AssertionFailedError;
 
 class DoubleAssertTest {
 
@@ -63,7 +64,7 @@ class DoubleAssertTest {
     @ParameterizedTest
     @MethodSource("nanFailures")
     void nanActualFails(String facts, Function<DoubleAssert, Object> assertion) {
-        AssertionFailedError e = TestSupport.assertFailsMatching(".*", h -> assertion.apply(h.on(that(NAN))));
+        AssertException e = TestSupport.assertFailsMatching(".*", h -> assertion.apply(h.on(that(NAN))));
         String[] lines = e.getMessage().split("\n");
         String[] factLines = facts.split("\n");
         for (int i = 0; i < factLines.length; i++) {
@@ -162,10 +163,10 @@ class DoubleAssertTest {
     void equality() {
         that(1.5).isEqualTo(1.5).isNotEqualTo(1.6);
         that((Double) null).isNotEqualTo(1.0);
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected: 1.6
                 but was : 1.5""", h -> h.on(that(1.5)).isEqualTo(1.6));
-        assertEquals("1.6", e.getExpected().getStringRepresentation());
+        assertEquals(new Failure.Detail("expected", "1.6"), e.failure().details().get(0));
         assertFails("""
                 expected not to be equal to: 1.5
                 but was                    : 1.5""", h -> h.on(that(1.5)).isNotEqualTo(1.5));

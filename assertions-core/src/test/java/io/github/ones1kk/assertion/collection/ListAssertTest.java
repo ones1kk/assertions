@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.ones1kk.assertion.Asserts;
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.internal.Args;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -30,7 +32,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 class ListAssertTest {
 
@@ -174,12 +175,12 @@ class ListAssertTest {
                 expected to contain only: ["a"]
                 unexpected              : ["b"]
                 but was                 : ["a", "b", "a"]""", h -> h.on(that(dup)).hasSameElementsAs(List.of("a")));
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected to contain exactly (in order): ["a", "c", "b"]
                 first difference at index             : 1
                 but was                               : ["a", "b", "c"]""", h -> h.on(that(ABC)).containsExactly("a", "c", "b"));
-        assertEquals("[\"a\", \"c\", \"b\"]", e.getExpected().getStringRepresentation());
-        assertEquals("[\"a\", \"b\", \"c\"]", e.getActual().getStringRepresentation());
+        assertEquals(new Failure.Detail("expected to contain exactly (in order)", "[\"a\", \"c\", \"b\"]"), e.failure().details().get(0));
+        assertEquals(new Failure.Detail("but was", "[\"a\", \"b\", \"c\"]"), e.failure().details().get(2));
         assertFails("""
                 expected to contain exactly (in order): ["a", "b"]
                 first difference at index             : 2
@@ -297,7 +298,7 @@ class ListAssertTest {
                   but was: "c"
                 but was    : ["", "b", "c"]""", h -> h.on(that(List.of("", "b", "c"))).allSatisfy(s -> that(s).isBlank()));
         List<Integer> twelve = IntStream.range(0, 12).boxed().collect(Collectors.toList());
-        AssertionFailedError e = assertFails("""
+        AssertException e = assertFails("""
                 expected all elements to satisfy the given requirements
                 element [1] : 1
                   expected to be zero

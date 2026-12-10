@@ -18,6 +18,7 @@ package io.github.ones1kk.assertion.collection;
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.core.AssertFactory;
 import io.github.ones1kk.assertion.core.ThrowingConsumer;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Elements;
@@ -59,7 +60,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * Verifies that the map is empty.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has entries
+     * @throws AssertException if the actual value is null or has entries
      */
     public SELF isEmpty() {
         return expect(Map::isEmpty, Fact.statement("expected to be empty"));
@@ -69,7 +70,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * Verifies that the map has at least one entry.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public SELF isNotEmpty() {
         return expect(a -> !a.isEmpty(), Fact.statement("expected not to be empty"));
@@ -79,7 +80,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * Verifies that the actual value is null or empty.
      *
      * @return this assert
-     * @throws AssertionError if the map has entries
+     * @throws AssertException if the map has entries
      */
     public SELF isNullOrEmpty() {
         A a = actual;
@@ -94,7 +95,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param expected the expected size
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another size
+     * @throws AssertException if the actual value is null or has another size
      * @throws IllegalArgumentException if {@code expected} is negative
      */
     public SELF hasSize(int expected) {
@@ -107,7 +108,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param size the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not larger
+     * @throws AssertException if the actual value is null or not larger
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public SELF hasSizeGreaterThan(int size) {
@@ -120,7 +121,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param size the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or smaller
+     * @throws AssertException if the actual value is null or smaller
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public SELF hasSizeGreaterThanOrEqualTo(int size) {
@@ -133,7 +134,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param size the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not smaller
+     * @throws AssertException if the actual value is null or not smaller
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public SELF hasSizeLessThan(int size) {
@@ -146,7 +147,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param size the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or larger
+     * @throws AssertException if the actual value is null or larger
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public SELF hasSizeLessThanOrEqualTo(int size) {
@@ -160,7 +161,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @param min the minimum size
      * @param max the maximum size
      * @return this assert
-     * @throws AssertionError if the actual value is null or its size is outside the range
+     * @throws AssertException if the actual value is null or its size is outside the range
      * @throws IllegalArgumentException if a bound is negative or {@code min} is greater than {@code max}
      */
     public SELF hasSizeBetween(int min, int max) {
@@ -176,7 +177,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param other the map whose size is expected
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another size
+     * @throws AssertException if the actual value is null or has another size
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF hasSameSizeAs(Map<?, ?> other) {
@@ -190,7 +191,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param key the key
      * @return this assert
-     * @throws AssertionError if the actual value is null or lacks the key
+     * @throws AssertException if the actual value is null or lacks the key
      */
     public SELF containsKey(K key) {
         return expect(a -> hasKey(a, key), Fact.of("expected to contain key", key));
@@ -201,7 +202,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param keys the keys
      * @return this assert
-     * @throws AssertionError if the actual value is null or a key is missing
+     * @throws AssertException if the actual value is null or a key is missing
      * @throws IllegalArgumentException if {@code keys} is null or empty
      */
     @SafeVarargs
@@ -216,7 +217,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param key the key
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains the key
+     * @throws AssertException if the actual value is null or contains the key
      */
     public SELF doesNotContainKey(K key) {
         return expect(a -> !hasKey(a, key), Fact.of("expected not to contain key", key));
@@ -227,7 +228,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param keys the keys
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains one of the keys
+     * @throws AssertException if the actual value is null or contains one of the keys
      * @throws IllegalArgumentException if {@code keys} is null or empty
      */
     @SafeVarargs
@@ -242,7 +243,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param keys the keys; may be empty
      * @return this assert
-     * @throws AssertionError if the actual value is null, a key is missing or a key is unexpected
+     * @throws AssertException if the actual value is null, a key is missing or a key is unexpected
      * @throws IllegalArgumentException if {@code keys} is null
      */
     @SafeVarargs
@@ -268,7 +269,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param value the value; may be null
      * @return this assert
-     * @throws AssertionError if the actual value is null or lacks the value
+     * @throws AssertException if the actual value is null or lacks the value
      */
     public SELF containsValue(V value) {
         return expect(a -> hasValue(a, value), Fact.of("expected to contain value", value));
@@ -279,7 +280,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param values the values
      * @return this assert
-     * @throws AssertionError if the actual value is null or a value is missing
+     * @throws AssertException if the actual value is null or a value is missing
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     @SafeVarargs
@@ -294,7 +295,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param value the value; may be null
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains the value
+     * @throws AssertException if the actual value is null or contains the value
      */
     public SELF doesNotContainValue(V value) {
         return expect(a -> !hasValue(a, value), Fact.of("expected not to contain value", value));
@@ -306,7 +307,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @param key the key
      * @param value the value
      * @return this assert
-     * @throws AssertionError if the actual value is null, lacks the key or maps it to another value
+     * @throws AssertException if the actual value is null, lacks the key or maps it to another value
      */
     public SELF containsEntry(K key, V value) {
         return expect(a -> hasEntry(a, key, value),
@@ -320,7 +321,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @param key the key
      * @param value the value
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains the entry
+     * @throws AssertException if the actual value is null or contains the entry
      */
     public SELF doesNotContainEntry(K key, V value) {
         return expect(a -> !hasEntry(a, key, value),
@@ -332,7 +333,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param entries the entries, for example {@code entry("k", 1)}
      * @return this assert
-     * @throws AssertionError if the actual value is null or an entry is missing
+     * @throws AssertException if the actual value is null or an entry is missing
      * @throws IllegalArgumentException if {@code entries} is null, empty or contains null
      */
     @SafeVarargs
@@ -347,7 +348,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param entries the entries; may be empty
      * @return this assert
-     * @throws AssertionError if the actual value is null, an entry is missing or an entry is unexpected
+     * @throws AssertException if the actual value is null, an entry is missing or an entry is unexpected
      * @throws IllegalArgumentException if {@code entries} is null or contains null
      */
     @SafeVarargs
@@ -374,7 +375,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param other the expected entries
      * @return this assert
-     * @throws AssertionError if the actual value is null or an entry is missing
+     * @throws AssertException if the actual value is null or an entry is missing
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF containsAllEntriesOf(Map<? extends K, ? extends V> other) {
@@ -388,7 +389,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @param key the key
      * @param requirements the requirements on the value, written as nested assertions
      * @return this assert
-     * @throws AssertionError if the actual value is null, lacks the key or the value fails
+     * @throws AssertException if the actual value is null, lacks the key or the value fails
      * @throws IllegalArgumentException if {@code requirements} is null
      */
     public SELF hasEntrySatisfying(K key, ThrowingConsumer<? super V> requirements) {
@@ -401,7 +402,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
             return fail(Fact.of("expected to contain key", key));
         }
         V value = valueOf(a, key);
-        AssertionError error = Nested.check(() -> requirements.accept(value));
+        RuntimeException error = Nested.check(() -> requirements.accept(value));
         if (error == null) {
             return self();
         }
@@ -416,7 +417,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param requirements the requirements on a key and its value, written as nested assertions
      * @return this assert
-     * @throws AssertionError if the actual value is null or an entry fails
+     * @throws AssertException if the actual value is null or an entry fails
      * @throws IllegalArgumentException if {@code requirements} is null
      */
     public SELF allSatisfy(BiConsumer<? super K, ? super V> requirements) {
@@ -432,11 +433,10 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
         List<Nested.NestedFailure> failures = new ArrayList<>();
         int index = 0;
         for (Map.Entry<? extends K, ? extends V> entry : a.entrySet()) {
-            try {
-                requirements.accept(entry.getKey(), entry.getValue());
-            } catch (AssertionError e) {
+            RuntimeException error = Nested.check(() -> requirements.accept(entry.getKey(), entry.getValue()));
+            if (error != null) {
                 failures.add(new Nested.NestedFailure("entry [" + index + "]",
-                        new AbstractMap.SimpleImmutableEntry<>(entry.getKey(), entry.getValue()), e));
+                        new AbstractMap.SimpleImmutableEntry<>(entry.getKey(), entry.getValue()), error));
             }
             index++;
         }
@@ -454,7 +454,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      *
      * @param key the key
      * @return the new assert
-     * @throws AssertionError if the actual value is null or lacks the key
+     * @throws AssertException if the actual value is null or lacks the key
      */
     public ObjectAssert<V> extractingByKey(K key) {
         return extractingByKey(key, ObjectAssert::new);
@@ -467,7 +467,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @param factory creates the new assert
      * @param <S> the type of the new assert
      * @return the new assert
-     * @throws AssertionError if the actual value is null or lacks the key
+     * @throws AssertException if the actual value is null or lacks the key
      * @throws IllegalArgumentException if {@code factory} is null
      */
     public <S extends AbstractAssert<?, ?>> S extractingByKey(K key, AssertFactory<V, S> factory) {

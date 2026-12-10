@@ -15,12 +15,12 @@
  */
 /** Fluent, typed runtime checks. */
 module io.github.ones1kk.assertion {
-    requires transitive org.opentest4j;
     requires static transitive org.jspecify;
 
     exports io.github.ones1kk.assertion;
     exports io.github.ones1kk.assertion.collection;
     exports io.github.ones1kk.assertion.core;
+    exports io.github.ones1kk.assertion.failure;
     exports io.github.ones1kk.assertion.io;
     exports io.github.ones1kk.assertion.lang;
     exports io.github.ones1kk.assertion.message;

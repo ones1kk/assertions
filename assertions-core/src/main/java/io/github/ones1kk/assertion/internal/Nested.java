@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.internal;
 
 import io.github.ones1kk.assertion.message.Fact;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -31,22 +32,38 @@ public final class Nested {
     }
 
     /** A failed nested requirement: what was checked and how it failed. */
-    public record NestedFailure(String label, @Nullable Object subject, AssertionError error) {
+    public record NestedFailure(String label, @Nullable Object subject, RuntimeException error) {
     }
 
     private static final int MAX_NESTED = 10;
 
+    // the failure this library threw last on this thread; written only when a check fails
+    private static final ThreadLocal<WeakReference<RuntimeException>> LAST = new ThreadLocal<>();
+
     private Nested() {
     }
 
-    /** Runs a requirement; returns its assertion failure or null. Other throwables propagate, checked ones wrapped. */
-    public static @Nullable AssertionError check(Action action) {
+    /** Records {@code failure} as the failure this library throws now on this thread. */
+    public static void thrown(RuntimeException failure) {
+        LAST.set(new WeakReference<>(failure));
+    }
+
+    /**
+     * Runs a requirement; returns its failure or null. A failure is an exception that this library threw for a failed
+     * check, recognized by identity whatever its type. Other throwables propagate, checked ones wrapped.
+     */
+    public static @Nullable RuntimeException check(Action action) {
         try {
             action.run();
             return null;
-        } catch (AssertionError e) {
-            return e;
-        } catch (RuntimeException | Error e) {
+        } catch (RuntimeException e) {
+            WeakReference<RuntimeException> last = LAST.get();
+            if (last != null && last.get() == e) {
+                LAST.remove();
+                return e;
+            }
+            throw e;
+        } catch (Error e) {
             throw e;
         } catch (Throwable t) {
             throw new RuntimeException(t);

@@ -20,6 +20,8 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertFails;
 import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -27,7 +29,6 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.opentest4j.AssertionFailedError;
 
 class PathAssertTest {
 
@@ -136,10 +137,10 @@ class PathAssertTest {
         that(text).hasContent("héllo").hasContent("héllo", StandardCharsets.UTF_8).hasBinaryContent("héllo".getBytes(StandardCharsets.UTF_8));
         Path latin = Files.writeString(dir.resolve("latin.txt"), "é", StandardCharsets.ISO_8859_1);
         that(latin).hasContent("é", StandardCharsets.ISO_8859_1).hasBinaryContent(new byte[] {(byte) 0xE9});
-        AssertionFailedError e = assertFails("expected content: \"bye\"\nactual content  : \"héllo\"\nbut was         : " + text,
+        AssertException e = assertFails("expected content: \"bye\"\nactual content  : \"héllo\"\nbut was         : " + text,
                 h -> h.on(that(text)).hasContent("bye"));
-        assertEquals("\"bye\"", e.getExpected().getStringRepresentation());
-        assertEquals("\"héllo\"", e.getActual().getStringRepresentation());
+        assertEquals(new Failure.Detail("expected content", "\"bye\""), e.failure().details().get(0));
+        assertEquals(new Failure.Detail("actual content", "\"héllo\""), e.failure().details().get(1));
         assertFails("expected content: \"x\"\nnot a regular file\nbut was         : " + dir, h -> h.on(that(dir)).hasContent("x"));
         assertFails("expected binary content: [1]\nactual binary content  : [-23]\nbut was                : " + latin,
                 h -> h.on(that(latin)).hasBinaryContent(new byte[] {1}));

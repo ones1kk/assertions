@@ -25,8 +25,9 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.io.FileAssert;
 import io.github.ones1kk.assertion.testing.Seam;
 import java.io.File;
@@ -44,7 +45,6 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.opentest4j.AssertionFailedError;
 
 /**
  * One method per finding of the code review of 1.0.0. The method name starts with the finding id. Findings e, M12 and
@@ -156,15 +156,15 @@ class ReviewRegressionTest {
     }
 
     @Test
-    void h8_failureIsNotAnException() {
-        AssertionError error = assertThrows(AssertionError.class, () -> {
-            try {
-                that(false).isTrue();
-            } catch (Exception swallowed) {
-                // a failure must not be caught here
-            }
-        });
-        assertSame(AssertionFailedError.class, error.getClass());
+    void h8_failureIsARuntimeExceptionThatExceptionBoundariesCatch() {
+        Exception caught = null;
+        try {
+            that(false).isTrue();
+        } catch (Exception e) {
+            caught = e;
+        }
+        assertSame(AssertException.class, caught == null ? null : caught.getClass());
+        assertTrue(caught instanceof RuntimeException);
     }
 
     @Test
@@ -220,7 +220,7 @@ class ReviewRegressionTest {
             facts.forEach(f -> out.append(f.label()).append('=').append(f.valueText(r)).append('|'));
             return out.toString();
         }).isGreaterThan(10));
-        AssertionFailedError e = assertFails("[x]\nexpected: 2\nbut was : 1", h -> h.on(that(1)).as("x").isEqualTo(2));
+        AssertException e = assertFails("[x]\nexpected: 2\nbut was : 1", h -> h.on(that(1)).as("x").isEqualTo(2));
         assertFalse(e.getMessage().contains("\u001b"));
     }
 
@@ -236,8 +236,8 @@ class ReviewRegressionTest {
                 h -> h.on(that((java.time.Instant) null)).isBefore(java.time.Instant.EPOCH),
                 h -> h.on(that((URI) null)).hasNoPath());
         for (Consumer<Seam> chain : chains) {
-            AssertionFailedError e = assertFailsMatching("expected.*\nbut was *: null", chain::accept);
-            assertSame(AssertionFailedError.class, e.getClass());
+            AssertException e = assertFailsMatching("expected.*\nbut was *: null", chain::accept);
+            assertSame(AssertException.class, e.getClass());
         }
     }
 

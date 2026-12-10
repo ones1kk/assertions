@@ -17,6 +17,7 @@ package io.github.ones1kk.assertion.object;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.core.AssertFactory;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.message.Fact;
 import java.util.function.Function;
@@ -45,7 +46,7 @@ public abstract class AbstractObjectAssert<SELF extends AbstractObjectAssert<SEL
      * @param extractor computes the new value
      * @param <R> the type of the new value
      * @return the new assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      * @throws IllegalArgumentException if {@code extractor} is null
      */
     public <R> ObjectAssert<R> extracting(Function<? super A, ? extends R> extractor) {
@@ -61,7 +62,7 @@ public abstract class AbstractObjectAssert<SELF extends AbstractObjectAssert<SEL
      * @param <R> the type of the new value
      * @param <S> the type of the new assert
      * @return the new assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      * @throws IllegalArgumentException if an argument is null
      */
     public <R, S extends AbstractAssert<?, ?>> S extracting(Function<? super A, ? extends R> extractor,

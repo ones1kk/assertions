@@ -32,7 +32,11 @@ import io.github.ones1kk.assertion.collection.Tuple;
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.core.AssertFactory;
 import io.github.ones1kk.assertion.core.ThrowingRunnable;
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.ExceptionFactory;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.internal.Args;
+import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Defaults;
 import io.github.ones1kk.assertion.internal.Templates;
 import io.github.ones1kk.assertion.internal.Throwables;
@@ -98,7 +102,6 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import org.jspecify.annotations.Nullable;
-import org.opentest4j.AssertionFailedError;
 
 /**
  * The entry point: {@code Asserts.that(actual)}. Each overload returns the assert class for the static type of
@@ -676,7 +679,7 @@ public final class Asserts {
      *
      * @param code the code to run
      * @return an assert on the thrown throwable
-     * @throws AssertionError if nothing is thrown
+     * @throws AssertException if nothing is thrown
      * @throws IllegalArgumentException if {@code code} is null
      */
     public static ThrowableAssert<Throwable> thatThrownBy(ThrowingRunnable code) {
@@ -733,7 +736,7 @@ public final class Asserts {
      * @param code the code to run
      * @param <T> the expected type
      * @return the thrown throwable, or null when nothing is thrown
-     * @throws AssertionError if something that is not an instance of {@code type} is thrown
+     * @throws AssertException if something that is not an instance of {@code type} is thrown
      * @throws IllegalArgumentException if an argument is null
      */
     public static <T extends Throwable> @Nullable T catchThrowableOfType(Class<T> type, ThrowingRunnable code) {
@@ -745,10 +748,8 @@ public final class Asserts {
         if (type.isInstance(thrown)) {
             return type.cast(thrown);
         }
-        String message = Defaults.formatter().format(null,
-                List.of(Fact.of("expected thrown exception to be an instance of", type), Fact.of("but was", thrown)),
-                Defaults.representation());
-        throw new AssertionFailedError(message, thrown);
+        throw Chain.raise(Chain.standalone(Fact.of("expected thrown exception to be an instance of", type),
+                Fact.of("but was", thrown)), thrown);
     }
 
 
@@ -960,12 +961,13 @@ public final class Asserts {
      * @param args the values of the placeholders
      * @param <T> any type
      * @return never returns
-     * @throws AssertionError always
+     * @throws AssertException always
      * @throws IllegalArgumentException if {@code message} is null
      */
     public static <T> T fail(String message, Object... args) {
         Args.notNull(message, "message");
-        throw new AssertionFailedError(Templates.format(message, args == null ? new Object[0] : args));
+        String text = Templates.format(message, args == null ? new Object[0] : args);
+        throw Chain.raise(new Failure(null, null, text, List.of()), null);
     }
 
     // ---- process-wide defaults ----
@@ -990,7 +992,18 @@ public final class Asserts {
         Defaults.setFormatter(Args.notNull(formatter, "formatter"));
     }
 
-    /** Restores the standard representation and message formatter as process-wide defaults. */
+    /**
+     * Sets the exception factory used by every chain that has none of its own, including chains created earlier,
+     * and by {@link #fail(String, Object...)} and {@link #catchThrowableOfType(Class, ThrowingRunnable)}.
+     *
+     * @param factory the exception factory
+     * @throws IllegalArgumentException if {@code factory} is null
+     */
+    public static void setDefaultExceptionFactory(ExceptionFactory factory) {
+        Defaults.setExceptionFactory(Args.notNull(factory, "factory"));
+    }
+
+    /** Restores the standard representation, message formatter and exception factory as process-wide defaults. */
     public static void resetDefaults() {
         Defaults.reset();
     }

@@ -27,11 +27,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
-import org.opentest4j.AssertionFailedError;
 
 class ThrowableAssertTest {
 
@@ -62,12 +63,12 @@ class ThrowableAssertTest {
         that(e).hasMessage("disk full").hasMessageContaining("full").hasMessageNotContaining("cpu").hasMessageStartingWith("disk")
                 .hasMessageEndingWith("full").hasMessageMatching("d.*l").hasMessageMatching(Pattern.compile("disk \\w+"));
         that(new IllegalStateException()).hasMessage(null);
-        AssertionFailedError failure = assertFails("""
+        AssertException failure = assertFails("""
                 expected message: "x"
                 actual message  : "disk full"
                 but was         : java.lang.IllegalStateException: disk full""", h -> h.on(that(new IllegalStateException("disk full"))).hasMessage("x"));
-        assertEquals("\"x\"", failure.getExpected().getStringRepresentation());
-        assertEquals("\"disk full\"", failure.getActual().getStringRepresentation());
+        assertEquals(new Failure.Detail("expected message", "\"x\""), failure.failure().details().get(0));
+        assertEquals(new Failure.Detail("actual message", "\"disk full\""), failure.failure().details().get(1));
         assertEquals(IllegalStateException.class, failure.getCause().getClass());
         assertFails("""
                 expected message to contain: "cpu"
@@ -170,7 +171,7 @@ class ThrowableAssertTest {
     @Test
     void doesNotThrowAnyException() {
         thatCode(() -> { }).doesNotThrowAnyException();
-        AssertionFailedError e = assertThrowsFailure("""
+        AssertException e = assertThrowsFailure("""
                 expected no exception to be thrown
                 but was: java.lang.IllegalStateException: boom""", () -> thatCode(() -> {
                     throw new IllegalStateException("boom");
@@ -214,7 +215,7 @@ class ThrowableAssertTest {
             throw thrown;
         }));
         assertNull(catchThrowableOfType(RuntimeException.class, () -> { }));
-        AssertionFailedError e = assertThrowsFailure("""
+        AssertException e = assertThrowsFailure("""
                 expected thrown exception to be an instance of: java.io.IOException
                 but was                                       : java.lang.IllegalStateException: x""", () -> catchThrowableOfType(IOException.class, () -> {
                     throw thrown;

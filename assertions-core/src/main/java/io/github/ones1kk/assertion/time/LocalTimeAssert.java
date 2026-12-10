@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.time;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.message.Fact;
 import java.time.LocalTime;
 import java.util.Comparator;
@@ -37,7 +38,7 @@ public final class LocalTimeAssert extends AbstractTimeBasedAssert<LocalTimeAsse
      * Verifies that the actual value is {@link LocalTime#MIDNIGHT}.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or another time
+     * @throws AssertException if the actual value is null or another time
      */
     public LocalTimeAssert isMidnight() {
         return expect(t -> areEqual(t, LocalTime.MIDNIGHT), Fact.statement("expected to be midnight"));
@@ -47,7 +48,7 @@ public final class LocalTimeAssert extends AbstractTimeBasedAssert<LocalTimeAsse
      * Verifies that the actual value is {@link LocalTime#NOON}.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or another time
+     * @throws AssertException if the actual value is null or another time
      */
     public LocalTimeAssert isNoon() {
         return expect(t -> areEqual(t, LocalTime.NOON), Fact.statement("expected to be noon"));
@@ -57,7 +58,7 @@ public final class LocalTimeAssert extends AbstractTimeBasedAssert<LocalTimeAsse
      * Verifies that the actual value is before noon.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or noon or later
+     * @throws AssertException if the actual value is null or noon or later
      */
     public LocalTimeAssert isBeforeNoon() {
         return expect(t -> t.isBefore(LocalTime.NOON), Fact.statement("expected to be before noon"));
@@ -67,7 +68,7 @@ public final class LocalTimeAssert extends AbstractTimeBasedAssert<LocalTimeAsse
      * Verifies that the actual value is after noon.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or noon or earlier
+     * @throws AssertException if the actual value is null or noon or earlier
      */
     public LocalTimeAssert isAfterNoon() {
         return expect(t -> t.isAfter(LocalTime.NOON), Fact.statement("expected to be after noon"));

@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.ones1kk.assertion.collection.Tuple;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.number.Tolerance;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,14 +44,15 @@ class ApiSurfaceTest {
             expected = Arrays.stream(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n"))
                     .map(String::trim).filter(s -> !s.isEmpty()).sorted().collect(Collectors.toList());
         }
-        assertEquals(73, expected.size());
+        assertEquals(76, expected.size());
         assertEquals(expected, publicTypes().stream().map(Class::getName).sorted().collect(Collectors.toList()));
     }
 
     @Test
     void leafAssertsHaveOnePublicConstructor() throws Exception {
         for (Class<?> type : publicTypes()) {
-            if (type.getSimpleName().startsWith("Abstract")) {
+            // AssertException is the base of the library's own exceptions
+            if (type.getSimpleName().startsWith("Abstract") || type == AssertException.class) {
                 continue;
             }
             assertTrue(type.isInterface() || Modifier.isFinal(type.getModifiers()), type + " must be final or an interface");

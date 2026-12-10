@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.number;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Numbers;
@@ -46,7 +47,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * Verifies that the actual value is NaN.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not NaN
+     * @throws AssertException if the actual value is null or not NaN
      */
     public SELF isNaN() {
         return expect(Numbers::isNaN, Fact.statement("expected to be NaN"));
@@ -56,7 +57,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * Verifies that the actual value is not NaN.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or NaN
+     * @throws AssertException if the actual value is null or NaN
      */
     public SELF isNotNaN() {
         return expect(a -> !Numbers.isNaN(a), Fact.statement("expected not to be NaN"));
@@ -66,7 +67,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * Verifies that the actual value is neither NaN nor infinite.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or infinite
+     * @throws AssertException if the actual value is null, NaN or infinite
      */
     public SELF isFinite() {
         return expect(Numbers::isFinite, Fact.statement("expected to be finite"));
@@ -76,7 +77,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * Verifies that the actual value is positive or negative infinity.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not infinite
+     * @throws AssertException if the actual value is null or not infinite
      */
     public SELF isInfinite() {
         return expect(a -> Double.isInfinite(a.doubleValue()), Fact.statement("expected to be infinite"));
@@ -88,7 +89,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      *
      * @param expected the expected value
      * @return this assert
-     * @throws AssertionError if the actual value is null or differs
+     * @throws AssertException if the actual value is null or differs
      */
     public SELF isEqualTo(double expected) {
         if (Chain.skipped(this)) {
@@ -108,7 +109,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      *
      * @param other the value the actual value must differ from
      * @return this assert
-     * @throws AssertionError if the values are equal
+     * @throws AssertException if the values are equal
      */
     public SELF isNotEqualTo(double other) {
         A a = actual;
@@ -123,7 +124,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or not less than {@code other}
+     * @throws AssertException if the actual value is null, NaN or not less than {@code other}
      * @throws IllegalArgumentException if {@code other} is NaN
      */
     public SELF isLessThan(double other) {
@@ -137,7 +138,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or greater than {@code other}
+     * @throws AssertException if the actual value is null, NaN or greater than {@code other}
      * @throws IllegalArgumentException if {@code other} is NaN
      */
     public SELF isLessThanOrEqualTo(double other) {
@@ -151,7 +152,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or not greater than {@code other}
+     * @throws AssertException if the actual value is null, NaN or not greater than {@code other}
      * @throws IllegalArgumentException if {@code other} is NaN
      */
     public SELF isGreaterThan(double other) {
@@ -165,7 +166,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or less than {@code other}
+     * @throws AssertException if the actual value is null, NaN or less than {@code other}
      * @throws IllegalArgumentException if {@code other} is NaN
      */
     public SELF isGreaterThanOrEqualTo(double other) {
@@ -180,7 +181,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @param start the lower bound
      * @param end the upper bound
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or outside the range
+     * @throws AssertException if the actual value is null, NaN or outside the range
      * @throws IllegalArgumentException if a bound is NaN or {@code start} is greater than {@code end}
      */
     public SELF isBetween(double start, double end) {
@@ -199,7 +200,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @param start the lower bound
      * @param end the upper bound
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or outside the range
+     * @throws AssertException if the actual value is null, NaN or outside the range
      * @throws IllegalArgumentException if a bound is NaN or {@code start} is not less than {@code end}
      */
     public SELF isStrictlyBetween(double start, double end) {
@@ -220,7 +221,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @param expected the expected value
      * @param tolerance the allowed difference
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or not close
+     * @throws AssertException if the actual value is null, NaN or not close
      * @throws IllegalArgumentException if {@code expected} is NaN or {@code tolerance} is null
      */
     public SELF isCloseTo(double expected, Tolerance tolerance) {
@@ -238,7 +239,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @param expected the value the actual value must be far from
      * @param tolerance the difference that counts as close
      * @return this assert
-     * @throws AssertionError if the actual value is null, NaN or close
+     * @throws AssertException if the actual value is null, NaN or close
      * @throws IllegalArgumentException if {@code expected} is NaN or {@code tolerance} is null
      */
     public SELF isNotCloseTo(double expected, Tolerance tolerance) {

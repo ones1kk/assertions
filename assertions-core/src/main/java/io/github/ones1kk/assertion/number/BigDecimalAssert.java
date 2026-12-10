@@ -15,6 +15,7 @@
  */
 package io.github.ones1kk.assertion.number;
 
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import java.math.BigDecimal;
 import org.jspecify.annotations.Nullable;
@@ -40,7 +41,7 @@ public final class BigDecimalAssert extends AbstractNumberAssert<BigDecimalAsser
      *
      * @param expected the expected value as decimal text
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not compare equal
+     * @throws AssertException if the actual value is null or does not compare equal
      * @throws IllegalArgumentException if {@code expected} is null
      * @throws NumberFormatException if {@code expected} is not a decimal number
      */
@@ -54,7 +55,7 @@ public final class BigDecimalAssert extends AbstractNumberAssert<BigDecimalAsser
      *
      * @param other the value as decimal text
      * @return this assert
-     * @throws AssertionError if the actual value is null or compares equal
+     * @throws AssertException if the actual value is null or compares equal
      * @throws IllegalArgumentException if {@code other} is null
      * @throws NumberFormatException if {@code other} is not a decimal number
      */
@@ -68,7 +69,7 @@ public final class BigDecimalAssert extends AbstractNumberAssert<BigDecimalAsser
      *
      * @param expected the expected scale
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another scale
+     * @throws AssertException if the actual value is null or has another scale
      */
     public BigDecimalAssert hasScale(int expected) {
         return expectValue("scale", expected, BigDecimal::scale);

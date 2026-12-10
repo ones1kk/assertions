@@ -16,6 +16,7 @@
 package io.github.ones1kk.assertion.lang;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.message.Fact;
 import org.jspecify.annotations.Nullable;
@@ -43,7 +44,7 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not less than {@code other}
+     * @throws AssertException if the actual value is null or not less than {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isLessThan(A other) {
@@ -56,7 +57,7 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or greater than {@code other}
+     * @throws AssertException if the actual value is null or greater than {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isLessThanOrEqualTo(A other) {
@@ -69,7 +70,7 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not greater than {@code other}
+     * @throws AssertException if the actual value is null or not greater than {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isGreaterThan(A other) {
@@ -82,7 +83,7 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      *
      * @param other the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or less than {@code other}
+     * @throws AssertException if the actual value is null or less than {@code other}
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isGreaterThanOrEqualTo(A other) {
@@ -97,7 +98,7 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      * @param start the lower bound
      * @param end the upper bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or outside the range
+     * @throws AssertException if the actual value is null or outside the range
      * @throws IllegalArgumentException if a bound is null or {@code start} is greater than {@code end}
      */
     public SELF isBetween(A start, A end) {
@@ -114,7 +115,7 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      * @param start the lower bound
      * @param end the upper bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or outside the range
+     * @throws AssertException if the actual value is null or outside the range
      * @throws IllegalArgumentException if a bound is null or {@code start} is not less than {@code end}
      */
     public SELF isStrictlyBetween(A start, A end) {
@@ -131,7 +132,7 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      *
      * @param expected the expected value
      * @return this assert
-     * @throws AssertionError if the actual value is null or does not compare equal
+     * @throws AssertException if the actual value is null or does not compare equal
      * @throws IllegalArgumentException if {@code expected} is null
      */
     public SELF isEqualByComparingTo(A expected) {
@@ -145,7 +146,7 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      *
      * @param other the value the actual value must differ from
      * @return this assert
-     * @throws AssertionError if the actual value is null or compares equal
+     * @throws AssertException if the actual value is null or compares equal
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF isNotEqualByComparingTo(A other) {

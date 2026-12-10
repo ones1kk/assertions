@@ -18,6 +18,7 @@ package io.github.ones1kk.assertion.collection;
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.core.AssertFactory;
 import io.github.ones1kk.assertion.core.ThrowingConsumer;
+import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Elements;
@@ -92,7 +93,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Verifies that the group is empty.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has elements
+     * @throws AssertException if the actual value is null or has elements
      */
     public SELF isEmpty() {
         return expect(a -> snapshot().isEmpty(), Fact.statement("expected to be empty"));
@@ -102,7 +103,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Verifies that the group has at least one element.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public SELF isNotEmpty() {
         return expect(a -> !snapshot().isEmpty(), Fact.statement("expected not to be empty"));
@@ -112,7 +113,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Verifies that the actual value is null or empty.
      *
      * @return this assert
-     * @throws AssertionError if the group has elements
+     * @throws AssertException if the group has elements
      */
     public SELF isNullOrEmpty() {
         if (Chain.skipped(this) || actual == null || snapshot().isEmpty()) {
@@ -126,7 +127,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param expected the expected size
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another size
+     * @throws AssertException if the actual value is null or has another size
      * @throws IllegalArgumentException if {@code expected} is negative
      */
     public SELF hasSize(int expected) {
@@ -139,7 +140,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param size the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not larger
+     * @throws AssertException if the actual value is null or not larger
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public SELF hasSizeGreaterThan(int size) {
@@ -152,7 +153,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param size the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or smaller
+     * @throws AssertException if the actual value is null or smaller
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public SELF hasSizeGreaterThanOrEqualTo(int size) {
@@ -165,7 +166,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param size the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or not smaller
+     * @throws AssertException if the actual value is null or not smaller
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public SELF hasSizeLessThan(int size) {
@@ -178,7 +179,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param size the bound
      * @return this assert
-     * @throws AssertionError if the actual value is null or larger
+     * @throws AssertException if the actual value is null or larger
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public SELF hasSizeLessThanOrEqualTo(int size) {
@@ -192,7 +193,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @param min the minimum size
      * @param max the maximum size
      * @return this assert
-     * @throws AssertionError if the actual value is null or its size is outside the range
+     * @throws AssertException if the actual value is null or its size is outside the range
      * @throws IllegalArgumentException if a bound is negative or {@code min} is greater than {@code max}
      */
     public SELF hasSizeBetween(int min, int max) {
@@ -208,7 +209,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param other the iterable whose size is expected
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another size
+     * @throws AssertException if the actual value is null or has another size
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF hasSameSizeAs(Iterable<?> other) {
@@ -231,7 +232,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param other the array whose length is expected
      * @return this assert
-     * @throws AssertionError if the actual value is null or has another size
+     * @throws AssertException if the actual value is null or has another size
      * @throws IllegalArgumentException if {@code other} is null
      */
     public SELF hasSameSizeAs(Object[] other) {
@@ -251,7 +252,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected elements; a null element is a value
      * @return this assert
-     * @throws AssertionError if the actual value is null or a value is missing
+     * @throws AssertException if the actual value is null or a value is missing
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     @SafeVarargs
@@ -264,7 +265,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the allowed elements; may be empty
      * @return this assert
-     * @throws AssertionError if the actual value is null, a value is missing or an element is unexpected
+     * @throws AssertException if the actual value is null, a value is missing or an element is unexpected
      * @throws IllegalArgumentException if {@code values} is null
      */
     @SafeVarargs
@@ -277,7 +278,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or a value occurs zero times or more than once
+     * @throws AssertException if the actual value is null or a value occurs zero times or more than once
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     @SafeVarargs
@@ -302,7 +303,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected elements; may be empty
      * @return this assert
-     * @throws AssertionError if the actual value is null or the elements differ
+     * @throws AssertException if the actual value is null or the elements differ
      * @throws IllegalArgumentException if {@code values} is null
      */
     @SafeVarargs
@@ -315,7 +316,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected elements; may be empty
      * @return this assert
-     * @throws AssertionError if the actual value is null or the elements differ
+     * @throws AssertException if the actual value is null or the elements differ
      * @throws IllegalArgumentException if {@code values} is null
      */
     @SafeVarargs
@@ -328,7 +329,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the candidates
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains none of the values
+     * @throws AssertException if the actual value is null or contains none of the values
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     @SafeVarargs
@@ -341,7 +342,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the forbidden elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains one of the values
+     * @throws AssertException if the actual value is null or contains one of the values
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     @SafeVarargs
@@ -354,7 +355,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param sequence the expected run of elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or the sequence is absent
+     * @throws AssertException if the actual value is null or the sequence is absent
      * @throws IllegalArgumentException if {@code sequence} is null or empty
      */
     @SafeVarargs
@@ -369,7 +370,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param subsequence the expected elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or the subsequence is absent
+     * @throws AssertException if the actual value is null or the subsequence is absent
      * @throws IllegalArgumentException if {@code subsequence} is null or empty
      */
     @SafeVarargs
@@ -384,7 +385,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected first elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or starts otherwise
+     * @throws AssertException if the actual value is null or starts otherwise
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     @SafeVarargs
@@ -400,7 +401,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected last elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or ends otherwise
+     * @throws AssertException if the actual value is null or ends otherwise
      * @throws IllegalArgumentException if {@code values} is null or empty
      */
     @SafeVarargs
@@ -419,7 +420,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected elements; may be empty
      * @return this assert
-     * @throws AssertionError if the actual value is null or a value is missing
+     * @throws AssertException if the actual value is null or a value is missing
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF containsAll(Iterable<? extends E> values) {
@@ -431,7 +432,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or the elements differ
+     * @throws AssertException if the actual value is null or the elements differ
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF containsExactlyElementsOf(Iterable<? extends E> values) {
@@ -443,7 +444,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the expected elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or the elements differ
+     * @throws AssertException if the actual value is null or the elements differ
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF containsExactlyInAnyOrderElementsOf(Iterable<? extends E> values) {
@@ -455,7 +456,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the candidates; an empty iterable always fails
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains none of the values
+     * @throws AssertException if the actual value is null or contains none of the values
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF containsAnyElementsOf(Iterable<? extends E> values) {
@@ -467,7 +468,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the forbidden elements
      * @return this assert
-     * @throws AssertionError if the actual value is null or contains one of the values
+     * @throws AssertException if the actual value is null or contains one of the values
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF doesNotContainAnyElementsOf(Iterable<? extends E> values) {
@@ -480,7 +481,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the allowed elements
      * @return this assert
-     * @throws AssertionError if the actual value is null, a value is missing or an element is unexpected
+     * @throws AssertException if the actual value is null, a value is missing or an element is unexpected
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF hasSameElementsAs(Iterable<? extends E> values) {
@@ -492,7 +493,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param values the superset
      * @return this assert
-     * @throws AssertionError if the actual value is null or an element is not among the values
+     * @throws AssertException if the actual value is null or an element is not among the values
      * @throws IllegalArgumentException if {@code values} is null
      */
     public SELF isSubsetOf(Iterable<? extends E> values) {
@@ -508,7 +509,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Verifies that the group contains a null element.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has no null element
+     * @throws AssertException if the actual value is null or has no null element
      */
     public SELF containsNull() {
         return expect(a -> indexOfNull() >= 0, Fact.statement("expected to contain null"));
@@ -518,7 +519,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Verifies that the group contains no null element.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has a null element
+     * @throws AssertException if the actual value is null or has a null element
      */
     public SELF doesNotContainNull() {
         return expect(a -> indexOfNull() < 0, List.of(Fact.statement("expected not to contain null")),
@@ -529,7 +530,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Verifies that no two elements of the group are equal.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or has duplicates
+     * @throws AssertException if the actual value is null or has duplicates
      */
     public SELF doesNotHaveDuplicates() {
         return expect(a -> Elements.duplicates(snapshot(), eq()).isEmpty(),
@@ -541,7 +542,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Verifies that the elements are in natural order. A null or non-{@code Comparable} element fails.
      *
      * @return this assert
-     * @throws AssertionError if the actual value is null or not sorted
+     * @throws AssertException if the actual value is null or not sorted
      */
     public SELF isSorted() {
         return expect(a -> naturalOrderViolation() == -1, List.of(Fact.statement("expected to be sorted in natural order")),
@@ -557,7 +558,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param comparator the order
      * @return this assert
-     * @throws AssertionError if the actual value is null or not sorted
+     * @throws AssertException if the actual value is null or not sorted
      * @throws IllegalArgumentException if {@code comparator} is null
      */
     public SELF isSortedAccordingTo(Comparator<? super E> comparator) {
@@ -574,7 +575,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param predicate the condition
      * @return this assert
-     * @throws AssertionError if the actual value is null or an element does not match
+     * @throws AssertException if the actual value is null or an element does not match
      * @throws IllegalArgumentException if {@code predicate} is null
      */
     public SELF allMatch(Predicate<? super E> predicate) {
@@ -589,7 +590,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param predicate the condition
      * @return this assert
-     * @throws AssertionError if the actual value is null or no element matches
+     * @throws AssertException if the actual value is null or no element matches
      * @throws IllegalArgumentException if {@code predicate} is null
      */
     public SELF anyMatch(Predicate<? super E> predicate) {
@@ -602,7 +603,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param predicate the condition
      * @return this assert
-     * @throws AssertionError if the actual value is null or an element matches
+     * @throws AssertException if the actual value is null or an element matches
      * @throws IllegalArgumentException if {@code predicate} is null
      */
     public SELF noneMatch(Predicate<? super E> predicate) {
@@ -618,7 +619,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param requirements the requirements
      * @return this assert
-     * @throws AssertionError if the actual value is null or an element fails
+     * @throws AssertException if the actual value is null or an element fails
      * @throws IllegalArgumentException if {@code requirements} is null
      */
     public SELF allSatisfy(ThrowingConsumer<? super E> requirements) {
@@ -634,7 +635,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
         List<E> elements = snapshot();
         for (int i = 0; i < elements.size(); i++) {
             E element = elements.get(i);
-            AssertionError error = Nested.check(() -> requirements.accept(element));
+            RuntimeException error = Nested.check(() -> requirements.accept(element));
             if (error != null) {
                 failures.add(new Nested.NestedFailure("element [" + i + "]", element, error));
             }
@@ -647,7 +648,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param requirements the requirements
      * @return this assert
-     * @throws AssertionError if the actual value is null or every element fails
+     * @throws AssertException if the actual value is null or every element fails
      * @throws IllegalArgumentException if {@code requirements} is null
      */
     public SELF anySatisfy(ThrowingConsumer<? super E> requirements) {
@@ -670,7 +671,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param restrictions the restrictions
      * @return this assert
-     * @throws AssertionError if the actual value is null or an element meets the restrictions
+     * @throws AssertException if the actual value is null or an element meets the restrictions
      * @throws IllegalArgumentException if {@code restrictions} is null
      */
     public SELF noneSatisfy(ThrowingConsumer<? super E> restrictions) {
@@ -696,7 +697,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param requirements one requirement per element
      * @return this assert
-     * @throws AssertionError if the actual value is null, the sizes differ or an element fails
+     * @throws AssertException if the actual value is null, the sizes differ or an element fails
      * @throws IllegalArgumentException if {@code requirements} is null or contains null
      */
     @SafeVarargs
@@ -718,7 +719,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
         for (int i = 0; i < elements.size(); i++) {
             E element = elements.get(i);
             ThrowingConsumer<? super E> requirement = requirements[i];
-            AssertionError error = Nested.check(() -> requirement.accept(element));
+            RuntimeException error = Nested.check(() -> requirement.accept(element));
             if (error != null) {
                 failures.add(new Nested.NestedFailure("element [" + i + "]", element, error));
             }
@@ -732,7 +733,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Returns an assert on the first element.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public ObjectAssert<E> first() {
         return first(ObjectAssert::new);
@@ -744,7 +745,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @param factory creates the new assert
      * @param <S> the type of the new assert
      * @return the new assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      * @throws IllegalArgumentException if {@code factory} is null
      */
     public <S extends AbstractAssert<?, ?>> S first(AssertFactory<E, S> factory) {
@@ -757,7 +758,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Returns an assert on the last element.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      */
     public ObjectAssert<E> last() {
         return last(ObjectAssert::new);
@@ -769,7 +770,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @param factory creates the new assert
      * @param <S> the type of the new assert
      * @return the new assert
-     * @throws AssertionError if the actual value is null or empty
+     * @throws AssertException if the actual value is null or empty
      * @throws IllegalArgumentException if {@code factory} is null
      */
     public <S extends AbstractAssert<?, ?>> S last(AssertFactory<E, S> factory) {
@@ -783,7 +784,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param index the index
      * @return the new assert
-     * @throws AssertionError if the actual value is null or has no element at {@code index}
+     * @throws AssertException if the actual value is null or has no element at {@code index}
      * @throws IllegalArgumentException if {@code index} is negative
      */
     public ObjectAssert<E> element(int index) {
@@ -797,7 +798,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @param factory creates the new assert
      * @param <S> the type of the new assert
      * @return the new assert
-     * @throws AssertionError if the actual value is null or has no element at {@code index}
+     * @throws AssertException if the actual value is null or has no element at {@code index}
      * @throws IllegalArgumentException if {@code index} is negative or {@code factory} is null
      */
     public <S extends AbstractAssert<?, ?>> S element(int index, AssertFactory<E, S> factory) {
@@ -811,7 +812,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * Returns an assert on the only element.
      *
      * @return the new assert
-     * @throws AssertionError if the actual value is null or does not have exactly one element
+     * @throws AssertException if the actual value is null or does not have exactly one element
      */
     public ObjectAssert<E> singleElement() {
         return singleElement(ObjectAssert::new);
@@ -823,7 +824,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @param factory creates the new assert
      * @param <S> the type of the new assert
      * @return the new assert
-     * @throws AssertionError if the actual value is null or does not have exactly one element
+     * @throws AssertException if the actual value is null or does not have exactly one element
      * @throws IllegalArgumentException if {@code factory} is null
      */
     public <S extends AbstractAssert<?, ?>> S singleElement(AssertFactory<E, S> factory) {
@@ -839,7 +840,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param predicate the filter
      * @return the new assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      * @throws IllegalArgumentException if {@code predicate} is null
      */
     public ListAssert<E> filteredOn(Predicate<? super E> predicate) {
@@ -853,7 +854,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @param extractor computes a value from an element
      * @param <R> the type of the extracted values
      * @return the new assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      * @throws IllegalArgumentException if {@code extractor} is null
      */
     public <R extends @Nullable Object> ListAssert<R> extracting(Function<? super E, ? extends R> extractor) {
@@ -872,7 +873,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      *
      * @param extractors compute the values of each tuple
      * @return the new assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      * @throws IllegalArgumentException if {@code extractors} is null, empty or contains null
      */
     @SafeVarargs
@@ -898,7 +899,7 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @param extractor computes an iterable from an element; must not return null
      * @param <R> the type of the extracted values
      * @return the new assert
-     * @throws AssertionError if the actual value is null
+     * @throws AssertException if the actual value is null
      * @throws IllegalArgumentException if {@code extractor} is null
      * @throws NullPointerException if {@code extractor} returns null
      */

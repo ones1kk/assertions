@@ -21,6 +21,8 @@ import static io.github.ones1kk.assertion.testing.TestSupport.assertFails;
 import static io.github.ones1kk.assertion.testing.TestSupport.assertUsageError;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.ones1kk.assertion.failure.AssertException;
+import io.github.ones1kk.assertion.failure.Failure;
 import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.message.MessageFormatter;
 import io.github.ones1kk.assertion.message.Representation;
@@ -32,7 +34,6 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.opentest4j.AssertionFailedError;
 
 class DescriptionTest {
 
@@ -68,11 +69,11 @@ class DescriptionTest {
 
     @Test
     void asAndDescribedAsAreTheSame() {
-        AssertionFailedError a = assertFails("""
+        AssertException a = assertFails("""
                 [x 1]
                 expected: 2
                 but was : 1""", h -> h.on(that(1)).as("x {}", 1).isEqualTo(2));
-        AssertionFailedError b = assertFails("""
+        AssertException b = assertFails("""
                 [x 1]
                 expected: 2
                 but was : 1""", h -> h.on(that(1)).describedAs("x {}", 1).isEqualTo(2));
@@ -93,11 +94,10 @@ class DescriptionTest {
     }
 
     @Test
-    void failMessageKeepsPayload() {
-        AssertionFailedError e = assertFails("""
+    void failMessageReplacesTheDetails() {
+        AssertException e = assertFails("""
                 custom""", h -> h.on(thatObject("a")).withFailMessage("custom").isEqualTo("b"));
-        assertEquals("\"b\"", e.getExpected().getStringRepresentation());
-        assertEquals("\"a\"", e.getActual().getStringRepresentation());
+        assertEquals(List.of(new Failure.Detail("custom", null)), e.failure().details());
     }
 
     @Test
