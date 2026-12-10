@@ -308,6 +308,8 @@ allocation test that keeps them: [docs/benchmarks.md](docs/benchmarks.md).
 
 Jakarta Validation validates annotated object models declaratively; this library is for checks written in code and
 does not replace it. The sources of this comparison are listed in [docs/DESIGN.md](docs/DESIGN.md), section 14.5.
+A longer comparison, with Jakarta Validation, Yavi, Konform and Kotlin's `require`, the same check written in each
+and the benchmark numbers: [docs/COMPARISON.md](docs/COMPARISON.md).
 
 ## Configuration
 

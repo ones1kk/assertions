@@ -306,6 +306,8 @@ assert 객체(24바이트), JDK 캐시 밖의 primitive 값을 담는 박싱 객
 
 Jakarta Validation은 애너테이션을 붙인 객체 모델을 선언적으로 검증합니다. 이 라이브러리는 코드로 쓰는 검사용이고
 Jakarta Validation을 대신하지 않습니다. 비교의 출처는 [docs/DESIGN.md](docs/DESIGN.md) 14.5절에 있습니다.
+Jakarta Validation, Yavi, Konform, Kotlin `require`까지 넣고 같은 검사를 각각으로 쓴 코드와 벤치마크 수치를 담은
+자세한 비교는 [docs/COMPARISON.ko.md](docs/COMPARISON.ko.md)에 있습니다.
 
 ## 설정
 
