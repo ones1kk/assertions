@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code Float} values. */
 public final class FloatAssert extends AbstractFloatingPointAssert<FloatAssert, Float> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code FloatAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public FloatAssert(@Nullable Float actual) {
         super(actual);
     }

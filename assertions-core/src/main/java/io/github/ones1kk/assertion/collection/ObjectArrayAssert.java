@@ -26,6 +26,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ObjectArrayAssert<E extends @Nullable Object> extends AbstractElementsAssert<ObjectArrayAssert<E>, E[], E> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code ObjectArrayAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public ObjectArrayAssert(E @Nullable [] actual) {
         super(actual);
     }

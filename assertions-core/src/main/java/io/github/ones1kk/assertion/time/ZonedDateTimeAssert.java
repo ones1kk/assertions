@@ -22,6 +22,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@link ZonedDateTime} values. */
 public final class ZonedDateTimeAssert extends AbstractTimeBasedAssert<ZonedDateTimeAssert, ZonedDateTime> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code ZonedDateTimeAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public ZonedDateTimeAssert(@Nullable ZonedDateTime actual) {
         super(actual, ChronoZonedDateTime.timeLineOrder());
     }

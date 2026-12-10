@@ -4,6 +4,7 @@ import com.vanniktech.maven.publish.SourcesJar
 
 plugins {
     `java-library`
+    `jvm-test-suite`
     jacoco
     alias(libs.plugins.maven.publish)
 }
@@ -13,10 +14,6 @@ description = "Fluent, extensible assertions for Java tests"
 dependencies {
     api(libs.opentest4j)
     api(libs.jspecify)
-
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 java {
@@ -38,7 +35,6 @@ tasks.compileJava {
 tasks.jar {
     manifest {
         attributes(
-            "Automatic-Module-Name" to "io.github.ones1kk.assertion.core",
             "Implementation-Title" to "assertions",
             "Implementation-Version" to project.version,
         )
@@ -48,12 +44,46 @@ tasks.jar {
 // Tests run on JDK 21 unless -PtestJdk=<major> is given (CI matrix).
 val testJdk = providers.gradleProperty("testJdk").map(String::toInt).orElse(21)
 
-tasks.test {
-    useJUnitPlatform()
+testing {
+    suites {
+        // Unit tests: src/test/java has no module descriptor, so they run on the class path and may use internal.
+        named<JvmTestSuite>("test") {
+            useJUnitJupiter(libs.versions.junit.get())
+        }
+        // The consumer's view: src/moduleTest/java has a module descriptor, so this suite runs on the module path.
+        register<JvmTestSuite>("moduleTest") {
+            useJUnitJupiter(libs.versions.junit.get())
+            dependencies {
+                implementation(project())
+            }
+            targets.all {
+                testTask.configure {
+                    shouldRunAfter(tasks.named("test"))
+                }
+            }
+        }
+    }
+}
+
+tasks.withType<Test>().configureEach {
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = testJdk.map(JavaLanguageVersion::of)
     }
+}
+
+tasks.test {
     finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.check {
+    dependsOn(testing.suites.named("moduleTest"))
+}
+
+tasks.javadoc {
+    // internal is not exported, so it is not API; the source path keeps references to it resolvable.
+    exclude("io/github/ones1kk/assertion/internal/**")
+    (options as StandardJavadocDocletOptions).addStringOption(
+        "sourcepath", sourceSets.main.get().java.srcDirs.joinToString(File.pathSeparator))
 }
 
 jacoco {

@@ -29,6 +29,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@link OptionalDouble}s. */
 public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAssert, OptionalDouble> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code OptionalDoubleAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public OptionalDoubleAssert(@Nullable OptionalDouble actual) {
         super(actual);
     }

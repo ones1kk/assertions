@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code double[]} arrays. Element arguments are {@code Double} values: {@code contains(...)} takes wrappers. */
 public final class DoubleArrayAssert extends AbstractPrimitiveArrayAssert<DoubleArrayAssert, double[], Double> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code DoubleArrayAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public DoubleArrayAssert(double @Nullable [] actual) {
         super(actual);
     }

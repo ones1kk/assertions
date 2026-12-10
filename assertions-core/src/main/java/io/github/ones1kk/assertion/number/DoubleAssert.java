@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code Double} values. */
 public final class DoubleAssert extends AbstractFloatingPointAssert<DoubleAssert, Double> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code DoubleAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public DoubleAssert(@Nullable Double actual) {
         super(actual);
     }

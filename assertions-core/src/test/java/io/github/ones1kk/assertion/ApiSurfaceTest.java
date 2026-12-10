@@ -67,7 +67,7 @@ class ApiSurfaceTest {
         List<String> names;
         try (Stream<Path> files = Files.walk(root)) {
             names = files.map(p -> root.relativize(p).toString()).filter(n -> n.endsWith(".class"))
-                    .filter(n -> !n.contains("$") && !n.endsWith("package-info.class"))
+                    .filter(n -> !n.contains("$") && !n.endsWith("package-info.class") && !n.endsWith("module-info.class"))
                     .map(n -> n.substring(0, n.length() - ".class".length()).replace(java.io.File.separatorChar, '.'))
                     .collect(Collectors.toList());
         }

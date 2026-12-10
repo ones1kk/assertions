@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code CharSequence} values other than {@code String}, such as {@code StringBuilder}. */
 public final class CharSequenceAssert extends AbstractCharSequenceAssert<CharSequenceAssert, CharSequence> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code CharSequenceAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public CharSequenceAssert(@Nullable CharSequence actual) {
         super(actual);
     }

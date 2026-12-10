@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code Byte} values. */
 public final class ByteAssert extends AbstractIntegralAssert<ByteAssert, Byte> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code ByteAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public ByteAssert(@Nullable Byte actual) {
         super(actual);
     }

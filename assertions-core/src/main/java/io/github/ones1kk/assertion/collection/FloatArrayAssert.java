@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code float[]} arrays. Element arguments are {@code Float} values: {@code contains(...)} takes wrappers. */
 public final class FloatArrayAssert extends AbstractPrimitiveArrayAssert<FloatArrayAssert, float[], Float> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code FloatArrayAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public FloatArrayAssert(float @Nullable [] actual) {
         super(actual);
     }

@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code Short} values. */
 public final class ShortAssert extends AbstractIntegralAssert<ShortAssert, Short> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code ShortAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public ShortAssert(@Nullable Short actual) {
         super(actual);
     }

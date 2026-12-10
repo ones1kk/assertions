@@ -21,6 +21,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code BigInteger} values. */
 public final class BigIntegerAssert extends AbstractIntegralAssert<BigIntegerAssert, BigInteger> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code BigIntegerAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public BigIntegerAssert(@Nullable BigInteger actual) {
         super(actual);
     }

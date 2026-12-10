@@ -22,6 +22,12 @@ import org.jspecify.annotations.Nullable;
 /** File-system assertions on a {@link File}. */
 public final class FileAssert extends AbstractPathAssert<FileAssert, File> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code FileAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public FileAssert(@Nullable File actual) {
         super(actual);
     }

@@ -27,6 +27,12 @@ import org.jspecify.annotations.Nullable;
 public final class MapAssert<K extends @Nullable Object, V extends @Nullable Object>
         extends AbstractMapAssert<MapAssert<K, V>, Map<? extends K, ? extends V>, K, V> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code MapAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public MapAssert(@Nullable Map<? extends K, ? extends V> actual) {
         super(actual);
     }

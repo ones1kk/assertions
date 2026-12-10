@@ -23,6 +23,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@link LocalTime} values. */
 public final class LocalTimeAssert extends AbstractTimeBasedAssert<LocalTimeAssert, LocalTime> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code LocalTimeAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public LocalTimeAssert(@Nullable LocalTime actual) {
         super(actual, Comparator.naturalOrder());
     }

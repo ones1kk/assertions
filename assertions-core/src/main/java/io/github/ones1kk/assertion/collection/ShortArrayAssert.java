@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code short[]} arrays. Element arguments are {@code Short} values: {@code contains(...)} takes wrappers. */
 public final class ShortArrayAssert extends AbstractPrimitiveArrayAssert<ShortArrayAssert, short[], Short> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code ShortArrayAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public ShortArrayAssert(short @Nullable [] actual) {
         super(actual);
     }

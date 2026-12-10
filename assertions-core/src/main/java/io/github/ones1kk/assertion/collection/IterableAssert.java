@@ -24,6 +24,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class IterableAssert<E extends @Nullable Object> extends AbstractIterableAssert<IterableAssert<E>, Iterable<? extends E>, E> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code IterableAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public IterableAssert(@Nullable Iterable<? extends E> actual) {
         super(actual);
     }

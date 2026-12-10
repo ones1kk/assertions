@@ -22,6 +22,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@link Month} values. */
 public final class MonthAssert extends AbstractTemporalAssert<MonthAssert, Month> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code MonthAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public MonthAssert(@Nullable Month actual) {
         super(actual, Comparator.naturalOrder());
     }

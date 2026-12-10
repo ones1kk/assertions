@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code long[]} arrays. Element arguments are {@code Long} values: {@code contains(...)} takes wrappers. */
 public final class LongArrayAssert extends AbstractPrimitiveArrayAssert<LongArrayAssert, long[], Long> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code LongArrayAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public LongArrayAssert(long @Nullable [] actual) {
         super(actual);
     }

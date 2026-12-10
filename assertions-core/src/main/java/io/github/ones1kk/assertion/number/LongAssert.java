@@ -20,6 +20,12 @@ import org.jspecify.annotations.Nullable;
 /** Assertions on {@code Long} values. */
 public final class LongAssert extends AbstractIntegralAssert<LongAssert, Long> {
 
+    /**
+     * Creates an assert object for {@code actual}. {@code Asserts.that(...)} is the usual way to create one;
+     * the constructor serves as an {@code AssertFactory}, for example {@code LongAssert::new}.
+     *
+     * @param actual the value under test; may be null
+     */
     public LongAssert(@Nullable Long actual) {
         super(actual);
     }
