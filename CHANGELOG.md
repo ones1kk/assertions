@@ -31,6 +31,9 @@ existing code.
 
 ### Added
 
+- `Asserts.checkAll(v -> ...)` and `Asserts.collect(v -> ...)`: every check of the block runs, and the failures are
+  thrown together as one `ViolationsException` or returned as `Violations`. `Validation` has every `that` overload
+  of `Asserts`.
 - A module descriptor (`module io.github.ones1kk.assertion`).
 - `ExceptionFactory`, `withExceptionFactory`, `withException(IllegalStateException::new)` and
   `Asserts.setDefaultExceptionFactory`: the exception a failed check throws is chosen per chain or for the process.

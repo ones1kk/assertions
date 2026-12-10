@@ -25,6 +25,8 @@ io.github.ones1kk.assertion.core.ThrowingRunnable
 io.github.ones1kk.assertion.failure.AssertException
 io.github.ones1kk.assertion.failure.ExceptionFactory
 io.github.ones1kk.assertion.failure.Failure
+io.github.ones1kk.assertion.failure.Violations
+io.github.ones1kk.assertion.failure.ViolationsException
 io.github.ones1kk.assertion.io.AbstractPathAssert
 io.github.ones1kk.assertion.io.AbstractUriAssert
 io.github.ones1kk.assertion.io.FileAssert
@@ -75,3 +77,4 @@ io.github.ones1kk.assertion.time.MonthDayAssert
 io.github.ones1kk.assertion.time.OffsetDateTimeAssert
 io.github.ones1kk.assertion.time.YearAssert
 io.github.ones1kk.assertion.time.ZonedDateTimeAssert
+io.github.ones1kk.assertion.Validation

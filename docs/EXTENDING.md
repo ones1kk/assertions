@@ -291,6 +291,16 @@ that(List.of(FIVE)).first(MoneyAssert::new).hasCurrency("KRW");
 
 A project can also define its own entry class with `that(Money)` overloads and import it next to `Asserts.that`.
 
+In a collecting block the same factory form collects the failures of the class (README, "Collecting every
+violation"):
+
+```java
+Violations violations = Asserts.collect(v -> v.that(FIVE, MoneyAssert::new).hasCurrency("USD").isZero());
+```
+
+Both checks run and both failures are collected, because `fail` returns normally there. This is why every
+assertion method ends in `return fail(...)` or `return expect(...)`, never in code that assumes the check passed.
+
 ## 10. A container that is not `Iterable`
 
 Implement `elements(actual)` and every group assertion works:

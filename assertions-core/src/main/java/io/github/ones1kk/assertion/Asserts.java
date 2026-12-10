@@ -36,6 +36,8 @@ import io.github.ones1kk.assertion.core.ThrowingRunnable;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.failure.ExceptionFactory;
 import io.github.ones1kk.assertion.failure.Failure;
+import io.github.ones1kk.assertion.failure.Violations;
+import io.github.ones1kk.assertion.failure.ViolationsException;
 import io.github.ones1kk.assertion.internal.Args;
 import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.GlobalConfiguration;
@@ -102,6 +104,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -843,6 +846,49 @@ public final class Asserts {
             throw new IllegalStateException("the factory returned null");
         }
         return created;
+    }
+
+    // ---- collecting every failure ----
+
+    /**
+     * Runs {@code block} with a {@link Validation} and returns the failures of its checks instead of throwing the
+     * first one. Every check of the block runs.
+     *
+     * <pre>{@code
+     * Violations violations = Asserts.collect(v -> {
+     *     v.that(order.amount()).as("amount").isPositive();
+     *     v.that(order.items()).as("items").isNotEmpty();
+     * });
+     * }</pre>
+     *
+     * @param block the checks, made through the {@code Validation} it receives
+     * @return the failures, in the order the checks failed; empty when every check passed
+     * @throws IllegalArgumentException if {@code block} is null, or a check in it is wrongly written
+     */
+    public static Violations collect(Consumer<? super Validation> block) {
+        Args.notNull(block, "block");
+        Validation validation = new Validation();
+        block.accept(validation);
+        return validation.violations();
+    }
+
+    /**
+     * Runs {@code block} with a {@link Validation} and throws one exception with every failure of its checks, if
+     * any check failed. The same as {@code collect(block).throwIfAny()}.
+     *
+     * <pre>{@code
+     * Asserts.checkAll(v -> {
+     *     v.that(request.name()).as("name").isNotBlank();
+     *     v.that(request.age()).as("age").isBetween(0, 150);
+     * });
+     * }</pre>
+     *
+     * @param block the checks, made through the {@code Validation} it receives
+     * @throws ViolationsException if at least one check failed
+     * @throws IllegalArgumentException if {@code block} is null, or a check in it is wrongly written
+     */
+    public static void checkAll(Consumer<? super Validation> block) {
+        collect(block).throwIfAny();
     }
 
     // ---- helpers ----

@@ -25,6 +25,7 @@ import io.github.ones1kk.assertion.collection.AbstractElementsAssert;
 import io.github.ones1kk.assertion.collection.AbstractMapAssert;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.failure.Failure;
+import io.github.ones1kk.assertion.failure.Violations;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
 import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.message.MessageFormatter;
@@ -218,6 +219,12 @@ class ExtendingGuideTest {
         assertFailure("""
                 expected amount at least: 10L
                 but was                 : null""", () -> MoneyAssert.assertThat(null).hasAmountAtLeast(10));
+    }
+
+    @Test
+    void collectingBlock() {
+        Violations violations = Asserts.collect(v -> v.that(FIVE, MoneyAssert::new).hasCurrency("USD").isZero());
+        assertEquals(2, violations.list().size());
     }
 
     @Test

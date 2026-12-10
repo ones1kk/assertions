@@ -251,9 +251,47 @@ thatExceptionOfType(IOException.class)
 Throwable thrown = catchThrowable(() -> Integer.parseInt("x"));
 ```
 
-## Several failures at once
+## Collecting every violation
 
-In a test, JUnit's `assertAll` reports every failing check:
+Input validation should report every problem at once. `Asserts.checkAll` runs every check of the block and throws
+one `ViolationsException` with all failures:
+
+```java
+Asserts.checkAll(v -> {
+    v.that(request.name()).as("name").isNotBlank();
+    v.that(request.age()).as("age").isBetween(0, 150);
+    v.that(request.email(), EmailAssert::new).isValid();
+});
+```
+
+```
+io.github.ones1kk.assertion.failure.ViolationsException: 2 checks failed
+1) [name]
+   expected not to be blank
+   but was: ""
+2) [age]
+   expected to be between: 0 and 150 (inclusive)
+   but was               : 200
+```
+
+`Asserts.collect` returns the failures instead of throwing:
+
+```java
+Violations violations = Asserts.collect(v -> {
+    v.that(request.name()).as("name").isNotBlank();
+    v.that(request.age()).as("age").isBetween(0, 150);
+});
+if (!violations.isEmpty()) {
+    return badRequest(violations.list());
+}
+```
+
+`Validation` (the `v`) has every `that` overload of `Asserts`, and `that(value, factory)` for your own assert classes.
+Only failed checks are collected: a wrongly written check (`IllegalArgumentException`) and any other exception
+propagate. A failed navigation (`first()` on an empty list) is one failure, and the checks after it on that chain do
+nothing. `violations.throwIfAny(v -> new InvalidRequestException(v.list()))` throws an exception of your own.
+
+In a test, JUnit's `assertAll` reports every failing check as well:
 
 ```java
 assertAll(

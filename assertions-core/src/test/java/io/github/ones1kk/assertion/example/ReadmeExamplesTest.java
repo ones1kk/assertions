@@ -25,8 +25,12 @@ import io.github.ones1kk.assertion.config.AssertionsConfiguration;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.failure.ExceptionFactory;
 import io.github.ones1kk.assertion.failure.Failure;
+import io.github.ones1kk.assertion.failure.Violations;
+import io.github.ones1kk.assertion.failure.ViolationsException;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
+import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.message.Representation;
+import io.github.ones1kk.assertion.object.AbstractObjectAssert;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.CharBuffer;
@@ -90,6 +94,35 @@ class ReadmeExamplesTest {
         that(amount).as("amount").isPositive();
         that(from).as("source account").isNotEqualTo(to);
         // ...
+    }
+
+    record Request(String name, int age, String email) {
+    }
+
+    public static final class EmailAssert extends AbstractObjectAssert<EmailAssert, String> {
+
+        public EmailAssert(String actual) {
+            super(actual);
+        }
+
+        public EmailAssert isValid() {
+            return expect(e -> e.contains("@"), Fact.statement("expected to be an e-mail address"));
+        }
+    }
+
+    static Object badRequest(List<Failure> failures) {
+        return failures;
+    }
+
+    private Object validate(Request request) {
+        Violations violations = Asserts.collect(v -> {
+            v.that(request.name()).as("name").isNotBlank();
+            v.that(request.age()).as("age").isBetween(0, 150);
+        });
+        if (!violations.isEmpty()) {
+            return badRequest(violations.list());
+        }
+        return null;
     }
 
     private final User user = new User("kim", 30);
@@ -215,6 +248,28 @@ class ReadmeExamplesTest {
         AssertException e = assertThrows(AssertException.class,
                 () -> that(user.age()).withFailMessage("user {} is too young", user.name()).as("signup").isGreaterThan(40));
         assertEquals("[signup]\nuser kim is too young", e.getMessage());
+    }
+
+    @Test
+    void collectingEveryViolation() {
+        Request request = new Request("", 200, "kim@example.com");
+        ViolationsException e = assertThrows(ViolationsException.class, () -> {
+            Asserts.checkAll(v -> {
+                v.that(request.name()).as("name").isNotBlank();
+                v.that(request.age()).as("age").isBetween(0, 150);
+                v.that(request.email(), EmailAssert::new).isValid();
+            });
+        });
+        assertEquals("""
+                io.github.ones1kk.assertion.failure.ViolationsException: 2 checks failed
+                1) [name]
+                   expected not to be blank
+                   but was: ""
+                2) [age]
+                   expected to be between: 0 and 150 (inclusive)
+                   but was               : 200""", e.toString());
+        assertEquals(2, ((List<?>) validate(request)).size());
+        assertEquals(null, validate(new Request("kim", 30, "kim@example.com")));
     }
 
     @Test
