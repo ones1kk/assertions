@@ -108,7 +108,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Only failed checks are collected. A wrongly written check ({@code IllegalArgumentException}) and any other
  * exception thrown in the block propagate. A failed navigation ({@code first()} on an empty list) is one failure, and
- * the checks after it on the derived assert do nothing. An instance belongs to one block and one thread.
+ * the checks after it on the derived assert do nothing. An instance belongs to one block and is not thread-safe: use
+ * it from one thread at a time.
  */
 public final class Validation {
 
@@ -116,7 +117,13 @@ public final class Validation {
 
     private final FailureHandler collector = (failure, cause, factory) -> failures.add(failure);
 
-    Validation() {
+    /**
+     * Creates an empty validation. {@link Asserts#collect(java.util.function.Consumer)} and
+     * {@link Asserts#checkAll(java.util.function.Consumer)} are the usual way to get one; create it directly when the
+     * checks cannot run inside a {@code Consumer}, for example in a Kotlin inline function whose block suspends. Make
+     * the checks, then read {@link #violations()}.
+     */
+    public Validation() {
     }
 
     /**
