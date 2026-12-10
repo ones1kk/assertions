@@ -39,7 +39,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or not lower case
      */
     public CharacterAssert isLowerCase() {
-        return expect(c -> Character.isLowerCase(c.charValue()), Fact.statement("expected to be lower case"));
+        Character c = actual;
+        if (c != null && Character.isLowerCase(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be lower case"));
     }
 
     /**
@@ -49,7 +53,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or lower case
      */
     public CharacterAssert isNotLowerCase() {
-        return expect(c -> !Character.isLowerCase(c.charValue()), Fact.statement("expected not to be lower case"));
+        Character c = actual;
+        if (c != null && !Character.isLowerCase(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be lower case"));
     }
 
     /**
@@ -59,7 +67,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or not upper case
      */
     public CharacterAssert isUpperCase() {
-        return expect(c -> Character.isUpperCase(c.charValue()), Fact.statement("expected to be upper case"));
+        Character c = actual;
+        if (c != null && Character.isUpperCase(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be upper case"));
     }
 
     /**
@@ -69,7 +81,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or upper case
      */
     public CharacterAssert isNotUpperCase() {
-        return expect(c -> !Character.isUpperCase(c.charValue()), Fact.statement("expected not to be upper case"));
+        Character c = actual;
+        if (c != null && !Character.isUpperCase(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be upper case"));
     }
 
     /**
@@ -79,7 +95,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or not a letter
      */
     public CharacterAssert isLetter() {
-        return expect(c -> Character.isLetter(c.charValue()), Fact.statement("expected to be a letter"));
+        Character c = actual;
+        if (c != null && Character.isLetter(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be a letter"));
     }
 
     /**
@@ -89,7 +109,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or a letter
      */
     public CharacterAssert isNotLetter() {
-        return expect(c -> !Character.isLetter(c.charValue()), Fact.statement("expected not to be a letter"));
+        Character c = actual;
+        if (c != null && !Character.isLetter(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be a letter"));
     }
 
     /**
@@ -99,7 +123,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or not a digit
      */
     public CharacterAssert isDigit() {
-        return expect(c -> Character.isDigit(c.charValue()), Fact.statement("expected to be a digit"));
+        Character c = actual;
+        if (c != null && Character.isDigit(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be a digit"));
     }
 
     /**
@@ -109,7 +137,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or a digit
      */
     public CharacterAssert isNotDigit() {
-        return expect(c -> !Character.isDigit(c.charValue()), Fact.statement("expected not to be a digit"));
+        Character c = actual;
+        if (c != null && !Character.isDigit(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be a digit"));
     }
 
     /**
@@ -119,7 +151,11 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or not whitespace
      */
     public CharacterAssert isWhitespace() {
-        return expect(c -> Character.isWhitespace(c.charValue()), Fact.statement("expected to be whitespace"));
+        Character c = actual;
+        if (c != null && Character.isWhitespace(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be whitespace"));
     }
 
     /**
@@ -129,6 +165,10 @@ public final class CharacterAssert extends AbstractComparableAssert<CharacterAss
      * @throws AssertException if the actual value is null or whitespace
      */
     public CharacterAssert isNotWhitespace() {
-        return expect(c -> !Character.isWhitespace(c.charValue()), Fact.statement("expected not to be whitespace"));
+        Character c = actual;
+        if (c != null && !Character.isWhitespace(c.charValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be whitespace"));
     }
 }

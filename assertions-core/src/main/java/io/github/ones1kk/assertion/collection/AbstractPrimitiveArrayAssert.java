@@ -18,6 +18,7 @@ package io.github.ones1kk.assertion.collection;
 import java.lang.reflect.Array;
 import java.util.AbstractList;
 import java.util.List;
+import java.util.RandomAccess;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -43,17 +44,27 @@ public abstract class AbstractPrimitiveArrayAssert<SELF extends AbstractPrimitiv
      */
     @Override
     protected final List<E> elements(A actual) {
-        return new AbstractList<>() {
-            @Override
-            @SuppressWarnings("unchecked")
-            public E get(int index) {
-                return (E) Array.get(actual, index);
-            }
+        return new ArrayView<>(actual);
+    }
 
-            @Override
-            public int size() {
-                return Array.getLength(actual);
-            }
-        };
+    // a view, not a copy: elements are boxed one at a time, only when a check reads them
+    private static final class ArrayView<E> extends AbstractList<E> implements RandomAccess {
+
+        private final Object array;
+
+        ArrayView(Object array) {
+            this.array = array;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public E get(int index) {
+            return (E) Array.get(array, index);
+        }
+
+        @Override
+        public int size() {
+            return Array.getLength(array);
+        }
     }
 }

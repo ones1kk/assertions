@@ -18,7 +18,6 @@ package io.github.ones1kk.assertion.text;
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
-import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.message.Fact;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -51,7 +50,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * @throws AssertException if the actual value is null or not empty
      */
     public SELF isEmpty() {
-        return expect(a -> a.length() == 0, Fact.statement("expected to be empty"));
+        A a = actual;
+        if (a != null && a.length() == 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be empty"));
     }
 
     /**
@@ -61,7 +64,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * @throws AssertException if the actual value is null or empty
      */
     public SELF isNotEmpty() {
-        return expect(a -> a.length() > 0, Fact.statement("expected not to be empty"));
+        A a = actual;
+        if (a != null && a.length() > 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be empty"));
     }
 
     /**
@@ -72,7 +79,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF isNullOrEmpty() {
         A a = actual;
-        if (Chain.skipped(this) || a == null || a.length() == 0) {
+        if (a == null || a.length() == 0) {
             return self();
         }
         return fail(Fact.statement("expected to be null or empty"));
@@ -85,7 +92,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * @throws AssertException if the actual value is null or contains a non-whitespace character
      */
     public SELF isBlank() {
-        return expect(AbstractCharSequenceAssert::blank, Fact.statement("expected to be blank"));
+        A a = actual;
+        if (a != null && AbstractCharSequenceAssert.blank(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be blank"));
     }
 
     /**
@@ -95,7 +106,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * @throws AssertException if the actual value is null or blank
      */
     public SELF isNotBlank() {
-        return expect(a -> !blank(a), Fact.statement("expected not to be blank"));
+        A a = actual;
+        if (a != null && !blank(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be blank"));
     }
 
     /**
@@ -124,9 +139,14 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
         Args.notNegative(min, "min");
         Args.notNegative(max, "max");
         Args.check(min <= max, "min must not be greater than max");
-        return expect(a -> a.length() >= min && a.length() <= max,
-                List.of(Fact.text("expected length to be between", min + " and " + max + " (inclusive)")),
-                a -> List.of(Fact.of("actual length", a.length())));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.text("expected length to be between", min + " and " + max + " (inclusive)"));
+        }
+        if (a.length() >= min && a.length() <= max) {
+            return self();
+        }
+        return fail(Fact.text("expected length to be between", min + " and " + max + " (inclusive)"), Fact.of("actual length", a.length()));
     }
 
     /**
@@ -148,7 +168,7 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      * @throws AssertException if the texts are equal ignoring case
      */
     public SELF isNotEqualToIgnoringCase(@Nullable CharSequence other) {
-        if (Chain.skipped(this) || !equalIgnoringCase(actual, other)) {
+        if (!equalIgnoringCase(actual, other)) {
             return self();
         }
         return fail(Fact.of("expected not to be equal to (ignoring case)", other));
@@ -195,11 +215,21 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
         checkValues(values);
         if (values.length == 1) {
             CharSequence value = values[0];
-            return expect(a -> a.toString().contains(value), Fact.of("expected to contain", value));
+            A a = actual;
+            if (a != null && a.toString().contains(value)) {
+                return self();
+            }
+            return fail(Fact.of("expected to contain", value));
         }
         List<CharSequence> list = Arrays.asList(values);
-        return expect(a -> missing(a, list).isEmpty(), List.of(Fact.of("expected to contain", list)),
-                a -> List.of(Fact.of("missing", missing(a, list))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to contain", list));
+        }
+        if (missing(a, list).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain", list), Fact.of("missing", missing(a, list)));
     }
 
     /**
@@ -213,7 +243,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
     public SELF containsAnyOf(CharSequence... values) {
         checkValues(values);
         List<CharSequence> list = Arrays.asList(values);
-        return expect(a -> missing(a, list).size() < list.size(), Fact.of("expected to contain any of", list));
+        A a = actual;
+        if (a != null && missing(a, list).size() < list.size()) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain any of", list));
     }
 
     /**
@@ -227,8 +261,14 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
     public SELF containsOnlyOnce(CharSequence value) {
         Args.notNull(value, "value");
         Args.check(value.length() > 0, "value must not be empty");
-        return expect(a -> occurrences(a, value) == 1, List.of(Fact.of("expected to contain only once", value)),
-                a -> List.of(Fact.of("occurrences", occurrences(a, value))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to contain only once", value));
+        }
+        if (occurrences(a, value) == 1) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain only once", value), Fact.of("occurrences", occurrences(a, value)));
     }
 
     /**
@@ -241,7 +281,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF containsIgnoringCase(CharSequence value) {
         Args.notNull(value, "value");
-        return expect(a -> containsIgnoringCase(a, value), Fact.of("expected to contain (ignoring case)", value));
+        A a = actual;
+        if (a != null && containsIgnoringCase(a, value)) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain (ignoring case)", value));
     }
 
     /**
@@ -256,11 +300,21 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
         checkValues(values);
         if (values.length == 1) {
             CharSequence value = values[0];
-            return expect(a -> !a.toString().contains(value), Fact.of("expected not to contain", value));
+            A a = actual;
+            if (a != null && !a.toString().contains(value)) {
+                return self();
+            }
+            return fail(Fact.of("expected not to contain", value));
         }
         List<CharSequence> list = Arrays.asList(values);
-        return expect(a -> found(a, list).isEmpty(), List.of(Fact.of("expected not to contain", list)),
-                a -> List.of(Fact.of("found", found(a, list))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected not to contain", list));
+        }
+        if (found(a, list).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected not to contain", list), Fact.of("found", found(a, list)));
     }
 
     /**
@@ -273,7 +327,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF doesNotContainIgnoringCase(CharSequence value) {
         Args.notNull(value, "value");
-        return expect(a -> !containsIgnoringCase(a, value), Fact.of("expected not to contain (ignoring case)", value));
+        A a = actual;
+        if (a != null && !containsIgnoringCase(a, value)) {
+            return self();
+        }
+        return fail(Fact.of("expected not to contain (ignoring case)", value));
     }
 
     /**
@@ -286,7 +344,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF startsWith(CharSequence prefix) {
         Args.notNull(prefix, "prefix");
-        return expect(a -> a.toString().startsWith(prefix.toString()), Fact.of("expected to start with", prefix));
+        A a = actual;
+        if (a != null && a.toString().startsWith(prefix.toString())) {
+            return self();
+        }
+        return fail(Fact.of("expected to start with", prefix));
     }
 
     /**
@@ -299,7 +361,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF doesNotStartWith(CharSequence prefix) {
         Args.notNull(prefix, "prefix");
-        return expect(a -> !a.toString().startsWith(prefix.toString()), Fact.of("expected not to start with", prefix));
+        A a = actual;
+        if (a != null && !a.toString().startsWith(prefix.toString())) {
+            return self();
+        }
+        return fail(Fact.of("expected not to start with", prefix));
     }
 
     /**
@@ -312,7 +378,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF startsWithIgnoringCase(CharSequence prefix) {
         Args.notNull(prefix, "prefix");
-        return expect(a -> regionMatches(a, 0, prefix), Fact.of("expected to start with (ignoring case)", prefix));
+        A a = actual;
+        if (a != null && regionMatches(a, 0, prefix)) {
+            return self();
+        }
+        return fail(Fact.of("expected to start with (ignoring case)", prefix));
     }
 
     /**
@@ -325,7 +395,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF endsWith(CharSequence suffix) {
         Args.notNull(suffix, "suffix");
-        return expect(a -> a.toString().endsWith(suffix.toString()), Fact.of("expected to end with", suffix));
+        A a = actual;
+        if (a != null && a.toString().endsWith(suffix.toString())) {
+            return self();
+        }
+        return fail(Fact.of("expected to end with", suffix));
     }
 
     /**
@@ -338,7 +412,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF doesNotEndWith(CharSequence suffix) {
         Args.notNull(suffix, "suffix");
-        return expect(a -> !a.toString().endsWith(suffix.toString()), Fact.of("expected not to end with", suffix));
+        A a = actual;
+        if (a != null && !a.toString().endsWith(suffix.toString())) {
+            return self();
+        }
+        return fail(Fact.of("expected not to end with", suffix));
     }
 
     /**
@@ -351,8 +429,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF endsWithIgnoringCase(CharSequence suffix) {
         Args.notNull(suffix, "suffix");
-        return expect(a -> a.length() >= suffix.length() && regionMatches(a, a.length() - suffix.length(), suffix),
-                Fact.of("expected to end with (ignoring case)", suffix));
+        A a = actual;
+        if (a != null && a.length() >= suffix.length() && regionMatches(a, a.length() - suffix.length(), suffix)) {
+            return self();
+        }
+        return fail(Fact.of("expected to end with (ignoring case)", suffix));
     }
 
     /**
@@ -378,7 +459,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF matches(Pattern pattern) {
         Args.notNull(pattern, "pattern");
-        return expect(a -> pattern.matcher(a).matches(), Fact.of("expected to match", pattern.pattern()));
+        A a = actual;
+        if (a != null && pattern.matcher(a).matches()) {
+            return self();
+        }
+        return fail(Fact.of("expected to match", pattern.pattern()));
     }
 
     /**
@@ -404,7 +489,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF doesNotMatch(Pattern pattern) {
         Args.notNull(pattern, "pattern");
-        return expect(a -> !pattern.matcher(a).matches(), Fact.of("expected not to match", pattern.pattern()));
+        A a = actual;
+        if (a != null && !pattern.matcher(a).matches()) {
+            return self();
+        }
+        return fail(Fact.of("expected not to match", pattern.pattern()));
     }
 
     /**
@@ -430,7 +519,11 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF containsPattern(Pattern pattern) {
         Args.notNull(pattern, "pattern");
-        return expect(a -> pattern.matcher(a).find(), Fact.of("expected to contain a match of", pattern.pattern()));
+        A a = actual;
+        if (a != null && pattern.matcher(a).find()) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain a match of", pattern.pattern()));
     }
 
     /**
@@ -456,11 +549,15 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
      */
     public SELF doesNotContainPattern(Pattern pattern) {
         Args.notNull(pattern, "pattern");
-        return expect(a -> !pattern.matcher(a).find(), Fact.of("expected not to contain a match of", pattern.pattern()));
+        A a = actual;
+        if (a != null && !pattern.matcher(a).find()) {
+            return self();
+        }
+        return fail(Fact.of("expected not to contain a match of", pattern.pattern()));
     }
 
     private SELF equalOrFail(@Nullable CharSequence expected, boolean equal, String label) {
-        if (Chain.skipped(this) || equal) {
+        if (equal) {
             return self();
         }
         return failComparing(expected, actual, Fact.of(label, expected));
@@ -471,8 +568,14 @@ public abstract class AbstractCharSequenceAssert<SELF extends AbstractCharSequen
         Args.noNullElements(values, "values");
     }
 
+    // a loop rather than chars().allMatch(...): the stream allocates on every passing check
     private static boolean blank(CharSequence text) {
-        return text.chars().allMatch(Character::isWhitespace);
+        for (int i = 0; i < text.length(); i++) {
+            if (!Character.isWhitespace((int) text.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean equalIgnoringCase(@Nullable CharSequence a, @Nullable CharSequence b) {

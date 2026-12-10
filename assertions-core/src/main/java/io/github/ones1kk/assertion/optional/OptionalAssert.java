@@ -20,7 +20,6 @@ import io.github.ones1kk.assertion.core.AssertFactory;
 import io.github.ones1kk.assertion.core.ThrowingConsumer;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
-import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Nested;
 import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.object.ObjectAssert;
@@ -54,7 +53,11 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      * @throws AssertException if the actual value is null or empty
      */
     public OptionalAssert<T> isPresent() {
-        return expect(Optional::isPresent, Fact.statement("expected to be present"));
+        Optional<? extends T> a = actual;
+        if (a != null && a.isPresent()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be present"));
     }
 
     /**
@@ -64,7 +67,11 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      * @throws AssertException if the actual value is null or present
      */
     public OptionalAssert<T> isEmpty() {
-        return expect(o -> o.isEmpty(), Fact.statement("expected to be empty"));
+        Optional<? extends T> o = actual;
+        if (o != null && o.isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be empty"));
     }
 
     /**
@@ -77,9 +84,6 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      */
     public OptionalAssert<T> hasValue(T expected) {
         Args.notNull(expected, "expected");
-        if (Chain.skipped(this)) {
-            return self();
-        }
         Optional<? extends T> a = actual;
         Fact expectation = Fact.of("expected to have value", expected);
         if (a == null || a.isEmpty()) {
@@ -99,8 +103,11 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      */
     public OptionalAssert<T> hasValueMatching(Predicate<? super T> condition) {
         Args.notNull(condition, "condition");
-        return expect(o -> o.isPresent() && condition.test(o.get()),
-                Fact.statement("expected value to match the given condition"));
+        Optional<? extends T> o = actual;
+        if (o != null && o.isPresent() && condition.test(o.get())) {
+            return self();
+        }
+        return fail(Fact.statement("expected value to match the given condition"));
     }
 
     /**
@@ -113,9 +120,6 @@ public final class OptionalAssert<T> extends AbstractAssert<OptionalAssert<T>, O
      */
     public OptionalAssert<T> hasValueSatisfying(ThrowingConsumer<? super T> requirements) {
         Args.notNull(requirements, "requirements");
-        if (Chain.skipped(this)) {
-            return self();
-        }
         Optional<? extends T> a = actual;
         if (a == null || a.isEmpty()) {
             return fail(Fact.statement("expected to be present"));

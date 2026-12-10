@@ -61,6 +61,20 @@ testing {
                 }
             }
         }
+        // Bytes allocated by passing checks when the JIT cannot remove the assert object: escape analysis is off.
+        register<JvmTestSuite>("allocationTest") {
+            useJUnitJupiter(libs.versions.junit.get())
+            dependencies {
+                implementation(project())
+            }
+            targets.all {
+                testTask.configure {
+                    shouldRunAfter(tasks.named("test"))
+                    jvmArgs("-XX:-DoEscapeAnalysis")
+                    testLogging.showStandardStreams = true
+                }
+            }
+        }
     }
 }
 
@@ -75,7 +89,7 @@ tasks.test {
 }
 
 tasks.check {
-    dependsOn(testing.suites.named("moduleTest"))
+    dependsOn(testing.suites.named("moduleTest"), testing.suites.named("allocationTest"))
 }
 
 tasks.javadoc {

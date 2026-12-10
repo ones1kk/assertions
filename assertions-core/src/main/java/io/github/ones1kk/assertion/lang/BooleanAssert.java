@@ -40,7 +40,11 @@ public final class BooleanAssert extends AbstractAssert<BooleanAssert, Boolean> 
      * @throws AssertException if the actual value is null or {@code false}
      */
     public BooleanAssert isTrue() {
-        return expect(b -> b, Fact.of("expected", true));
+        Boolean b = actual;
+        if (b != null && b) {
+            return self();
+        }
+        return fail(Fact.of("expected", true));
     }
 
     /**
@@ -50,6 +54,10 @@ public final class BooleanAssert extends AbstractAssert<BooleanAssert, Boolean> 
      * @throws AssertException if the actual value is null or {@code true}
      */
     public BooleanAssert isFalse() {
-        return expect(b -> !b, Fact.of("expected", false));
+        Boolean b = actual;
+        if (b != null && !b) {
+            return self();
+        }
+        return fail(Fact.of("expected", false));
     }
 }

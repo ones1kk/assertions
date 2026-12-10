@@ -17,10 +17,10 @@ package io.github.ones1kk.assertion.number;
 
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
-import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Numbers;
 import io.github.ones1kk.assertion.message.Fact;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -50,7 +50,11 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @throws AssertException if the actual value is null or odd
      */
     public SELF isEven() {
-        return expect(this::even, Fact.statement("expected to be even"));
+        A a = actual;
+        if (a != null && even(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be even"));
     }
 
     /**
@@ -60,7 +64,11 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @throws AssertException if the actual value is null or even
      */
     public SELF isOdd() {
-        return expect(a -> !even(a), Fact.statement("expected to be odd"));
+        A a = actual;
+        if (a != null && !even(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be odd"));
     }
 
     /**
@@ -71,9 +79,6 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @throws AssertException if the actual value is null or differs
      */
     public SELF isEqualTo(long expected) {
-        if (Chain.skipped(this)) {
-            return self();
-        }
         A a = actual;
         if (a != null && compareTo(a, expected) == 0) {
             return self();
@@ -91,7 +96,7 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      */
     public SELF isNotEqualTo(long other) {
         A a = actual;
-        if (Chain.skipped(this) || a == null || compareTo(a, other) != 0) {
+        if (a == null || compareTo(a, other) != 0) {
             return self();
         }
         return fail(Fact.of("expected not to be equal to", Numbers.shown(other, a)));
@@ -105,7 +110,11 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @throws AssertException if the actual value is null or not less than {@code other}
      */
     public SELF isLessThan(long other) {
-        return expect(a -> compareTo(a, other) < 0, Fact.of("expected to be less than", Numbers.shown(other, actual)));
+        A a = actual;
+        if (a != null && compareTo(a, other) < 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be less than", Numbers.shown(other, actual)));
     }
 
     /**
@@ -116,8 +125,11 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @throws AssertException if the actual value is null or greater than {@code other}
      */
     public SELF isLessThanOrEqualTo(long other) {
-        return expect(a -> compareTo(a, other) <= 0,
-                Fact.of("expected to be less than or equal to", Numbers.shown(other, actual)));
+        A a = actual;
+        if (a != null && compareTo(a, other) <= 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be less than or equal to", Numbers.shown(other, actual)));
     }
 
     /**
@@ -128,7 +140,11 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @throws AssertException if the actual value is null or not greater than {@code other}
      */
     public SELF isGreaterThan(long other) {
-        return expect(a -> compareTo(a, other) > 0, Fact.of("expected to be greater than", Numbers.shown(other, actual)));
+        A a = actual;
+        if (a != null && compareTo(a, other) > 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be greater than", Numbers.shown(other, actual)));
     }
 
     /**
@@ -139,8 +155,11 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
      * @throws AssertException if the actual value is null or less than {@code other}
      */
     public SELF isGreaterThanOrEqualTo(long other) {
-        return expect(a -> compareTo(a, other) >= 0,
-                Fact.of("expected to be greater than or equal to", Numbers.shown(other, actual)));
+        A a = actual;
+        if (a != null && compareTo(a, other) >= 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be greater than or equal to", Numbers.shown(other, actual)));
     }
 
     /**
@@ -156,8 +175,11 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
         Args.check(start <= end, "start must not be greater than end");
         Number s = Numbers.shown(start, actual);
         Number e = Numbers.shown(end, actual);
-        return expect(a -> compareTo(a, start) >= 0 && compareTo(a, end) <= 0,
-                Fact.rendered("expected to be between", r -> r.toStringOf(s) + " and " + r.toStringOf(e) + " (inclusive)"));
+        A a = actual;
+        if (a != null && compareTo(a, start) >= 0 && compareTo(a, end) <= 0) {
+            return self();
+        }
+        return fail(Fact.rendered("expected to be between", r -> r.toStringOf(s) + " and " + r.toStringOf(e) + " (inclusive)"));
     }
 
     /**
@@ -173,8 +195,11 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
         Args.check(start < end, "start must be less than end");
         Number s = Numbers.shown(start, actual);
         Number e = Numbers.shown(end, actual);
-        return expect(a -> compareTo(a, start) > 0 && compareTo(a, end) < 0,
-                Fact.rendered("expected to be strictly between",
+        A a = actual;
+        if (a != null && compareTo(a, start) > 0 && compareTo(a, end) < 0) {
+            return self();
+        }
+        return fail(Fact.rendered("expected to be strictly between",
                         r -> r.toStringOf(s) + " and " + r.toStringOf(e) + " (exclusive)"));
     }
 
@@ -190,10 +215,15 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
     public SELF isCloseTo(long expected, Tolerance tolerance) {
         Args.notNull(tolerance, "tolerance");
         BigDecimal e = BigDecimal.valueOf(expected);
-        return expect(a -> tolerance.accepts(toBigDecimal(a), e),
-                List.of(Fact.of("expected to be close to", Numbers.shown(expected, actual)),
-                        Fact.text("tolerance", tolerance.toString())),
-                a -> Numbers.differenceFact(toBigDecimal(a), e));
+        A a = actual;
+        if (a != null && tolerance.accepts(toBigDecimal(a), e)) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of("expected to be close to", Numbers.shown(expected, actual)), Fact.text("tolerance", tolerance.toString())));
+        if (a != null) {
+            facts.addAll(Numbers.differenceFact(toBigDecimal(a), e));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     /**
@@ -208,10 +238,15 @@ public abstract class AbstractIntegralAssert<SELF extends AbstractIntegralAssert
     public SELF isNotCloseTo(long expected, Tolerance tolerance) {
         Args.notNull(tolerance, "tolerance");
         BigDecimal e = BigDecimal.valueOf(expected);
-        return expect(a -> !tolerance.accepts(toBigDecimal(a), e),
-                List.of(Fact.of("expected not to be close to", Numbers.shown(expected, actual)),
-                        Fact.text("tolerance", tolerance.toString())),
-                a -> Numbers.differenceFact(toBigDecimal(a), e));
+        A a = actual;
+        if (a != null && !tolerance.accepts(toBigDecimal(a), e)) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of("expected not to be close to", Numbers.shown(expected, actual)), Fact.text("tolerance", tolerance.toString())));
+        if (a != null) {
+            facts.addAll(Numbers.differenceFact(toBigDecimal(a), e));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     private boolean even(A a) {

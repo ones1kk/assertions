@@ -21,6 +21,7 @@ import io.github.ones1kk.assertion.internal.Numbers;
 import io.github.ones1kk.assertion.lang.AbstractComparableAssert;
 import io.github.ones1kk.assertion.message.Fact;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -50,7 +51,11 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @throws AssertException if the actual value is null, NaN or not zero
      */
     public SELF isZero() {
-        return expect(a -> !unordered(a) && sign(a) == 0, Fact.statement("expected to be zero"));
+        A a = actual;
+        if (a != null && !unordered(a) && sign(a) == 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be zero"));
     }
 
     /**
@@ -60,7 +65,11 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @throws AssertException if the actual value is null, NaN or zero
      */
     public SELF isNotZero() {
-        return expect(a -> !unordered(a) && sign(a) != 0, Fact.statement("expected not to be zero"));
+        A a = actual;
+        if (a != null && !unordered(a) && sign(a) != 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be zero"));
     }
 
     /**
@@ -70,8 +79,11 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @throws AssertException if the actual value is null, NaN or not one
      */
     public SELF isOne() {
-        return expect(a -> !unordered(a) && Numbers.isFinite(a) && toBigDecimal(a).compareTo(BigDecimal.ONE) == 0,
-                Fact.statement("expected to be one"));
+        A a = actual;
+        if (a != null && !unordered(a) && Numbers.isFinite(a) && toBigDecimal(a).compareTo(BigDecimal.ONE) == 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be one"));
     }
 
     /**
@@ -81,7 +93,11 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @throws AssertException if the actual value is null, NaN or not positive
      */
     public SELF isPositive() {
-        return expect(a -> !unordered(a) && sign(a) > 0, Fact.statement("expected to be positive"));
+        A a = actual;
+        if (a != null && !unordered(a) && sign(a) > 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be positive"));
     }
 
     /**
@@ -91,7 +107,11 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @throws AssertException if the actual value is null, NaN or not negative
      */
     public SELF isNegative() {
-        return expect(a -> !unordered(a) && sign(a) < 0, Fact.statement("expected to be negative"));
+        A a = actual;
+        if (a != null && !unordered(a) && sign(a) < 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be negative"));
     }
 
     /**
@@ -101,7 +121,11 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @throws AssertException if the actual value is null, NaN or positive
      */
     public SELF isNotPositive() {
-        return expect(a -> !unordered(a) && sign(a) <= 0, Fact.statement("expected to be zero or negative"));
+        A a = actual;
+        if (a != null && !unordered(a) && sign(a) <= 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be zero or negative"));
     }
 
     /**
@@ -111,7 +135,11 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
      * @throws AssertException if the actual value is null, NaN or negative
      */
     public SELF isNotNegative() {
-        return expect(a -> !unordered(a) && sign(a) >= 0, Fact.statement("expected to be zero or positive"));
+        A a = actual;
+        if (a != null && !unordered(a) && sign(a) >= 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be zero or positive"));
     }
 
     /**
@@ -126,9 +154,15 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
     public SELF isCloseTo(A expected, Tolerance tolerance) {
         checkArgument(expected, "expected");
         Args.notNull(tolerance, "tolerance");
-        return expect(a -> !unordered(a) && close(a, expected, tolerance),
-                List.of(Fact.of("expected to be close to", expected), Fact.text("tolerance", tolerance.toString())),
-                a -> difference(a, expected));
+        A a = actual;
+        if (a != null && !unordered(a) && close(a, expected, tolerance)) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of("expected to be close to", expected), Fact.text("tolerance", tolerance.toString())));
+        if (a != null) {
+            facts.addAll(difference(a, expected));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     /**
@@ -143,9 +177,15 @@ public abstract class AbstractNumberAssert<SELF extends AbstractNumberAssert<SEL
     public SELF isNotCloseTo(A expected, Tolerance tolerance) {
         checkArgument(expected, "expected");
         Args.notNull(tolerance, "tolerance");
-        return expect(a -> !unordered(a) && !close(a, expected, tolerance),
-                List.of(Fact.of("expected not to be close to", expected), Fact.text("tolerance", tolerance.toString())),
-                a -> difference(a, expected));
+        A a = actual;
+        if (a != null && !unordered(a) && !close(a, expected, tolerance)) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of("expected not to be close to", expected), Fact.text("tolerance", tolerance.toString())));
+        if (a != null) {
+            facts.addAll(difference(a, expected));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     /**

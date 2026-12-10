@@ -45,7 +45,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not an interface
      */
     public ClassAssert isInterface() {
-        return expect(t -> t.isInterface(), Fact.statement("expected to be an interface"));
+        Class<?> t = actual;
+        if (t != null && t.isInterface()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be an interface"));
     }
 
     /**
@@ -55,7 +59,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or an interface
      */
     public ClassAssert isNotInterface() {
-        return expect(t -> !t.isInterface(), Fact.statement("expected not to be an interface"));
+        Class<?> t = actual;
+        if (t != null && !t.isInterface()) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be an interface"));
     }
 
     /**
@@ -65,7 +73,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not an annotation
      */
     public ClassAssert isAnnotation() {
-        return expect(t -> t.isAnnotation(), Fact.statement("expected to be an annotation"));
+        Class<?> t = actual;
+        if (t != null && t.isAnnotation()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be an annotation"));
     }
 
     /**
@@ -75,7 +87,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not an enum
      */
     public ClassAssert isEnum() {
-        return expect(t -> t.isEnum(), Fact.statement("expected to be an enum"));
+        Class<?> t = actual;
+        if (t != null && t.isEnum()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be an enum"));
     }
 
     /**
@@ -85,7 +101,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not a record
      */
     public ClassAssert isRecord() {
-        return expect(t -> t.isRecord(), Fact.statement("expected to be a record"));
+        Class<?> t = actual;
+        if (t != null && t.isRecord()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be a record"));
     }
 
     /**
@@ -95,7 +115,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not an array
      */
     public ClassAssert isArray() {
-        return expect(t -> t.isArray(), Fact.statement("expected to be an array"));
+        Class<?> t = actual;
+        if (t != null && t.isArray()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be an array"));
     }
 
     /**
@@ -105,7 +129,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not a primitive type
      */
     public ClassAssert isPrimitive() {
-        return expect(t -> t.isPrimitive(), Fact.statement("expected to be a primitive type"));
+        Class<?> t = actual;
+        if (t != null && t.isPrimitive()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be a primitive type"));
     }
 
     /**
@@ -115,7 +143,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not final
      */
     public ClassAssert isFinal() {
-        return expect(t -> Modifier.isFinal(t.getModifiers()), Fact.statement("expected to be final"));
+        Class<?> t = actual;
+        if (t != null && Modifier.isFinal(t.getModifiers())) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be final"));
     }
 
     /**
@@ -125,7 +157,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or final
      */
     public ClassAssert isNotFinal() {
-        return expect(t -> !Modifier.isFinal(t.getModifiers()), Fact.statement("expected not to be final"));
+        Class<?> t = actual;
+        if (t != null && !Modifier.isFinal(t.getModifiers())) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be final"));
     }
 
     /**
@@ -135,7 +171,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not abstract
      */
     public ClassAssert isAbstract() {
-        return expect(t -> Modifier.isAbstract(t.getModifiers()), Fact.statement("expected to be abstract"));
+        Class<?> t = actual;
+        if (t != null && Modifier.isAbstract(t.getModifiers())) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be abstract"));
     }
 
     /**
@@ -145,7 +185,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not an anonymous class
      */
     public ClassAssert isAnonymousClass() {
-        return expect(t -> t.isAnonymousClass(), Fact.statement("expected to be an anonymous class"));
+        Class<?> t = actual;
+        if (t != null && t.isAnonymousClass()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be an anonymous class"));
     }
 
     /**
@@ -155,7 +199,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not a member class
      */
     public ClassAssert isMemberClass() {
-        return expect(t -> t.isMemberClass(), Fact.statement("expected to be a member class"));
+        Class<?> t = actual;
+        if (t != null && t.isMemberClass()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be a member class"));
     }
 
     /**
@@ -165,7 +213,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      * @throws AssertException if the actual value is null or not a local class
      */
     public ClassAssert isLocalClass() {
-        return expect(t -> t.isLocalClass(), Fact.statement("expected to be a local class"));
+        Class<?> t = actual;
+        if (t != null && t.isLocalClass()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be a local class"));
     }
 
     /**
@@ -178,7 +230,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      */
     public ClassAssert isAssignableTo(Class<?> other) {
         Args.notNull(other, "other");
-        return expect(other::isAssignableFrom, Fact.of("expected to be assignable to", other));
+        Class<?> t = actual;
+        if (t != null && other.isAssignableFrom(t)) {
+            return self();
+        }
+        return fail(Fact.of("expected to be assignable to", other));
     }
 
     /**
@@ -191,7 +247,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      */
     public ClassAssert isAssignableFrom(Class<?> other) {
         Args.notNull(other, "other");
-        return expect(t -> t.isAssignableFrom(other), Fact.of("expected to be assignable from", other));
+        Class<?> t = actual;
+        if (t != null && t.isAssignableFrom(other)) {
+            return self();
+        }
+        return fail(Fact.of("expected to be assignable from", other));
     }
 
     /**
@@ -204,7 +264,11 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      */
     public ClassAssert isNotAssignableFrom(Class<?> other) {
         Args.notNull(other, "other");
-        return expect(t -> !t.isAssignableFrom(other), Fact.of("expected not to be assignable from", other));
+        Class<?> t = actual;
+        if (t != null && !t.isAssignableFrom(other)) {
+            return self();
+        }
+        return fail(Fact.of("expected not to be assignable from", other));
     }
 
     /**
@@ -230,13 +294,17 @@ public final class ClassAssert extends AbstractAssert<ClassAssert, Class<?>> {
      */
     public ClassAssert hasAnnotation(Class<? extends Annotation> annotation) {
         Args.notNull(annotation, "annotation");
-        return expect(t -> t.isAnnotationPresent(annotation), List.of(Fact.of("expected to have annotation", annotation)),
-                t -> {
-                    List<Class<?>> types = new ArrayList<>();
-                    for (Annotation a : t.getAnnotations()) {
-                        types.add(a.annotationType());
-                    }
-                    return List.of(Fact.of("actual annotations", types));
-                });
+        Class<?> t = actual;
+        if (t == null) {
+            return fail(Fact.of("expected to have annotation", annotation));
+        }
+        if (t.isAnnotationPresent(annotation)) {
+            return self();
+        }
+        List<Class<?>> types = new ArrayList<>();
+        for (Annotation a : t.getAnnotations()) {
+            types.add(a.annotationType());
+        }
+        return fail(Fact.of("expected to have annotation", annotation), Fact.of("actual annotations", types));
     }
 }

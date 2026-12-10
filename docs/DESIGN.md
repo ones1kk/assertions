@@ -1,9 +1,11 @@
 # Design: assertions 2.0
 
 Status: the 2.0 core of sections 1-13 is implemented on `develop`. Of the revision of 2026-12-10 (sections 0A and
-14-18, and the edits marked "rev. 2026-12-10"), work packages 1 and 2 are implemented: family packages, the module
+14-18, and the edits marked "rev. 2026-12-10"), work packages 1-3 are implemented: family packages, the module
 descriptor and module test, `AssertException`, `ExceptionFactory` and `FailureCarrier`, the lazily created chain
-state, the discovered configuration, the collecting mode, error codes and masking. Work packages 3-7 are not.
+state, the discovered configuration, the collecting mode, error codes and masking, the inline form of the checks,
+the collection rules of 14.2, the benchmarks and the allocation test (`docs/benchmarks.md`). Work packages 4-7 are
+not.
 Scope: a ground-up rewrite of the code behind the existing name. The library stays `io.github.ones1kk:assertions`, the
 entry point stays `Asserts.that(...)`. Source and binary compatibility with 1.0.0 are broken; every break is listed in
 `MIGRATION.md` (section 9).

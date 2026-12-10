@@ -17,8 +17,9 @@
  * Asserts for groups of elements: {@code Iterable}, {@code Collection}, {@code List}, object and primitive arrays,
  * and {@code Map}.
  *
- * <p>Every group assert reads its elements once into a snapshot, so a one-shot iterable can be checked several
- * times in one chain. Elements are compared with {@code Objects.deepEquals}. Navigation methods ({@code first()},
+ * <p>A random-access {@code List} and an array are read in place and the size of a {@code Collection} comes from
+ * {@code size()}; only an iterable that is not a collection is read once into a copy, so a one-shot iterable can be
+ * checked several times in one chain. Elements are compared with {@code Objects.deepEquals}. Navigation methods ({@code first()},
  * {@code element(int)}, {@code extracting(...)}, {@code filteredOn(...)}) move the chain to an element or to derived
  * values and keep its description, representation and exception.
  *

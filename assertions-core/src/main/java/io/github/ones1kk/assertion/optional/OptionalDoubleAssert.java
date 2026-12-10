@@ -18,11 +18,11 @@ package io.github.ones1kk.assertion.optional;
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
-import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Numbers;
 import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.number.Tolerance;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalDouble;
 import org.jspecify.annotations.Nullable;
@@ -47,7 +47,11 @@ public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAss
      * @throws AssertException if the actual value is null or empty
      */
     public OptionalDoubleAssert isPresent() {
-        return expect(OptionalDouble::isPresent, Fact.statement("expected to be present"));
+        OptionalDouble a = actual;
+        if (a != null && a.isPresent()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be present"));
     }
 
     /**
@@ -57,7 +61,11 @@ public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAss
      * @throws AssertException if the actual value is null or present
      */
     public OptionalDoubleAssert isEmpty() {
-        return expect(OptionalDouble::isEmpty, Fact.statement("expected to be empty"));
+        OptionalDouble a = actual;
+        if (a != null && a.isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be empty"));
     }
 
     /**
@@ -68,9 +76,6 @@ public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAss
      * @throws AssertException if the actual value is null, empty or holds another value
      */
     public OptionalDoubleAssert hasValue(double expected) {
-        if (Chain.skipped(this)) {
-            return self();
-        }
         OptionalDouble a = actual;
         Fact expectation = Fact.of("expected to have value", expected);
         if (a == null || a.isEmpty()) {
@@ -92,11 +97,15 @@ public final class OptionalDoubleAssert extends AbstractAssert<OptionalDoubleAss
     public OptionalDoubleAssert hasValueCloseTo(double expected, Tolerance tolerance) {
         Args.check(!Double.isNaN(expected), "expected must not be NaN");
         Args.notNull(tolerance, "tolerance");
-        return expect(o -> o.isPresent() && close(o.getAsDouble(), expected, tolerance),
-                List.of(Fact.of("expected value to be close to", expected), Fact.text("tolerance", tolerance.toString())),
-                o -> o.isPresent() && Double.isFinite(o.getAsDouble()) && Double.isFinite(expected)
-                        ? Numbers.differenceFact(new BigDecimal(o.getAsDouble()), new BigDecimal(expected))
-                        : List.of());
+        OptionalDouble o = actual;
+        if (o != null && o.isPresent() && close(o.getAsDouble(), expected, tolerance)) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of("expected value to be close to", expected), Fact.text("tolerance", tolerance.toString())));
+        if (o != null) {
+            facts.addAll(o.isPresent() && Double.isFinite(o.getAsDouble()) && Double.isFinite(expected) ? Numbers.differenceFact(new BigDecimal(o.getAsDouble()), new BigDecimal(expected)) : List.of());
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     private static boolean close(double value, double expected, Tolerance tolerance) {

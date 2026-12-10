@@ -201,7 +201,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      * @throws AssertException if the actual value is null
      */
     public SELF isNotNull() {
-        return expect(a -> true, Fact.statement("expected not to be null"));
+        A a = actual;
+        if (a != null) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be null"));
     }
 
     /**
@@ -349,7 +353,14 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF isInstanceOf(Class<?> type) {
         Args.notNull(type, "type");
-        return expect(type::isInstance, List.of(Fact.of("expected to be an instance of", type)), AbstractAssert::actualType);
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to be an instance of", type));
+        }
+        if (type.isInstance(a)) {
+            return self();
+        }
+        return fail(Fact.of("expected to be an instance of", type), Fact.of("actual type", a.getClass()));
     }
 
     /**
@@ -362,8 +373,14 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF isNotInstanceOf(Class<?> type) {
         Args.notNull(type, "type");
-        return expect(a -> !type.isInstance(a), List.of(Fact.of("expected not to be an instance of", type)),
-                AbstractAssert::actualType);
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected not to be an instance of", type));
+        }
+        if (!type.isInstance(a)) {
+            return self();
+        }
+        return fail(Fact.of("expected not to be an instance of", type), Fact.of("actual type", a.getClass()));
     }
 
     /**
@@ -377,8 +394,14 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     public SELF isInstanceOfAny(Class<?>... types) {
         Args.notEmpty(types, "types");
         Args.noNullElements(types, "types");
-        return expect(a -> instanceOfAny(a, types), List.of(Fact.of("expected to be an instance of any of", Arrays.asList(types))),
-                AbstractAssert::actualType);
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to be an instance of any of", Arrays.asList(types)));
+        }
+        if (instanceOfAny(a, types)) {
+            return self();
+        }
+        return fail(Fact.of("expected to be an instance of any of", Arrays.asList(types)), Fact.of("actual type", a.getClass()));
     }
 
     /**
@@ -392,8 +415,14 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     public SELF isNotInstanceOfAny(Class<?>... types) {
         Args.notEmpty(types, "types");
         Args.noNullElements(types, "types");
-        return expect(a -> !instanceOfAny(a, types),
-                List.of(Fact.of("expected not to be an instance of any of", Arrays.asList(types))), AbstractAssert::actualType);
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected not to be an instance of any of", Arrays.asList(types)));
+        }
+        if (!instanceOfAny(a, types)) {
+            return self();
+        }
+        return fail(Fact.of("expected not to be an instance of any of", Arrays.asList(types)), Fact.of("actual type", a.getClass()));
     }
 
     /**
@@ -406,8 +435,14 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF isExactlyInstanceOf(Class<?> type) {
         Args.notNull(type, "type");
-        return expect(a -> a.getClass() == type, List.of(Fact.of("expected to be exactly an instance of", type)),
-                AbstractAssert::actualType);
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to be exactly an instance of", type));
+        }
+        if (a.getClass() == type) {
+            return self();
+        }
+        return fail(Fact.of("expected to be exactly an instance of", type), Fact.of("actual type", a.getClass()));
     }
 
     /**
@@ -420,8 +455,14 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF isNotExactlyInstanceOf(Class<?> type) {
         Args.notNull(type, "type");
-        return expect(a -> a.getClass() != type, List.of(Fact.of("expected not to be exactly an instance of", type)),
-                AbstractAssert::actualType);
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected not to be exactly an instance of", type));
+        }
+        if (a.getClass() != type) {
+            return self();
+        }
+        return fail(Fact.of("expected not to be exactly an instance of", type), Fact.of("actual type", a.getClass()));
     }
 
     /**
@@ -447,8 +488,14 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF doesNotHaveSameClassAs(Object other) {
         Args.notNull(other, "other");
-        return expect(a -> a.getClass() != other.getClass(), List.of(Fact.of("expected not to have the same type as", other)),
-                AbstractAssert::actualType);
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected not to have the same type as", other));
+        }
+        if (a.getClass() != other.getClass()) {
+            return self();
+        }
+        return fail(Fact.of("expected not to have the same type as", other), Fact.of("actual type", a.getClass()));
     }
 
     // ---- toString / hashCode ----
@@ -476,7 +523,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF doesNotHaveToString(String other) {
         Args.notNull(other, "other");
-        return expect(a -> !other.equals(a.toString()), Fact.of("expected toString() not to be", other));
+        A a = actual;
+        if (a != null && !other.equals(a.toString())) {
+            return self();
+        }
+        return fail(Fact.of("expected toString() not to be", other));
     }
 
     /**
@@ -504,7 +555,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF matches(Predicate<? super A> condition) {
         Args.notNull(condition, "condition");
-        return expect(condition, Fact.statement("expected to match the given condition"));
+        A a = actual;
+        if (a != null && condition.test(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected to match the given condition"));
     }
 
     /**
@@ -520,7 +575,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     public SELF matches(String description, Predicate<? super A> condition) {
         Args.notNull(description, "description");
         Args.notNull(condition, "condition");
-        return expect(condition, Fact.text("expected to match", description));
+        A a = actual;
+        if (a != null && condition.test(a)) {
+            return self();
+        }
+        return fail(Fact.text("expected to match", description));
     }
 
     /**
@@ -533,7 +592,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
      */
     public SELF doesNotMatch(Predicate<? super A> condition) {
         Args.notNull(condition, "condition");
-        return expect(a -> !condition.test(a), Fact.statement("expected not to match the given condition"));
+        A a = actual;
+        if (a != null && !condition.test(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to match the given condition"));
     }
 
     /**
@@ -549,7 +612,11 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
     public SELF doesNotMatch(String description, Predicate<? super A> condition) {
         Args.notNull(description, "description");
         Args.notNull(condition, "condition");
-        return expect(a -> !condition.test(a), Fact.text("expected not to match", description));
+        A a = actual;
+        if (a != null && !condition.test(a)) {
+            return self();
+        }
+        return fail(Fact.text("expected not to match", description));
     }
 
     /**
@@ -925,9 +992,6 @@ public abstract class AbstractAssert<SELF extends AbstractAssert<SELF, A>, A> {
         return false;
     }
 
-    private static List<Fact> actualType(Object value) {
-        return List.of(Fact.of("actual type", value.getClass()));
-    }
 
     private static String identity(Representation r, @Nullable Object value) {
         if (value == null) {

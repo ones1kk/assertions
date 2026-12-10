@@ -17,6 +17,7 @@ package io.github.ones1kk.assertion.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.RandomAccess;
 import java.util.function.BiPredicate;
 import org.jspecify.annotations.Nullable;
 
@@ -36,12 +37,31 @@ public final class Elements {
     }
 
     public static boolean contains(List<?> elements, @Nullable Object value, BiPredicate<@Nullable Object, @Nullable Object> eq) {
+        // indexing a random-access list creates no iterator, which matters on the passing path
+        if (elements instanceof RandomAccess) {
+            for (int i = 0; i < elements.size(); i++) {
+                if (eq.test(elements.get(i), value)) {
+                    return true;
+                }
+            }
+            return false;
+        }
         for (Object element : elements) {
             if (eq.test(element, value)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Whether every value has an equal element. */
+    public static boolean containsAll(List<?> elements, List<?> values, BiPredicate<@Nullable Object, @Nullable Object> eq) {
+        for (int i = 0; i < values.size(); i++) {
+            if (!contains(elements, values.get(i), eq)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Values with no equal element, in the order given. */

@@ -169,8 +169,9 @@ but was              : Money[amount=5, currency=KRW]
 ```
 
 `expect` is the safe form, and it allocates: a lambda, the facts and their array, on every call, even when the check
-passes, unless the JIT removes them. For a check on a hot path write the condition inline and build the facts only
-on failure. `fail` does nothing on a chain that is skipped after a failed navigation, and such a chain has a null
+passes, unless the JIT removes them. The library's own checks use the inline form, so that a passing check allocates
+at most the assert object ([benchmarks.md](benchmarks.md)). For a check on a hot path write the condition inline and
+build the facts only on failure. `fail` does nothing on a chain that is skipped after a failed navigation, and such a chain has a null
 `actual`, so the inline form needs no other guard:
 
 ```java

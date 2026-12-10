@@ -17,10 +17,10 @@ package io.github.ones1kk.assertion.number;
 
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
-import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Numbers;
 import io.github.ones1kk.assertion.message.Fact;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -50,7 +50,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @throws AssertException if the actual value is null or not NaN
      */
     public SELF isNaN() {
-        return expect(Numbers::isNaN, Fact.statement("expected to be NaN"));
+        A a = actual;
+        if (a != null && Numbers.isNaN(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be NaN"));
     }
 
     /**
@@ -60,7 +64,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @throws AssertException if the actual value is null or NaN
      */
     public SELF isNotNaN() {
-        return expect(a -> !Numbers.isNaN(a), Fact.statement("expected not to be NaN"));
+        A a = actual;
+        if (a != null && !Numbers.isNaN(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be NaN"));
     }
 
     /**
@@ -70,7 +78,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @throws AssertException if the actual value is null, NaN or infinite
      */
     public SELF isFinite() {
-        return expect(Numbers::isFinite, Fact.statement("expected to be finite"));
+        A a = actual;
+        if (a != null && Numbers.isFinite(a)) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be finite"));
     }
 
     /**
@@ -80,7 +92,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @throws AssertException if the actual value is null or not infinite
      */
     public SELF isInfinite() {
-        return expect(a -> Double.isInfinite(a.doubleValue()), Fact.statement("expected to be infinite"));
+        A a = actual;
+        if (a != null && Double.isInfinite(a.doubleValue())) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be infinite"));
     }
 
     /**
@@ -92,9 +108,6 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      * @throws AssertException if the actual value is null or differs
      */
     public SELF isEqualTo(double expected) {
-        if (Chain.skipped(this)) {
-            return self();
-        }
         A a = actual;
         if (a != null && Double.compare(a.doubleValue(), expected) == 0) {
             return self();
@@ -113,7 +126,7 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      */
     public SELF isNotEqualTo(double other) {
         A a = actual;
-        if (Chain.skipped(this) || a == null || Double.compare(a.doubleValue(), other) != 0) {
+        if (a == null || Double.compare(a.doubleValue(), other) != 0) {
             return self();
         }
         return fail(Fact.of("expected not to be equal to", Numbers.shown(other, a)));
@@ -129,8 +142,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      */
     public SELF isLessThan(double other) {
         notNaN(other, "other");
-        return expect(a -> !unordered(a) && compareTo(a, other) < 0,
-                Fact.of("expected to be less than", Numbers.shown(other, actual)));
+        A a = actual;
+        if (a != null && !unordered(a) && compareTo(a, other) < 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be less than", Numbers.shown(other, actual)));
     }
 
     /**
@@ -143,8 +159,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      */
     public SELF isLessThanOrEqualTo(double other) {
         notNaN(other, "other");
-        return expect(a -> !unordered(a) && compareTo(a, other) <= 0,
-                Fact.of("expected to be less than or equal to", Numbers.shown(other, actual)));
+        A a = actual;
+        if (a != null && !unordered(a) && compareTo(a, other) <= 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be less than or equal to", Numbers.shown(other, actual)));
     }
 
     /**
@@ -157,8 +176,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      */
     public SELF isGreaterThan(double other) {
         notNaN(other, "other");
-        return expect(a -> !unordered(a) && compareTo(a, other) > 0,
-                Fact.of("expected to be greater than", Numbers.shown(other, actual)));
+        A a = actual;
+        if (a != null && !unordered(a) && compareTo(a, other) > 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be greater than", Numbers.shown(other, actual)));
     }
 
     /**
@@ -171,8 +193,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
      */
     public SELF isGreaterThanOrEqualTo(double other) {
         notNaN(other, "other");
-        return expect(a -> !unordered(a) && compareTo(a, other) >= 0,
-                Fact.of("expected to be greater than or equal to", Numbers.shown(other, actual)));
+        A a = actual;
+        if (a != null && !unordered(a) && compareTo(a, other) >= 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be greater than or equal to", Numbers.shown(other, actual)));
     }
 
     /**
@@ -190,8 +215,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
         Args.check(Numbers.compare(start, end) <= 0, "start must not be greater than end");
         Number s = Numbers.shown(start, actual);
         Number e = Numbers.shown(end, actual);
-        return expect(a -> !unordered(a) && compareTo(a, start) >= 0 && compareTo(a, end) <= 0,
-                Fact.rendered("expected to be between", r -> r.toStringOf(s) + " and " + r.toStringOf(e) + " (inclusive)"));
+        A a = actual;
+        if (a != null && !unordered(a) && compareTo(a, start) >= 0 && compareTo(a, end) <= 0) {
+            return self();
+        }
+        return fail(Fact.rendered("expected to be between", r -> r.toStringOf(s) + " and " + r.toStringOf(e) + " (inclusive)"));
     }
 
     /**
@@ -209,8 +237,11 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
         Args.check(Numbers.compare(start, end) < 0, "start must be less than end");
         Number s = Numbers.shown(start, actual);
         Number e = Numbers.shown(end, actual);
-        return expect(a -> !unordered(a) && compareTo(a, start) > 0 && compareTo(a, end) < 0,
-                Fact.rendered("expected to be strictly between",
+        A a = actual;
+        if (a != null && !unordered(a) && compareTo(a, start) > 0 && compareTo(a, end) < 0) {
+            return self();
+        }
+        return fail(Fact.rendered("expected to be strictly between",
                         r -> r.toStringOf(s) + " and " + r.toStringOf(e) + " (exclusive)"));
     }
 
@@ -227,10 +258,15 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
     public SELF isCloseTo(double expected, Tolerance tolerance) {
         notNaN(expected, "expected");
         Args.notNull(tolerance, "tolerance");
-        return expect(a -> !unordered(a) && close(a, expected, tolerance),
-                List.of(Fact.of("expected to be close to", Numbers.shown(expected, actual)),
-                        Fact.text("tolerance", tolerance.toString())),
-                a -> difference(a, expected));
+        A a = actual;
+        if (a != null && !unordered(a) && close(a, expected, tolerance)) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of("expected to be close to", Numbers.shown(expected, actual)), Fact.text("tolerance", tolerance.toString())));
+        if (a != null) {
+            facts.addAll(difference(a, expected));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     /**
@@ -245,10 +281,15 @@ public abstract class AbstractFloatingPointAssert<SELF extends AbstractFloatingP
     public SELF isNotCloseTo(double expected, Tolerance tolerance) {
         notNaN(expected, "expected");
         Args.notNull(tolerance, "tolerance");
-        return expect(a -> !unordered(a) && !close(a, expected, tolerance),
-                List.of(Fact.of("expected not to be close to", Numbers.shown(expected, actual)),
-                        Fact.text("tolerance", tolerance.toString())),
-                a -> difference(a, expected));
+        A a = actual;
+        if (a != null && !unordered(a) && !close(a, expected, tolerance)) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of("expected not to be close to", Numbers.shown(expected, actual)), Fact.text("tolerance", tolerance.toString())));
+        if (a != null) {
+            facts.addAll(difference(a, expected));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     /**

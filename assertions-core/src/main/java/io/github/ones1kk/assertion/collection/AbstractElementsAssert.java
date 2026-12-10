@@ -20,17 +20,17 @@ import io.github.ones1kk.assertion.core.AssertFactory;
 import io.github.ones1kk.assertion.core.ThrowingConsumer;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
-import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Elements;
 import io.github.ones1kk.assertion.internal.Nested;
 import io.github.ones1kk.assertion.message.Fact;
 import io.github.ones1kk.assertion.object.ObjectAssert;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.IntPredicate;
@@ -61,7 +61,8 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
 
     /**
      * Returns the elements of a non-null actual value, in iteration order. Called at most once per assert object;
-     * the result is kept as a snapshot.
+     * the result is kept and only read, never modified. Return a view where the container allows it (a {@code List}
+     * as it is, an array through {@code Arrays.asList}); copy only what can be read once.
      *
      * @param actual the non-null value under test
      * @return its elements
@@ -72,24 +73,51 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
         List<E> s = snapshot;
         if (s == null) {
             A a = Args.notNull(actual, "actual");
-            s = Collections.unmodifiableList(new ArrayList<>(elements(a)));
+            s = elements(a);
             snapshot = s;
         }
         return s;
     }
 
     /**
-     * The snapshot of the elements, so that a one-shot iterable is shown as it was read.
+     * The elements as they were read, so that a one-shot iterable is shown as it was read. A collection or an array
+     * is shown as it is, without reading its elements first.
      *
      * @return the elements, or null when the actual value is null
      */
     @Override
     protected @Nullable Object shownActual() {
-        return actual == null ? null : snapshot();
+        A a = actual;
+        if (a == null) {
+            return null;
+        }
+        List<E> s = snapshot;
+        if (s != null) {
+            return s;
+        }
+        return a instanceof Collection<?> || a.getClass().isArray() ? a : snapshot();
     }
 
+    // size and emptiness of a collection or an array come from the container itself: no element is read or boxed
+    private int count(A a) {
+        if (a instanceof Collection<?> c) {
+            return c.size();
+        }
+        return a.getClass().isArray() ? Array.getLength(a) : snapshot().size();
+    }
+
+    private SELF failSize(@Nullable A a, Fact expectation) {
+        if (a == null) {
+            return fail(expectation);
+        }
+        return fail(expectation, Fact.of("actual size", count(a)));
+    }
+
+    // the equality of areEqual, as a constant: a method reference to this would be a new object on every check
+    private static final BiPredicate<@Nullable Object, @Nullable Object> EQUAL = Objects::deepEquals;
+
     private BiPredicate<@Nullable Object, @Nullable Object> eq() {
-        return this::areEqual;
+        return EQUAL;
     }
 
     // ---- size ----
@@ -101,7 +129,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @throws AssertException if the actual value is null or has elements
      */
     public SELF isEmpty() {
-        return expect(a -> snapshot().isEmpty(), Fact.statement("expected to be empty"));
+        A a = actual;
+        if (a != null && count(a) == 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be empty"));
     }
 
     /**
@@ -111,7 +143,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @throws AssertException if the actual value is null or empty
      */
     public SELF isNotEmpty() {
-        return expect(a -> !snapshot().isEmpty(), Fact.statement("expected not to be empty"));
+        A a = actual;
+        if (a != null && count(a) != 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be empty"));
     }
 
     /**
@@ -121,7 +157,8 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @throws AssertException if the group has elements
      */
     public SELF isNullOrEmpty() {
-        if (Chain.skipped(this) || actual == null || snapshot().isEmpty()) {
+        A a = actual;
+        if (a == null || count(a) == 0) {
             return self();
         }
         return fail(Fact.statement("expected to be null or empty"));
@@ -137,7 +174,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF hasSize(int expected) {
         Args.notNegative(expected, "expected");
-        return size(n -> n == expected, Fact.of("expected size", expected));
+        A a = actual;
+        if (a != null && count(a) == expected) {
+            return self();
+        }
+        return failSize(a, Fact.of("expected size", expected));
     }
 
     /**
@@ -150,7 +191,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF hasSizeGreaterThan(int size) {
         Args.notNegative(size, "size");
-        return size(n -> n > size, Fact.of("expected size to be greater than", size));
+        A a = actual;
+        if (a != null && count(a) > size) {
+            return self();
+        }
+        return failSize(a, Fact.of("expected size to be greater than", size));
     }
 
     /**
@@ -163,7 +208,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF hasSizeGreaterThanOrEqualTo(int size) {
         Args.notNegative(size, "size");
-        return size(n -> n >= size, Fact.of("expected size to be greater than or equal to", size));
+        A a = actual;
+        if (a != null && count(a) >= size) {
+            return self();
+        }
+        return failSize(a, Fact.of("expected size to be greater than or equal to", size));
     }
 
     /**
@@ -176,7 +225,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF hasSizeLessThan(int size) {
         Args.notNegative(size, "size");
-        return size(n -> n < size, Fact.of("expected size to be less than", size));
+        A a = actual;
+        if (a != null && count(a) < size) {
+            return self();
+        }
+        return failSize(a, Fact.of("expected size to be less than", size));
     }
 
     /**
@@ -189,7 +242,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF hasSizeLessThanOrEqualTo(int size) {
         Args.notNegative(size, "size");
-        return size(n -> n <= size, Fact.of("expected size to be less than or equal to", size));
+        A a = actual;
+        if (a != null && count(a) <= size) {
+            return self();
+        }
+        return failSize(a, Fact.of("expected size to be less than or equal to", size));
     }
 
     /**
@@ -205,8 +262,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
         Args.notNegative(min, "min");
         Args.notNegative(max, "max");
         Args.check(min <= max, "min must not be greater than max");
-        return size(n -> n >= min && n <= max,
-                Fact.text("expected size to be between", min + " and " + max + " (inclusive)"));
+        A a = actual;
+        if (a != null && count(a) >= min && count(a) <= max) {
+            return self();
+        }
+        return failSize(a, Fact.text("expected size to be between", min + " and " + max + " (inclusive)"));
     }
 
     /**
@@ -229,7 +289,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
             }
         }
         int size = expected;
-        return size(n -> n == size, Fact.of("expected size", size));
+        A a = actual;
+        if (a != null && count(a) == size) {
+            return self();
+        }
+        return failSize(a, Fact.of("expected size", size));
     }
 
     /**
@@ -242,13 +306,13 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF hasSameSizeAs(Object[] other) {
         Args.notNull(other, "other");
-        return size(n -> n == other.length, Fact.of("expected size", other.length));
+        A a = actual;
+        if (a != null && count(a) == other.length) {
+            return self();
+        }
+        return failSize(a, Fact.of("expected size", other.length));
     }
 
-    private SELF size(IntPredicate condition, Fact expectation) {
-        return expect(a -> condition.test(snapshot().size()), List.of(expectation),
-                a -> List.of(Fact.of("actual size", snapshot().size())));
-    }
 
     // ---- content: varargs ----
 
@@ -289,18 +353,24 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
     @SafeVarargs
     public final SELF containsOnlyOnce(E... values) {
         List<?> list = nonEmpty(values);
-        return expect(a -> countsWhere(list, c -> c != 1).isEmpty(), List.of(Fact.of("expected to contain only once", list)), a -> {
-            List<Fact> facts = new ArrayList<>();
-            List<@Nullable Object> missing = countsWhere(list, c -> c == 0);
-            List<@Nullable Object> repeated = countsWhere(list, c -> c > 1);
-            if (!missing.isEmpty()) {
-                facts.add(Fact.of("missing", missing));
-            }
-            if (!repeated.isEmpty()) {
-                facts.add(Fact.of("more than once", repeated));
-            }
-            return facts;
-        });
+        A a = actual;
+        if (a != null && countsWhere(list, c -> c != 1).isEmpty()) {
+            return self();
+        }
+        if (a == null) {
+            return fail(Fact.of("expected to contain only once", list));
+        }
+        List<Fact> facts = new ArrayList<>();
+        facts.add(Fact.of("expected to contain only once", list));
+        List<@Nullable Object> missing = countsWhere(list, c -> c == 0);
+        List<@Nullable Object> repeated = countsWhere(list, c -> c > 1);
+        if (!missing.isEmpty()) {
+            facts.add(Fact.of("missing", missing));
+        }
+        if (!repeated.isEmpty()) {
+            facts.add(Fact.of("more than once", repeated));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     /**
@@ -366,8 +436,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
     @SafeVarargs
     public final SELF containsSequence(E... sequence) {
         List<?> list = nonEmpty(sequence);
-        return expect(a -> Elements.indexOfSequence(snapshot(), list, eq()) >= 0,
-                Fact.of("expected to contain the sequence", list));
+        A a = actual;
+        if (a != null && Elements.indexOfSequence(snapshot(), list, eq()) >= 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain the sequence", list));
     }
 
     /**
@@ -381,8 +454,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
     @SafeVarargs
     public final SELF containsSubsequence(E... subsequence) {
         List<?> list = nonEmpty(subsequence);
-        return expect(a -> Elements.isSubsequence(snapshot(), list, eq()),
-                Fact.of("expected to contain the subsequence", list));
+        A a = actual;
+        if (a != null && Elements.isSubsequence(snapshot(), list, eq())) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain the subsequence", list));
     }
 
     /**
@@ -396,9 +472,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
     @SafeVarargs
     public final SELF startsWith(E... values) {
         List<?> list = nonEmpty(values);
-        return expect(a -> snapshot().size() >= list.size()
-                && Elements.firstDifference(snapshot().subList(0, list.size()), list, eq()) < 0,
-                Fact.of("expected to start with", list));
+        A a = actual;
+        if (a != null && snapshot().size() >= list.size() && Elements.firstDifference(snapshot().subList(0, list.size()), list, eq()) < 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to start with", list));
     }
 
     /**
@@ -412,10 +490,14 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
     @SafeVarargs
     public final SELF endsWith(E... values) {
         List<?> list = nonEmpty(values);
-        return expect(a -> {
+        A a = actual;
+        if (a != null) {
             List<E> s = snapshot();
-            return s.size() >= list.size() && Elements.firstDifference(s.subList(s.size() - list.size(), s.size()), list, eq()) < 0;
-        }, Fact.of("expected to end with", list));
+            if (s.size() >= list.size() && Elements.firstDifference(s.subList(s.size() - list.size(), s.size()), list, eq()) < 0) {
+                return self();
+            }
+        }
+        return fail(Fact.of("expected to end with", list));
     }
 
     // ---- content: iterable arguments ----
@@ -503,9 +585,14 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF isSubsetOf(Iterable<? extends E> values) {
         List<?> list = present(values);
-        return expect(a -> Elements.notAmong(snapshot(), list, eq()).isEmpty(),
-                List.of(Fact.of("expected to be a subset of", list)),
-                a -> List.of(Fact.of("not in the superset", Elements.notAmong(snapshot(), list, eq()))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to be a subset of", list));
+        }
+        if (Elements.notAmong(snapshot(), list, eq()).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected to be a subset of", list), Fact.of("not in the superset", Elements.notAmong(snapshot(), list, eq())));
     }
 
     // ---- nulls, duplicates, order ----
@@ -517,7 +604,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @throws AssertException if the actual value is null or has no null element
      */
     public SELF containsNull() {
-        return expect(a -> indexOfNull() >= 0, Fact.statement("expected to contain null"));
+        A a = actual;
+        if (a != null && indexOfNull() >= 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to contain null"));
     }
 
     /**
@@ -527,8 +618,14 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @throws AssertException if the actual value is null or has a null element
      */
     public SELF doesNotContainNull() {
-        return expect(a -> indexOfNull() < 0, List.of(Fact.statement("expected not to contain null")),
-                a -> List.of(Fact.of("first null at index", indexOfNull())));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.statement("expected not to contain null"));
+        }
+        if (indexOfNull() < 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to contain null"), Fact.of("first null at index", indexOfNull()));
     }
 
     /**
@@ -538,9 +635,14 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @throws AssertException if the actual value is null or has duplicates
      */
     public SELF doesNotHaveDuplicates() {
-        return expect(a -> Elements.duplicates(snapshot(), eq()).isEmpty(),
-                List.of(Fact.statement("expected not to have duplicates")),
-                a -> List.of(Fact.of("duplicates", Elements.duplicates(snapshot(), eq()))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.statement("expected not to have duplicates"));
+        }
+        if (Elements.duplicates(snapshot(), eq()).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to have duplicates"), Fact.of("duplicates", Elements.duplicates(snapshot(), eq())));
     }
 
     /**
@@ -550,12 +652,17 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      * @throws AssertException if the actual value is null or not sorted
      */
     public SELF isSorted() {
-        return expect(a -> naturalOrderViolation() == -1, List.of(Fact.statement("expected to be sorted in natural order")),
-                a -> {
-                    int index = naturalOrderViolation();
-                    return List.of(index == -2 ? Fact.statement("elements are not mutually comparable")
-                            : Fact.of("first element out of order at index", index));
-                });
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.statement("expected to be sorted in natural order"));
+        }
+        int index = naturalOrderViolation();
+        if (index == -1) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be sorted in natural order"), index == -2
+                ? Fact.statement("elements are not mutually comparable")
+                : Fact.of("first element out of order at index", index));
     }
 
     /**
@@ -568,9 +675,14 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF isSortedAccordingTo(Comparator<? super E> comparator) {
         Args.notNull(comparator, "comparator");
-        return expect(a -> orderViolation(comparator) < 0,
-                List.of(Fact.statement("expected to be sorted according to the given comparator")),
-                a -> List.of(Fact.of("first element out of order at index", orderViolation(comparator))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.statement("expected to be sorted according to the given comparator"));
+        }
+        if (orderViolation(comparator) < 0) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be sorted according to the given comparator"), Fact.of("first element out of order at index", orderViolation(comparator)));
     }
 
     // ---- predicates and nested assertions ----
@@ -585,9 +697,14 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF allMatch(Predicate<? super E> predicate) {
         Args.notNull(predicate, "predicate");
-        return expect(a -> filter(predicate.negate()).isEmpty(),
-                List.of(Fact.statement("expected all elements to match the given predicate")),
-                a -> List.of(Fact.of("not matching", filter(predicate.negate()))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.statement("expected all elements to match the given predicate"));
+        }
+        if (filter(predicate.negate()).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected all elements to match the given predicate"), Fact.of("not matching", filter(predicate.negate())));
     }
 
     /**
@@ -600,7 +717,11 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF anyMatch(Predicate<? super E> predicate) {
         Args.notNull(predicate, "predicate");
-        return expect(a -> !filter(predicate).isEmpty(), Fact.statement("expected any element to match the given predicate"));
+        A a = actual;
+        if (a != null && !filter(predicate).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected any element to match the given predicate"));
     }
 
     /**
@@ -613,9 +734,14 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF noneMatch(Predicate<? super E> predicate) {
         Args.notNull(predicate, "predicate");
-        return expect(a -> filter(predicate).isEmpty(),
-                List.of(Fact.statement("expected no element to match the given predicate")),
-                a -> List.of(Fact.of("matching", filter(predicate))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.statement("expected no element to match the given predicate"));
+        }
+        if (filter(predicate).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected no element to match the given predicate"), Fact.of("matching", filter(predicate)));
     }
 
     /**
@@ -629,9 +755,6 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF allSatisfy(ThrowingConsumer<? super E> requirements) {
         Args.notNull(requirements, "requirements");
-        if (Chain.skipped(this)) {
-            return self();
-        }
         Fact expectation = Fact.statement("expected all elements to satisfy the given requirements");
         if (actual == null) {
             return fail(expectation);
@@ -658,9 +781,6 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF anySatisfy(ThrowingConsumer<? super E> requirements) {
         Args.notNull(requirements, "requirements");
-        if (Chain.skipped(this)) {
-            return self();
-        }
         if (actual != null) {
             for (E element : snapshot()) {
                 if (Nested.check(() -> requirements.accept(element)) == null) {
@@ -681,9 +801,6 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
      */
     public SELF noneSatisfy(ThrowingConsumer<? super E> restrictions) {
         Args.notNull(restrictions, "restrictions");
-        if (Chain.skipped(this)) {
-            return self();
-        }
         Fact expectation = Fact.statement("expected no element to satisfy the given restrictions");
         if (actual == null) {
             return fail(expectation);
@@ -709,9 +826,6 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
     public final SELF satisfiesExactly(ThrowingConsumer<? super E>... requirements) {
         Args.notNull(requirements, "requirements");
         Args.noNullElements(requirements, "requirements");
-        if (Chain.skipped(this)) {
-            return self();
-        }
         Fact expectation = Fact.statement("expected each element to satisfy the requirements at its index");
         if (actual == null) {
             return fail(expectation);
@@ -945,22 +1059,29 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
     }
 
     private SELF containsAll(List<?> values, String label) {
-        return expect(a -> Elements.missing(snapshot(), values, eq()).isEmpty(), List.of(Fact.of(label, values)),
-                a -> List.of(Fact.of("missing", Elements.missing(snapshot(), values, eq()))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of(label, values));
+        }
+        if (Elements.containsAll(snapshot(), values, eq())) {
+            return self();
+        }
+        return fail(Fact.of(label, values), Fact.of("missing", Elements.missing(snapshot(), values, eq())));
     }
 
     private SELF checkOnly(List<?> values, String label) {
-        return expect(a -> Elements.missing(snapshot(), values, eq()).isEmpty()
-                        && Elements.notAmong(snapshot(), values, eq()).isEmpty(),
-                List.of(Fact.of(label, values)),
-                a -> notEmptyFacts("missing", Elements.missing(snapshot(), values, eq()),
-                        "unexpected", Elements.notAmong(snapshot(), values, eq())));
+        A a = actual;
+        if (a != null && Elements.missing(snapshot(), values, eq()).isEmpty() && Elements.notAmong(snapshot(), values, eq()).isEmpty()) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of(label, values)));
+        if (a != null) {
+            facts.addAll(notEmptyFacts("missing", Elements.missing(snapshot(), values, eq()), "unexpected", Elements.notAmong(snapshot(), values, eq())));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     private SELF checkExactly(List<?> values) {
-        if (Chain.skipped(this)) {
-            return self();
-        }
         Fact expectation = Fact.of("expected to contain exactly (in order)", values);
         if (actual == null) {
             return fail(expectation);
@@ -973,21 +1094,34 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
     }
 
     private SELF checkExactlyInAnyOrder(List<?> values) {
-        return expect(a -> Elements.unmatchedValues(snapshot(), values, eq()).isEmpty()
-                        && Elements.unmatchedElements(snapshot(), values, eq()).isEmpty(),
-                List.of(Fact.of("expected to contain exactly (in any order)", values)),
-                a -> notEmptyFacts("missing", Elements.unmatchedValues(snapshot(), values, eq()),
-                        "unexpected", Elements.unmatchedElements(snapshot(), values, eq())));
+        A a = actual;
+        if (a != null && Elements.unmatchedValues(snapshot(), values, eq()).isEmpty() && Elements.unmatchedElements(snapshot(), values, eq()).isEmpty()) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>(List.of(Fact.of("expected to contain exactly (in any order)", values)));
+        if (a != null) {
+            facts.addAll(notEmptyFacts("missing", Elements.unmatchedValues(snapshot(), values, eq()), "unexpected", Elements.unmatchedElements(snapshot(), values, eq())));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     private SELF checkAny(List<?> values) {
-        return expect(a -> !Elements.found(snapshot(), values, eq()).isEmpty(), Fact.of("expected to contain any of", values));
+        A a = actual;
+        if (a != null && !Elements.found(snapshot(), values, eq()).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain any of", values));
     }
 
     private SELF checkNone(List<?> values) {
-        return expect(a -> Elements.found(snapshot(), values, eq()).isEmpty(),
-                List.of(Fact.of("expected not to contain", values)),
-                a -> List.of(Fact.of("unexpected", Elements.found(snapshot(), values, eq()))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected not to contain", values));
+        }
+        if (Elements.found(snapshot(), values, eq()).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected not to contain", values), Fact.of("unexpected", Elements.found(snapshot(), values, eq())));
     }
 
     private static List<Fact> notEmptyFacts(String label1, List<?> list1, String label2, List<?> list2) {
@@ -1011,8 +1145,15 @@ public abstract class AbstractElementsAssert<SELF extends AbstractElementsAssert
         return result;
     }
 
+    // a loop, not indexOf(null): the elements may be an immutable list that rejects null queries
     private int indexOfNull() {
-        return snapshot().indexOf(null);
+        List<E> s = snapshot();
+        for (int i = 0; i < s.size(); i++) {
+            if (s.get(i) == null) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private List<E> filter(Predicate<? super E> predicate) {

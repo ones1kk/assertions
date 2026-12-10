@@ -235,6 +235,27 @@ Set it for the process with `Asserts.setDefaultRepresentation(Representation.mas
 safe to print with `Representation.masked().withType(OrderId.class, OrderId::toString)`. A `Failure` and the
 exception hold only the rendered text, so a masked value appears nowhere in them.
 
+## Cost when passing
+
+A passing check is an inline condition: no message, no lambda and no fact is built unless the check fails. When the
+JIT inlines the chain, which it does for short chains, a passing check costs what a hand-written `if` costs and
+allocates nothing. When it does not, a passing check allocates the assert object (24 bytes), plus the box of a
+primitive value outside the JDK caches, plus 72 bytes for a description. A `List` and an array are read in place
+and the size of a `Collection` comes from `size()`; only an `Iterable` that is not a `Collection` is copied.
+
+Local measurements on one machine (Apple M2, Corretto 21.0.7, JMH 1.37, `-prof gc`), passing checks, time and bytes
+per operation:
+
+| Check | `if` | Guava | Spring | Commons Lang | assertions | assertions, escape analysis off |
+|---|---|---|---|---|---|---|
+| not null | 0.5 ns, 0 B | 0.4 ns, 0 B | 0.6 ns, 0 B | 0.4 ns, 0 B | 0.4 ns, 0 B | 1.8 ns, 24 B |
+| not blank | 1.2 ns, 0 B | 1.2 ns, 0 B | 1.2 ns, 0 B | 1.0 ns, 0 B | 1.1 ns, 0 B | 1.9 ns, 24 B |
+| list not empty | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 0.6 ns, 0 B | 1.9 ns, 24 B |
+| three checks, with a description | 1.4 ns, 0 B | 1.4 ns, 0 B | 1.3 ns, 0 B | 1.1 ns, 0 B | 1.1 ns, 0 B | 6.6 ns, 96 B |
+
+A failing check costs about 1 µs, mostly the exception and its stack trace. All numbers, the setup and the
+allocation test that keeps them: [docs/benchmarks.md](docs/benchmarks.md).
+
 ## Configuration
 
 Process-wide defaults for the representation, the message formatter and the exception factory can be set in code
@@ -393,7 +414,7 @@ idiomatic extensions is planned.
 |---|---|---|
 | 1 | Family packages, module descriptor, `AssertException` and `ExceptionFactory`, configuration | done |
 | 2 | Collecting every violation (`Asserts.collect`, `Asserts.checkAll`), error codes, masking of values | done |
-| 3 | Benchmarks; fewer allocations on a passing check | planned |
+| 3 | Benchmarks; fewer allocations on a passing check | done |
 | 4 | `assertions-korea`: checks for Korean identifiers and text | planned |
 | 5 | `assertions-kotlin`, `assertions-korea-kotlin` | planned |
 | 6 | `assertions-spring-boot`: configuration from properties, messages by code, HTTP mapping | planned |

@@ -31,6 +31,11 @@ existing code.
 
 ### Added
 
+- A passing check allocates the assert object only (and a box for a primitive actual value outside the JDK caches):
+  checks are inline conditions that build their facts on failure, and the state of a chain is created by `as`,
+  `with...` or a failure. A random-access `List` and an array are read in place and the size of a `Collection` comes
+  from `size()`; only an iterable that is not a collection is copied. Measured in `docs/benchmarks.md`; an allocation
+  test in the build keeps it.
 - `withCode(...)` and, for assert classes, `failWithCode(...)`: an error code in `Failure.code()`.
 - `Representation.masked()` and `StandardRepresentation.withMasked(...)`: messages without the checked values.
 - `Asserts.checkAll(v -> ...)` and `Asserts.collect(v -> ...)`: every check of the block runs, and the failures are

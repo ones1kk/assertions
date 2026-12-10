@@ -20,7 +20,6 @@ import io.github.ones1kk.assertion.core.AssertFactory;
 import io.github.ones1kk.assertion.core.ThrowingConsumer;
 import io.github.ones1kk.assertion.failure.AssertException;
 import io.github.ones1kk.assertion.internal.Args;
-import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.internal.Elements;
 import io.github.ones1kk.assertion.internal.Nested;
 import io.github.ones1kk.assertion.message.Fact;
@@ -63,7 +62,11 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @throws AssertException if the actual value is null or has entries
      */
     public SELF isEmpty() {
-        return expect(Map::isEmpty, Fact.statement("expected to be empty"));
+        A a = actual;
+        if (a != null && a.isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be empty"));
     }
 
     /**
@@ -73,7 +76,11 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @throws AssertException if the actual value is null or empty
      */
     public SELF isNotEmpty() {
-        return expect(a -> !a.isEmpty(), Fact.statement("expected not to be empty"));
+        A a = actual;
+        if (a != null && !a.isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected not to be empty"));
     }
 
     /**
@@ -84,7 +91,7 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      */
     public SELF isNullOrEmpty() {
         A a = actual;
-        if (Chain.skipped(this) || a == null || a.isEmpty()) {
+        if (a == null || a.isEmpty()) {
             return self();
         }
         return fail(Fact.statement("expected to be null or empty"));
@@ -194,7 +201,11 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @throws AssertException if the actual value is null or lacks the key
      */
     public SELF containsKey(K key) {
-        return expect(a -> hasKey(a, key), Fact.of("expected to contain key", key));
+        A a = actual;
+        if (a != null && hasKey(a, key)) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain key", key));
     }
 
     /**
@@ -208,8 +219,14 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
     @SafeVarargs
     public final SELF containsKeys(K... keys) {
         List<K> list = nonEmpty(keys, "keys");
-        return expect(a -> missingKeys(a, list).isEmpty(), List.of(Fact.of("expected to contain keys", list)),
-                a -> List.of(Fact.of("missing keys", missingKeys(a, list))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to contain keys", list));
+        }
+        if (missingKeys(a, list).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain keys", list), Fact.of("missing keys", missingKeys(a, list)));
     }
 
     /**
@@ -220,7 +237,11 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @throws AssertException if the actual value is null or contains the key
      */
     public SELF doesNotContainKey(K key) {
-        return expect(a -> !hasKey(a, key), Fact.of("expected not to contain key", key));
+        A a = actual;
+        if (a != null && !hasKey(a, key)) {
+            return self();
+        }
+        return fail(Fact.of("expected not to contain key", key));
     }
 
     /**
@@ -234,8 +255,14 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
     @SafeVarargs
     public final SELF doesNotContainKeys(K... keys) {
         List<K> list = nonEmpty(keys, "keys");
-        return expect(a -> presentKeys(a, list).isEmpty(), List.of(Fact.of("expected not to contain keys", list)),
-                a -> List.of(Fact.of("unexpected keys", presentKeys(a, list))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected not to contain keys", list));
+        }
+        if (presentKeys(a, list).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected not to contain keys", list), Fact.of("unexpected keys", presentKeys(a, list)));
     }
 
     /**
@@ -249,19 +276,24 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
     @SafeVarargs
     public final SELF containsOnlyKeys(K... keys) {
         List<K> list = present(keys);
-        return expect(a -> missingKeys(a, list).isEmpty() && unexpectedKeys(a, list).isEmpty(),
-                List.of(Fact.of("expected to contain only keys", list)), a -> {
-                    List<Fact> facts = new ArrayList<>();
-                    List<@Nullable Object> missing = missingKeys(a, list);
-                    List<@Nullable Object> unexpected = unexpectedKeys(a, list);
-                    if (!missing.isEmpty()) {
-                        facts.add(Fact.of("missing keys", missing));
-                    }
-                    if (!unexpected.isEmpty()) {
-                        facts.add(Fact.of("unexpected keys", unexpected));
-                    }
-                    return facts;
-                });
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to contain only keys", list));
+        }
+        List<@Nullable Object> missing = missingKeys(a, list);
+        List<@Nullable Object> unexpected = unexpectedKeys(a, list);
+        if (missing.isEmpty() && unexpected.isEmpty()) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>();
+        facts.add(Fact.of("expected to contain only keys", list));
+        if (!missing.isEmpty()) {
+            facts.add(Fact.of("missing keys", missing));
+        }
+        if (!unexpected.isEmpty()) {
+            facts.add(Fact.of("unexpected keys", unexpected));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     /**
@@ -272,7 +304,11 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @throws AssertException if the actual value is null or lacks the value
      */
     public SELF containsValue(V value) {
-        return expect(a -> hasValue(a, value), Fact.of("expected to contain value", value));
+        A a = actual;
+        if (a != null && hasValue(a, value)) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain value", value));
     }
 
     /**
@@ -286,8 +322,14 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
     @SafeVarargs
     public final SELF containsValues(V... values) {
         List<V> list = nonEmpty(values, "values");
-        return expect(a -> missingValues(a, list).isEmpty(), List.of(Fact.of("expected to contain values", list)),
-                a -> List.of(Fact.of("missing values", missingValues(a, list))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to contain values", list));
+        }
+        if (missingValues(a, list).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain values", list), Fact.of("missing values", missingValues(a, list)));
     }
 
     /**
@@ -298,7 +340,11 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @throws AssertException if the actual value is null or contains the value
      */
     public SELF doesNotContainValue(V value) {
-        return expect(a -> !hasValue(a, value), Fact.of("expected not to contain value", value));
+        A a = actual;
+        if (a != null && !hasValue(a, value)) {
+            return self();
+        }
+        return fail(Fact.of("expected not to contain value", value));
     }
 
     /**
@@ -310,9 +356,14 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @throws AssertException if the actual value is null, lacks the key or maps it to another value
      */
     public SELF containsEntry(K key, V value) {
-        return expect(a -> hasEntry(a, key, value),
-                List.of(Fact.rendered("expected to contain entry", r -> r.toStringOf(key) + "=" + r.toStringOf(value))),
-                a -> List.of(hasKey(a, key) ? Fact.of("actual value for key", valueOf(a, key)) : Fact.statement("key not found")));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.rendered("expected to contain entry", r -> r.toStringOf(key) + "=" + r.toStringOf(value)));
+        }
+        if (hasEntry(a, key, value)) {
+            return self();
+        }
+        return fail(Fact.rendered("expected to contain entry", r -> r.toStringOf(key) + "=" + r.toStringOf(value)), hasKey(a, key) ? Fact.of("actual value for key", valueOf(a, key)) : Fact.statement("key not found"));
     }
 
     /**
@@ -324,8 +375,11 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      * @throws AssertException if the actual value is null or contains the entry
      */
     public SELF doesNotContainEntry(K key, V value) {
-        return expect(a -> !hasEntry(a, key, value),
-                Fact.rendered("expected not to contain entry", r -> r.toStringOf(key) + "=" + r.toStringOf(value)));
+        A a = actual;
+        if (a != null && !hasEntry(a, key, value)) {
+            return self();
+        }
+        return fail(Fact.rendered("expected not to contain entry", r -> r.toStringOf(key) + "=" + r.toStringOf(value)));
     }
 
     /**
@@ -355,19 +409,24 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
     public final SELF containsOnly(Map.Entry<? extends K, ? extends V>... entries) {
         List<Map.Entry<? extends K, ? extends V>> list = present(entries);
         Args.noNullElements(entries, "entries");
-        return expect(a -> missingEntries(a, list).isEmpty() && unexpectedEntries(a, list).isEmpty(),
-                List.of(Fact.of("expected to contain only entries", list)), a -> {
-                    List<Fact> facts = new ArrayList<>();
-                    List<Map.Entry<?, ?>> missing = missingEntries(a, list);
-                    List<Map.Entry<?, ?>> unexpected = unexpectedEntries(a, list);
-                    if (!missing.isEmpty()) {
-                        facts.add(Fact.of("missing entries", missing));
-                    }
-                    if (!unexpected.isEmpty()) {
-                        facts.add(Fact.of("unexpected entries", unexpected));
-                    }
-                    return facts;
-                });
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to contain only entries", list));
+        }
+        List<Map.Entry<?, ?>> missing = missingEntries(a, list);
+        List<Map.Entry<?, ?>> unexpected = unexpectedEntries(a, list);
+        if (missing.isEmpty() && unexpected.isEmpty()) {
+            return self();
+        }
+        List<Fact> facts = new ArrayList<>();
+        facts.add(Fact.of("expected to contain only entries", list));
+        if (!missing.isEmpty()) {
+            facts.add(Fact.of("missing entries", missing));
+        }
+        if (!unexpected.isEmpty()) {
+            facts.add(Fact.of("unexpected entries", unexpected));
+        }
+        return fail(facts.toArray(new Fact[0]));
     }
 
     /**
@@ -394,9 +453,6 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      */
     public SELF hasEntrySatisfying(K key, ThrowingConsumer<? super V> requirements) {
         Args.notNull(requirements, "requirements");
-        if (Chain.skipped(this)) {
-            return self();
-        }
         A a = actual;
         if (a == null || !hasKey(a, key)) {
             return fail(Fact.of("expected to contain key", key));
@@ -422,9 +478,6 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
      */
     public SELF allSatisfy(BiConsumer<? super K, ? super V> requirements) {
         Args.notNull(requirements, "requirements");
-        if (Chain.skipped(this)) {
-            return self();
-        }
         Fact expectation = Fact.statement("expected all entries to satisfy the given requirements");
         A a = actual;
         if (a == null) {
@@ -478,7 +531,14 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
     // ---- lookup ----
 
     private SELF size(IntPredicate condition, Fact expectation) {
-        return expect(a -> condition.test(a.size()), List.of(expectation), a -> List.of(Fact.of("actual size", a.size())));
+        A a = actual;
+        if (a == null) {
+            return fail(expectation);
+        }
+        if (condition.test(a.size())) {
+            return self();
+        }
+        return fail(expectation, Fact.of("actual size", a.size()));
     }
 
     private static boolean hasKey(Map<?, ?> map, @Nullable Object key) {
@@ -520,8 +580,14 @@ public abstract class AbstractMapAssert<SELF extends AbstractMapAssert<SELF, A, 
     }
 
     private SELF checkEntries(List<? extends Map.Entry<?, ?>> entries) {
-        return expect(a -> missingEntries(a, entries).isEmpty(), List.of(Fact.of("expected to contain entries", entries)),
-                a -> List.of(Fact.of("missing entries", missingEntries(a, entries))));
+        A a = actual;
+        if (a == null) {
+            return fail(Fact.of("expected to contain entries", entries));
+        }
+        if (missingEntries(a, entries).isEmpty()) {
+            return self();
+        }
+        return fail(Fact.of("expected to contain entries", entries), Fact.of("missing entries", missingEntries(a, entries)));
     }
 
     private List<@Nullable Object> missingKeys(Map<?, ?> map, List<?> keys) {

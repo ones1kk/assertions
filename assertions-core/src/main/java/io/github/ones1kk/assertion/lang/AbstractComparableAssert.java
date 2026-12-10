@@ -49,7 +49,11 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      */
     public SELF isLessThan(A other) {
         checkArgument(other, "other");
-        return expect(a -> !unordered(a) && compare(a, other) < 0, Fact.of("expected to be less than", other));
+        A a = actual;
+        if (a != null && !unordered(a) && compare(a, other) < 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be less than", other));
     }
 
     /**
@@ -62,7 +66,11 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      */
     public SELF isLessThanOrEqualTo(A other) {
         checkArgument(other, "other");
-        return expect(a -> !unordered(a) && compare(a, other) <= 0, Fact.of("expected to be less than or equal to", other));
+        A a = actual;
+        if (a != null && !unordered(a) && compare(a, other) <= 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be less than or equal to", other));
     }
 
     /**
@@ -75,7 +83,11 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      */
     public SELF isGreaterThan(A other) {
         checkArgument(other, "other");
-        return expect(a -> !unordered(a) && compare(a, other) > 0, Fact.of("expected to be greater than", other));
+        A a = actual;
+        if (a != null && !unordered(a) && compare(a, other) > 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be greater than", other));
     }
 
     /**
@@ -88,8 +100,11 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      */
     public SELF isGreaterThanOrEqualTo(A other) {
         checkArgument(other, "other");
-        return expect(a -> !unordered(a) && compare(a, other) >= 0,
-                Fact.of("expected to be greater than or equal to", other));
+        A a = actual;
+        if (a != null && !unordered(a) && compare(a, other) >= 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be greater than or equal to", other));
     }
 
     /**
@@ -105,8 +120,11 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
         checkArgument(start, "start");
         checkArgument(end, "end");
         Args.check(compare(start, end) <= 0, "start must not be greater than end");
-        return expect(a -> !unordered(a) && compare(a, start) >= 0 && compare(a, end) <= 0,
-                Fact.rendered("expected to be between", r -> r.toStringOf(start) + " and " + r.toStringOf(end) + " (inclusive)"));
+        A a = actual;
+        if (a != null && !unordered(a) && compare(a, start) >= 0 && compare(a, end) <= 0) {
+            return self();
+        }
+        return fail(Fact.rendered("expected to be between", r -> r.toStringOf(start) + " and " + r.toStringOf(end) + " (inclusive)"));
     }
 
     /**
@@ -122,8 +140,11 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
         checkArgument(start, "start");
         checkArgument(end, "end");
         Args.check(compare(start, end) < 0, "start must be less than end");
-        return expect(a -> !unordered(a) && compare(a, start) > 0 && compare(a, end) < 0,
-                Fact.rendered("expected to be strictly between",
+        A a = actual;
+        if (a != null && !unordered(a) && compare(a, start) > 0 && compare(a, end) < 0) {
+            return self();
+        }
+        return fail(Fact.rendered("expected to be strictly between",
                         r -> r.toStringOf(start) + " and " + r.toStringOf(end) + " (exclusive)"));
     }
 
@@ -137,8 +158,11 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      */
     public SELF isEqualByComparingTo(A expected) {
         checkArgument(expected, "expected");
-        return expect(a -> !unordered(a) && compare(a, expected) == 0,
-                Fact.of("expected to be equal by comparison to", expected));
+        A a = actual;
+        if (a != null && !unordered(a) && compare(a, expected) == 0) {
+            return self();
+        }
+        return fail(Fact.of("expected to be equal by comparison to", expected));
     }
 
     /**
@@ -151,8 +175,11 @@ public abstract class AbstractComparableAssert<SELF extends AbstractComparableAs
      */
     public SELF isNotEqualByComparingTo(A other) {
         checkArgument(other, "other");
-        return expect(a -> !unordered(a) && compare(a, other) != 0,
-                Fact.of("expected not to be equal by comparison to", other));
+        A a = actual;
+        if (a != null && !unordered(a) && compare(a, other) != 0) {
+            return self();
+        }
+        return fail(Fact.of("expected not to be equal by comparison to", other));
     }
 
     /**

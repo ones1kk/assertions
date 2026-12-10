@@ -17,6 +17,7 @@ package io.github.ones1kk.assertion.collection;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.RandomAccess;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,13 +41,20 @@ public abstract class AbstractIterableAssert<SELF extends AbstractIterableAssert
     }
 
     /**
-     * Returns the elements of {@code actual} in iteration order.
+     * Returns the elements of {@code actual} in iteration order: a random-access {@code List} as it is, any other
+     * iterable read once into a copy.
      *
      * @param actual the non-null iterable
      * @return its elements
      */
     @Override
+    @SuppressWarnings("unchecked") // read only
     protected final List<E> elements(A actual) {
+        if (actual instanceof List<?> list && actual instanceof RandomAccess) {
+            return (List<E>) list;
+        }
+        // the checks index into the elements, which is linear on a LinkedList; any other iterable may be readable
+        // only once. Both are read once into a copy.
         List<E> elements = new ArrayList<>();
         for (E element : actual) {
             elements.add(element);

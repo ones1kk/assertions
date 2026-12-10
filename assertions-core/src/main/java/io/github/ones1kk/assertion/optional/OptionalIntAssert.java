@@ -17,7 +17,6 @@ package io.github.ones1kk.assertion.optional;
 
 import io.github.ones1kk.assertion.core.AbstractAssert;
 import io.github.ones1kk.assertion.failure.AssertException;
-import io.github.ones1kk.assertion.internal.Chain;
 import io.github.ones1kk.assertion.message.Fact;
 import java.util.OptionalInt;
 import org.jspecify.annotations.Nullable;
@@ -42,7 +41,11 @@ public final class OptionalIntAssert extends AbstractAssert<OptionalIntAssert, O
      * @throws AssertException if the actual value is null or empty
      */
     public OptionalIntAssert isPresent() {
-        return expect(OptionalInt::isPresent, Fact.statement("expected to be present"));
+        OptionalInt a = actual;
+        if (a != null && a.isPresent()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be present"));
     }
 
     /**
@@ -52,7 +55,11 @@ public final class OptionalIntAssert extends AbstractAssert<OptionalIntAssert, O
      * @throws AssertException if the actual value is null or present
      */
     public OptionalIntAssert isEmpty() {
-        return expect(OptionalInt::isEmpty, Fact.statement("expected to be empty"));
+        OptionalInt a = actual;
+        if (a != null && a.isEmpty()) {
+            return self();
+        }
+        return fail(Fact.statement("expected to be empty"));
     }
 
     /**
@@ -63,9 +70,6 @@ public final class OptionalIntAssert extends AbstractAssert<OptionalIntAssert, O
      * @throws AssertException if the actual value is null, empty or holds another value
      */
     public OptionalIntAssert hasValue(int expected) {
-        if (Chain.skipped(this)) {
-            return self();
-        }
         OptionalInt a = actual;
         Fact expectation = Fact.of("expected to have value", expected);
         if (a == null || a.isEmpty()) {
