@@ -7,6 +7,7 @@ guava = "33.8.0-jre"
 spring = "7.1.0"
 commons-lang3 = "3.22.0"
 kotlin = "2.5.0"
+spring-boot = "4.2.0"
 dokka = "2.3.1"
 
 [libraries]
@@ -19,6 +20,17 @@ jmh-generator-annprocess = { module = "org.openjdk.jmh:jmh-generator-annprocess"
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 spring-core = { module = "org.springframework:spring-core", version.ref = "spring" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
+# assertions-spring-boot: versions come from the Spring Boot BOM
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure" }
+spring-boot-configuration-processor = { module = "org.springframework.boot:spring-boot-configuration-processor" }
+spring-boot-test = { module = "org.springframework.boot:spring-boot-test" }
+spring-web = { module = "org.springframework:spring-web" }
+spring-webmvc = { module = "org.springframework:spring-webmvc" }
+spring-test = { module = "org.springframework:spring-test" }
+jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind" }
+assertj-core = { module = "org.assertj:assertj-core" }
 
 [plugins]
 maven-publish = { id = "com.vanniktech.maven.publish", version = "0.37.0" }
