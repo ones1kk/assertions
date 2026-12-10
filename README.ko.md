@@ -37,6 +37,10 @@ Java 17 이상. 런타임 의존성은 [JSpecify](https://jspecify.dev)(애너�
 | `assertions-spring-boot` | Spring Boot: 속성으로 기본값 설정, 코드로 메시지 찾기, `ProblemDetail` 응답 | [README](assertions-spring-boot/README.ko.md) |
 | `assertions-bom` | 위 모듈 전체의 버전 | [설치](#설치) |
 
+라이브러리를 서비스 코드에서 쓰는 Spring Boot 애플리케이션과 그 요청·응답은
+[examples/spring-boot-orders](examples/spring-boot-orders/README.ko.md)에 있습니다. 모듈과 함께 빌드하고 테스트하며,
+배포하지 않습니다.
+
 ## 설치
 
 Maven:

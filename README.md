@@ -37,6 +37,10 @@ All modules share one version and are released together.
 | `assertions-spring-boot` | Spring Boot: defaults from properties, messages by code, `ProblemDetail` responses | [README](assertions-spring-boot/README.md) |
 | `assertions-bom` | The versions of all of the above | [Install](#install) |
 
+A Spring Boot application that uses the library in its service code, with requests and responses:
+[examples/spring-boot-orders](examples/spring-boot-orders/README.md). It is built and tested with the modules and
+is not published.
+
 ## Install
 
 Maven:

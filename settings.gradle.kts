@@ -21,3 +21,5 @@ include("assertions-kotlin")
 include("assertions-spring-boot")
 include("assertions-bom")
 include("assertions-benchmarks")
+// Built and tested with the modules; not published.
+include("examples:spring-boot-orders")

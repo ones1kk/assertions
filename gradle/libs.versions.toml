@@ -31,6 +31,9 @@ spring-test = { module = "org.springframework:spring-test" }
 jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 assertj-core = { module = "org.assertj:assertj-core" }
+# examples/spring-boot-orders: versions come from the Spring Boot BOM
+spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
 
 [plugins]
 maven-publish = { id = "com.vanniktech.maven.publish", version = "0.37.0" }
